@@ -8,6 +8,7 @@
 - flowerpot main/275b5dd（已 push）：`UploadImage.prepare` 两条解码路——`dart:ui` 解出 `colorSpace` 非 sRGB、读回 null、长度与宽高不符、编码超限或抛错时改走 `encodeWithDart`（`package:image` 4.10.1：`decodeImage(frame: 0)`，JPEG 解码自带 EXIF 摆正、其余 `bakeOrientation`，16 位转 8 位，成品去 EXIF / ICC 只留 JFIF）；同一套 `_fitAndEncode`；新增 `log` 参数写联调日志「图片处理 ✓ / ↻ / ✗」（格式、大小、路线、原因），纪念日页与自定义图片页传 `state.logNote`；测试新增 Dart 退路四例，顺带修正 `targetSize(1,1)` 旧期望 (1,1)→(2,2)（自 e8b21e4 取偶规则起即与代码不符）；docs/history 记录、history/README、AI_CONTEXT。
 - 验证：无 Flutter / Dart，未 analyze / test、未编译、未真机；package:image 4.10.1 用到的接口逐个对照该版本源码。Dart 解码不读 ICC，P3 图颜色略淡；整张铺开，比 dart:ui 慢、占内存多（大图有进度圈）。
 - 待用户：本地 `dart analyze lib test`、`flutter test test/shared/upload_image_test.dart test/upload_image_even_size_test.dart`；iOS 真机选相机照片（含竖拍）、截图、网图各一张，看预览 / 保存 / 设备显示与方向颜色，联调日志看「图片处理」行走了哪条路；Android 照片确认仍走「系统解码」。
+- 追加（用户：出一份改动说明给产品看，简单明了）：flowerpot main/98da58d（已 push）新增 docs/reports/2026-11-30-花盆APP改动说明.md（问题 / 原因 / 改了什么 / 影响：颜色略淡、处理稍慢、自定义图片一并改好），docs/README 报告索引与最后核验；按约定不写验收与说明段。
 
 ---
 
