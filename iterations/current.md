@@ -7,6 +7,7 @@
 - 验证：借用 `~/sdk` 的 Node 22 跑测试。新增 `tests/wifi-band-and-password.test.js` 8 组通过；`wifi-search` 21 组通过（原「5G、2.4G 都列出」改写为新口径；顺带修该文件早已存在的测试问题：vm 沙箱数组跨 realm 被 `deepStrictEqual` 判不等改 `Array.from`、bind 页桩缺 `broadcast-match`，判据不变）。全量 108 个中 `debug-log`、`gallery-connect-before-preview`、`tap-guard`、`wifi-projection`、`wifi-share`、`wifi-tf-local-mode` 6 个改动前就失败，未处理。**未在开发者工具 / 真机核对**。
 - 设计取舍（未问用户，按需求字面与 App 口径定）：只扫到 5G 时默认列表为空、不自动展开；双频合一信号格按 2.4G 那路；记住密码不加开关、无提示文案；展开后不提供收起。
 - 待用户：真机看列表标签与「查看更多」；iOS / 安卓各确认能带出当前 WiFi（iOS 看微信定位权限）；配网成功后再进账号密码页确认密码自动带出。App 端是否跟进由用户决定。
+- 追加（用户：出一份改动说明给产品看，简单明了；并问 APP 端改了吗——答：没改，只改了小程序，是否跟进由用户定）：photo-album main/febab2b（已 push）新增 docs/reports/2026-11-30-相册小程序改动说明.md（四项各写能否做 / 改了什么 / 限制，开头注明 APP 未改），docs/README 新建「简明报告」节并加索引；按约定不写验收与说明段。
 
 ---
 
