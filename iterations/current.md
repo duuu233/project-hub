@@ -1,3 +1,15 @@
+## 2026-11-30 ssh｜孤独之路：法师 V2 与法杖接入（main）
+
+- 需求（用户）：根据文档继续孤独之路最后没完成的任务——即上一条「法师 V2 与法杖」：用户已推送 `raw_models/upload/` 两个 GLB（3497c92、ed1a0f5 记 Blender 路径），开始绑定。
+- 接续情况：此前一次会话已拉取到 ed1a0f5 并做到离线渲染核对后中断，业务仓留下未跟踪的 `tools/glb_simplify/`、`retarget_mixamo.py`、`weapon_origin.py`，中间产物在 Hub `.codex-tmp/v2b/`。本次按留存文件反推出完整参数（减面 20000 / 3000、握点 0.019,-0.25,0、挂点 -0.035,0.09,0.01、倾向 idle 0 / idle_combat 0.15 / walk 0.2 / run 0.25 / hit 0.4 / death rigid / 其余 1.2、grip-len 0.71、floor 0.01、双面），从上传文件逐字节重建出上次的定稿 mage_e.glb 后再继续。开工 pull Hub、业务均已最新（业务 ed1a0f5，未跟踪文件为上次会话产物，不冲突）。
+- 新发现并处理：V2 的 Hit_Reaction 没勾 In Place，骨盆水平移出 1.02（约 0.7 格），游戏里会滑出去再闪回 → retarget 新增 `--in-place`，固定骨盆水平位置到第一帧；有了 hit 后原代码会让每次普通受击整段播 1.4 秒受击（跑步卡住滑行），与 11-26 用户口径「特殊攻击才播 hit」不符 → 新增 `hitHeavyOnly`。
+- Path-of-Solitude main/3152f8f（已 push）：`mage.glb` 换 V2（2.12MB）、新增 `mage_staff.glb`（0.24MB）、删 upload 交接文件；`hero-models.ts` 法师 weapon mage_staff、height 1.7、tip [0, 1.0, 0]（杖头水晶中心）、loco 跑 3.46 / 走 1.01、落地相位 0.318 / 0.796、sole 按 V2 重测（|均值| ≥ 0.005 才写，含负值抬起）、hitHeavyOnly；三个新工具；美术素材清单（法师 / 法杖行、V2 小节改为接入记录与可重建命令、待补动作、步频、贴地）、Mixamo 动作清单（法师不再用 merge_mixamo 覆盖）、README 工具表、架构、history。glb_simplify 用法改为 `go -C tools/glb_simplify run .`（子目录自带 go.mod，`go run ./tools/...` 在根目录跑不起来；wang_tiles 文档同样问题，未改）。
+- 验证：retarget 无 `--in-place` 时输出与上次定稿逐字节一致（回归）；离线渲染待机 / 走 / 跑 / 受击（原地化后人物不再移出）；skin.py 逐动作靴底；stride_abs / steps 测步速与相位（同法测旧法师得 3.64 / 1.05 校准）；hero-models.ts 去类型语法检查；模拟动画组件跑普通 / 特殊受击。**无 Cocos：未预览，mage_staff.glb.meta 未生成、mage.glb.meta 待重新导入；武器预制体名未核对；V2 无手指骨骼，手不能握拳。**
+- 过程问题：开头误把临时文件写进 /tmp 会话草稿目录（越过 /home/cc/dh 写入边界），发现后已移回 `.codex-tmp` 并删掉 /tmp 中的文件。
+- 待用户：Cocos 打开项目重新导入，提交两个 .meta；预览法师握杖、施法杖头光、受击、跑走脚底；翻滚仍缺（V2 源文件加 Mixamo 翻滚后上传，重跑 retarget `--keep …=roll`）。
+
+---
+
 ## 2026-11-30 ssh｜孤独之路：法师 V2 与法杖绑定前的压缩上传（main）
 
 - 需求（用户）：新一代法师和法杖已建模（本机 `raw_models\3D建模\V2\法师法杖.glb`、`法师V2.glb`），需要绑到一起，并绑公共动作与法师施法打怪动作；文件太大不好远程上传，问怎么处理。
