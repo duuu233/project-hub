@@ -1,3 +1,16 @@
+## 2026-11-30 ssh｜花盆APP：iOS 新增纪念日上传图片提示「图片处理失败」（main）
+
+- 需求（用户）：新增纪念日里上传图片，iOS 无法上传、提示「图片处理失败」，安卓 App 正常；检查一下。
+- 同步：Hub、flowerpot 开工 pull 均已最新（bfe2ae2）；无 `.codegraph/`。
+- 定位：提示来自 `MemorialEditPage._pickImage` → `UploadImage.prepare` 返回 null，失败在上传前的压缩（Baseline 4:2:0 / 320×240 / 取偶 / 500 KB），未到上传接口。原流程 `dart:ui` 按目标尺寸解码 → `toByteData(rawRgba)` → `package:image` 编码；读回为 null、编码超限两路直接返回 null 不写日志。
+- 原因（源码核对，未真机）：Flutter iOS 在 Info.plist 无 `FLTEnableWideGamut` 时默认开广色域（FlutterDartProject.mm：缺省 YES 且硬件支持）；iPhone 照片是 Display P3 10 位 HEIF，image_picker_ios 带 `imageQuality` 时转 JPEG（主干 Swift 版：非 JPEG/PNG/GIF 一律 `jpegData`），保留 P3；Impeller 解码器对广色域图解成 `BGR_101010x_XR`（image_decoder_impeller.cc），之后 GPU 缩放 / 读回走这种格式；Android 不开广色域。上游 flutter#173400 有 iPhone 照片 toByteData 后错色（引擎 Skia PNG 编码器已修）。具体断在解码 / 缩放 / 读回哪一步服务器上无法确认，修法按结果分流。
+- 另查：image_picker_ios 锁定 0.8.13+6，早于 0.8.13+8「Fixes scaling 10-bit images on iOS」，所以没加 `pickImage(maxWidth/maxHeight)`（主干缩图用 `preferredRange = .standard` 出 8 位 sRGB，本可绕开，但旧版缩 10 位图有坑）；升级插件需本地 pub upgrade，未动依赖。
+- flowerpot main/275b5dd（已 push）：`UploadImage.prepare` 两条解码路——`dart:ui` 解出 `colorSpace` 非 sRGB、读回 null、长度与宽高不符、编码超限或抛错时改走 `encodeWithDart`（`package:image` 4.10.1：`decodeImage(frame: 0)`，JPEG 解码自带 EXIF 摆正、其余 `bakeOrientation`，16 位转 8 位，成品去 EXIF / ICC 只留 JFIF）；同一套 `_fitAndEncode`；新增 `log` 参数写联调日志「图片处理 ✓ / ↻ / ✗」（格式、大小、路线、原因），纪念日页与自定义图片页传 `state.logNote`；测试新增 Dart 退路四例，顺带修正 `targetSize(1,1)` 旧期望 (1,1)→(2,2)（自 e8b21e4 取偶规则起即与代码不符）；docs/history 记录、history/README、AI_CONTEXT。
+- 验证：无 Flutter / Dart，未 analyze / test、未编译、未真机；package:image 4.10.1 用到的接口逐个对照该版本源码。Dart 解码不读 ICC，P3 图颜色略淡；整张铺开，比 dart:ui 慢、占内存多（大图有进度圈）。
+- 待用户：本地 `dart analyze lib test`、`flutter test test/shared/upload_image_test.dart test/upload_image_even_size_test.dart`；iOS 真机选相机照片（含竖拍）、截图、网图各一张，看预览 / 保存 / 设备显示与方向颜色，联调日志看「图片处理」行走了哪条路；Android 照片确认仍走「系统解码」。
+
+---
+
 ## 2026-11-27 ssh｜花盆APP：重新配网后自定义纪念日不同步、设备改名核对（main）
 
 - 需求（用户，转述测试）：设置自定义纪念日后「移除设备再配网」App 有纪念日；「重新配网」（DP150）后设备还有、联网后也重新上报 DP154，App 却不同步。另：设备名末尾数字是涂鸦同 UID 下多台设备的自动命名，看是否授权码 / 绑定关系导致 IoT 认不出多台设备；1. 检测设置名称是否正确调用涂鸦 SDK；2. 检测并修复纪念日问题。
