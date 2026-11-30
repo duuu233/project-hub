@@ -2,6 +2,10 @@
 
 本文件作为 Project Hub 统筹全局项目的变更看板，记录每次通过 Hub 对各子项目执行的修改流水，以及涉及的分支、环境与交付状态。
 
+## 2026-11-30｜path-of-solitude｜ssh｜main｜法师 V2 与法杖压缩上传
+
+用户新建的法师 V2 与法杖在本机、体积太大不便上传；体积主要在贴图。新增 `tools/shrink_glb.py` 只压贴图（网格 / 骨骼 / 蒙皮 / 动画逐字节保留，读回核对），`raw_models/upload/` 下 GLB 进 Git 作为交接目录，美术素材清单写交接步骤与接入做法（法杖挂右手 `Grip_Main`，现有 17 段动作转到 V2 骨架）。业务 `2ef9db7` 已推送；GLB 处理逻辑用现有模型测过，Blender / Pillow 缩图未实际运行；绑定待文件上传后做。
+
 ## 2026-11-30｜flowerpot-app｜ssh｜main｜iOS 新增纪念日上传图片「图片处理失败」
 
 上传前压缩原只走 `dart:ui` 解码读回；iOS 默认开广色域，iPhone P3 照片被解成 10 位扩展 sRGB，读回 / 缩放不可靠且失败不留日志（Android 不开广色域，正常）。`UploadImage.prepare` 改为两条解码路：广色域、读不回、长度不符或出错时改用 `package:image` 纯 Dart 解码，出图规则不变；每次处理写联调日志「图片处理 ✓ / ↻ / ✗」。未加选图器缩图（锁定 image_picker_ios 早于 10 位缩放修复）。业务 `275b5dd` 已推送；无 Flutter，未编译、未测试、未真机。

@@ -1,3 +1,15 @@
+## 2026-11-30 ssh｜孤独之路：法师 V2 与法杖绑定前的压缩上传（main）
+
+- 需求（用户）：新一代法师和法杖已建模（本机 `raw_models\3D建模\V2\法师法杖.glb`、`法师V2.glb`），需要绑到一起，并绑公共动作与法师施法打怪动作；文件太大不好远程上传，问怎么处理。
+- 同步：Hub、Path-of-Solitude 开工 pull 均已最新（d196379）；无 `.codegraph/`。
+- 现状：服务器 `raw_models/` 只有 .gitkeep（整个目录被 gitignore，2026-11-25 开过 LFS 后又恢复忽略），两个文件只在用户本机。上次 Tripo 法师 27.3MB 几乎全是贴图（金属度粗糙度 PNG 单张 17.6MB），网格 + 骨骼 + 动作 < 2MB。代码已支持单独武器 GLB 挂 `Grip_Main`（战士巨锤），法师 `weapon` 为空。
+- 方案：本机只压贴图 → 推小文件 → 服务器做绑定。Path-of-Solitude main/2ef9db7（已 push）：新增 `tools/shrink_glb.py`（Blender 3.6～5.x 或 Pillow；颜色 / 自发光 1024、其余 512 转 JPEG，透明底色留 PNG，够小的原样；重排二进制后读回核对访问器范围与非贴图数据逐字节一致，不过不写；打印构成：顶点、骨架与手骨、动画、材质；`--report` 免依赖）；`.gitignore` 放行 `raw_models/upload/**/*.[gG][lL][bB]`；美术素材清单新增「法师 V2 与法杖」交接步骤与接入做法；README 工具表与目录；history 记录。
+- 验证：用 mage / warrior / campfire / greymane 四个现有 GLB + 假压缩器测读写重排核对（结构完整、非贴图逐字节一致、贴图够小时二进制完全相同），透明 PNG 保留、PNG / JPEG 头尺寸、参数解析、`--report`；git check-ignore 核对放行范围。**服务器无 Blender / Pillow，真正缩图编码两条路都没跑过**（含旧版 Blender `Image.save` 无参数时的 save_render 退路）。
+- 下一步（等文件到了）：看 V2 骨架——Mixamo 标准骨架就把现有 17 段动作按静止姿势差异转过去（不用重下 Mixamo），否则走 Mixamo 上传绑骨；法杖原点挪到握点、+Y 指杖头，人物右手下加 `Grip_Main`、右手指弯成握杖，`weapon: 'mage_staff'` 与 `tip` 杖头；离线渲染核对握持与施法姿势；V2 替换 mage.glb 并删 upload 交接文件。hit / roll 仍缺。
+- 待用户：pull 后本机跑两条命令（见回复 / 美术素材清单），把输出贴给我，提交推送 `raw_models/upload/` 两个 GLB。
+
+---
+
 ## 2026-11-30 ssh｜花盆APP：iOS 新增纪念日上传图片提示「图片处理失败」（main）
 
 - 需求（用户）：新增纪念日里上传图片，iOS 无法上传、提示「图片处理失败」，安卓 App 正常；检查一下。
