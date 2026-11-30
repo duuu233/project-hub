@@ -1,3 +1,15 @@
+## 2026-11-30 ssh｜相册小程序：选择 WiFi 页频段、双频合一标注、带出手机 WiFi、记住密码（main）
+
+- 需求（用户）：① 选择 WiFi 后能否分辨双频合一，能就给个小图标；② App 配网默认带出手机当前连接的 WiFi，小程序能否也做；③ 记住 WiFi 密码，调用手机原生功能；④ WiFi 列表默认只显示 2.4G，末尾加「查看更多」点开显示被过滤的 5G（先只改小程序端）。
+- 同步：Hub、photo-album 开工 pull 均已最新（c3974e7）；无 `.codegraph/`。只读参考了相册APP（同流程，无带出手机 WiFi）与花盆APP（`pairing_page._applyCurrentSsid` 默认带出）。
+- 可行性：① 能——设备扫描回的自定义文本每条带 `ch`，同名同时有 1~14 与 ≥32 信道即双频合一；设备只扫到一路 / 回标准 0x11 无信道时分不出，不同路由器同名会误标。② 能——微信官方文档核对：`startWifi` + `getConnectedWifi`，iOS 需微信定位权限、拿不全用 `partialInfo`（只返回 SSID/BSSID），安卓需开 WiFi / GPS（12005/12006）；隐私接口清单无 Wi-Fi 接口，不用改隐私指引。③ 原生不能——iOS / 安卓不开放读取系统已存 WiFi 密码，小程序也没有；改为小程序自己记。
+- photo-album main/a706195（已 push）：wifi-list 同名合行带 `band`（24 / 5 / dual / 分不出），默认不列 5G、`moreCount` + 「查看更多」展开（扫描中点开一次亮出已收到的 5G，重新搜索收起），「双频」「5G」「当前连接」标签，手机 WiFi 置顶（5G 名称只在 5G 部分置顶，晚到重排）；新 `utils/phone-wifi.js`、`utils/wifi-passwords.js`（本机缓存最多 10 个、配网四步成功才记、开放网络删除）；wifi-config 手动输入预填手机 WiFi、名称对上带出密码（自动带出的随名称换，手输的不动）；docs/changes、docs/README、AI_CONTEXT、双频合一方案文档进展。
+- 验证：借用 `~/sdk` 的 Node 22 跑测试。新增 `tests/wifi-band-and-password.test.js` 8 组通过；`wifi-search` 21 组通过（原「5G、2.4G 都列出」改写为新口径；顺带修该文件早已存在的测试问题：vm 沙箱数组跨 realm 被 `deepStrictEqual` 判不等改 `Array.from`、bind 页桩缺 `broadcast-match`，判据不变）。全量 108 个中 `debug-log`、`gallery-connect-before-preview`、`tap-guard`、`wifi-projection`、`wifi-share`、`wifi-tf-local-mode` 6 个改动前就失败，未处理。**未在开发者工具 / 真机核对**。
+- 设计取舍（未问用户，按需求字面与 App 口径定）：只扫到 5G 时默认列表为空、不自动展开；双频合一信号格按 2.4G 那路；记住密码不加开关、无提示文案；展开后不提供收起。
+- 待用户：真机看列表标签与「查看更多」；iOS / 安卓各确认能带出当前 WiFi（iOS 看微信定位权限）；配网成功后再进账号密码页确认密码自动带出。App 端是否跟进由用户决定。
+
+---
+
 ## 2026-11-30 ssh｜孤独之路：法师 V2 与法杖接入（main）
 
 - 需求（用户）：根据文档继续孤独之路最后没完成的任务——即上一条「法师 V2 与法杖」：用户已推送 `raw_models/upload/` 两个 GLB（3497c92、ed1a0f5 记 Blender 路径），开始绑定。

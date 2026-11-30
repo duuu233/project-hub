@@ -2,6 +2,10 @@
 
 本文件作为 Project Hub 统筹全局项目的变更看板，记录每次通过 Hub 对各子项目执行的修改流水，以及涉及的分支、环境与交付状态。
 
+## 2026-11-30｜album-miniapp｜ssh｜main｜选择WiFi页频段、双频标注、带出手机WiFi、记住密码
+
+用户四项（先只改小程序）。结论：双频合一能分辨（设备扫描每条带信道，同名 2.4G / 5G 都有即是）；手机当前 WiFi 能取（`wx.startWifi` + `getConnectedWifi`，非隐私接口）；系统不开放读取已存 WiFi 密码，改为小程序配网成功后本机记住。落地：列表默认只列 2.4G，末尾「查看更多」展开 5G（标「5G」），双频标「双频」，手机当前 WiFi 置顶标「当前连接」，手动输入预填；账号密码页按名称带出记住的密码。业务 `a706195` 已推送；Node 跑过相关测试（新增 8 组、wifi-search 21 组），全量另有 6 个改动前就失败；未真机。
+
 ## 2026-11-30｜path-of-solitude｜ssh｜main｜法师 V2 与法杖接入
 
 用户已上传压缩后的法师 V2（20.6 万三角形、Mixamo 骨架 28 根无手指、自带 Running / Walking / Hit_Reaction）与法杖。新增 `tools/glb_simplify/`（Go 减面，人物 → 2 万、法杖 → 3000）、`tools/weapon_origin.py`（法杖原点挪到握点）、`tools/retarget_mixamo.py`（原法师 17 段动作按骨架差异转到 V2、保留 V2 受击并改原地、右手 `Grip_Main` 逐帧写法杖朝向与杖底防穿地、双面材质）；`mage.glb` 换成 V2（3.25 → 2.12MB）、新增 `mage_staff.glb`（0.24MB），删除 upload 交接文件。`hero-models.ts`：法杖、身高 1.7、杖头 tip、步速重测（跑 3.46 / 走 1.01 格/秒）、靴底重测、新增 `hitHeavyOnly`（普通受击仍轻微后仰）。业务 `3152f8f` 已推送；离线渲染与动画组件模拟核对，无 Cocos，未预览、.meta 未生成。
