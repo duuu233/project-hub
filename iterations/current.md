@@ -1,3 +1,14 @@
+## 2026-11-30 ssh｜相册小程序 + 相册APP：选择 WiFi 页调整并同步 APP（main）
+
+- 需求（用户）：先改小程序——「若搜索不到您的wifi，请手动输入」处新增「建议优先连接 2.4GHz Wi-Fi」；WiFi 列表去掉 5G 标识；然后同步 APP 端。问到 APP 读当前 WiFi 要定位权限时，用户改口径：不自动带出名称，只把手机当前连接的 WiFi 标「当前连接」，小程序也照此改；追问确认：标手机正连着的、APP 进选择WiFi页申请定位、标注行排最前；iOS 能力用户自己配置，先写代码。
+- 同步：Hub、photo-album（febab2b）、flutter（d9f91fd）开工 pull 均已最新、工作区干净。
+- photo-album（均已 push）：main/123d2ed 手动输入入口下灰字「建议优先连接 2.4GHz Wi-Fi」（不可点）、展开的 5G 去掉「5G」标签；main/a1a61ff 账号密码页不再预填手机当前 WiFi（列表置顶 + 「当前连接」保留）；main/713a900 产品改动说明改为小程序 / APP 合并版（APP 多一次定位授权）。测试：`wifi-search` 原「模板不出现 2.4G」改为「『设备仅支持』提示条不回来、2.4G 只在建议行」，新用例改为 5G 无标识、手动输入名称留空；Node 跑 wifi-search 21 组、wifi-band-and-password 8 组通过，全量仍是改动前就失败的 6 个。
+- flutter main/dce3215（已 push）：新 `wifi_scan_list.dart`（`buildWifiScanList` 频段分组 / 双频 / 当前连接置顶，从页面挪出便于单测）、`phone_wifi.dart`（先申请定位再读名称，失败回空串）、`wifi_passwords.dart`（shared_preferences 10 个，配网上云后记）；列表页默认不列 5G +「查看更多」、「双频」「当前连接」标签、2.4GHz 建议文案；账号密码页名称对上带出密码、不自动填名称；原生：Android `ACCESS_FINE_LOCATION` 去 maxSdkVersion=30、加 COARSE 与 `ACCESS_WIFI_STATE`、`requestLocationPermission` 精确 + 粗略、新 `getCurrentWifiSsid`（WifiManager.connectionInfo）；iOS `NEHotspotNetwork.fetchCurrent`、entitlements 加 `com.apple.developer.networking.wifi-info`、四语定位用途说明补 WiFi；l10n 四条；新测试 `wifi_band_and_password_test.dart`，`wifi_list_reveal_test` 两处查询挪到新写法；docs/history 与 AI_CONTEXT。
+- 验证：APP 无 Flutter / Xcode / Android SDK，未 analyze / test / 编译 / 真机；只做了改动文件的括号配平粗检（Swift 文件的不配平原文件就有，是脚本未处理字符串插值）。
+- 待用户：iOS App ID 开「Access WiFi Information」并刷新描述文件（否则签名报缺能力）；本地 `flutter analyze`、`flutter test test/wifi_band_and_password_test.dart test/wifi_list_reveal_test.dart test/wifi_config_keyboard_test.dart test/wifi_protocol_test.dart`；真机看定位弹窗、「当前连接」是否标出（安卓 12+ 选「大致位置」时不标）。**APP 隐私政策里定位写的是「只用于蓝牙扫描」，需产品 / 法务确认后更新，本次未改法律文本。**
+
+---
+
 ## 2026-11-30 ssh｜相册小程序：选择 WiFi 页频段、双频合一标注、带出手机 WiFi、记住密码（main）
 
 - 需求（用户）：① 选择 WiFi 后能否分辨双频合一，能就给个小图标；② App 配网默认带出手机当前连接的 WiFi，小程序能否也做；③ 记住 WiFi 密码，调用手机原生功能；④ WiFi 列表默认只显示 2.4G，末尾加「查看更多」点开显示被过滤的 5G（先只改小程序端）。
