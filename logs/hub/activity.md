@@ -2,6 +2,10 @@
 
 记录 Project Hub 自身架构、脚本工具、工作规则与配置维护的每一次操作。
 
+## 2026-12-01｜ssh｜清理 /home/cc/dh 并新增「临时产物用完即删」
+
+Hub `main` 同名 pull 已最新（2a55c5b）。删 `.codex-tmp` 中 Go 缓存、涂鸦 SDK 压缩包、孤独之路中间模型与渲染图、Go 工具二进制（281M → 8.7M），7 个仓库 `git repack -a -d -k` 无损打包，`/home/cc/dh` 1.2G → 803M。按用户要求在 AGENTS.md 与 ssh README 写明 SSH 临时产物用完即删；剩余快照与 Git 完整历史按用户决定保留。
+
 ## 2026-11-23｜ssh｜孤独之路接入 ssh
 
 Hub `main` 同名 pull 已最新（1c89116）。复用已有 `path-of-solitude`，ssh 映射新增 `/home/cc/dh/Path-of-Solitude`（main/33800fa，origin 为 GitHub，与远端一致）；远端 main 已存在，共享注册表补 `default_branch: main`；项目上下文补文档入口；同步 ssh README、environments README、configuration 与 AGENTS.md 中的 SSH 映射列表（顺带补上漏记的 taiqian-h5）。未写入目标仓库。

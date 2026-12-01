@@ -1,3 +1,16 @@
+## 2026-12-01 ssh｜Hub：清理 /home/cc/dh 非必要文件（main）
+
+- 需求（用户）：按文档检查 /dh 下所有项目，删减非必要文件；SSH 主要拿来写代码，必要测试可以临时弄、做完要删除；现在 1.2G，删减一点或询问。
+- 同步：Hub main 开工 pull 已最新（2a55c5b）。业务仓只删了被忽略的生成文件、做了 Git 打包，未改受版本控制的文件。
+- 盘点：大头是 Hub `.codex-tmp`（281M）与各仓库 `.git`；业务仓工作区除孤独之路 `tools/__pycache__`、泰乾超级 `scripts/.backup/` 菜单备份（140K，留着）外无忽略 / 未跟踪的大文件。
+- 删除（`.codex-tmp` 281M → 8.7M）：Go 缓存 gohome / gocache / gopath / gotmp、xdg、`__pycache__` 与 .pyc；涂鸦 SDK 压缩包 tuya-specs（11-24 头文件比对已完成）；孤独之路 floors / campfire / v2b / imgout / render 与 mage_v2 的模型和图片（成品已提交 3152f8f，原始 GLB 可 `git show 3497c92:…` 取回，减面与转动作步骤在业务仓美术素材清单）；glbtool / tiletool / wangtool / wangcheck 二进制（main.go 保留）；业务仓孤独之路 `tools/__pycache__`。
+- Git：7 个仓库 `git repack -a -d -k`（保留不可达对象，无损），孤独之路 155→142M、相册小程序 77→51M、花盆 138→121M、相册APP 56→41M、泰乾超级 19→8M、相册后台 8→7M、Hub 25→13M；`fsck --connectivity-only` 通过，工作区状态不变。
+- 结果：/home/cc/dh 1.2G → 803M。
+- 用户决定：`.codex-tmp` 剩余 8.7M（接口 swagger 快照、小脚本）不动；Git 保留完整历史，不改浅克隆（可再省约 280M）。
+- 规则：AGENTS.md「SSH 环境」与 ssh README 新增「临时产物用完即删」。
+
+---
+
 ## 2026-11-30 ssh｜相册小程序 + 相册APP：选择 WiFi 页调整并同步 APP（main）
 
 - 需求（用户）：先改小程序——「若搜索不到您的wifi，请手动输入」处新增「建议优先连接 2.4GHz Wi-Fi」；WiFi 列表去掉 5G 标识；然后同步 APP 端。问到 APP 读当前 WiFi 要定位权限时，用户改口径：不自动带出名称，只把手机当前连接的 WiFi 标「当前连接」，小程序也照此改；追问确认：标手机正连着的、APP 进选择WiFi页申请定位、标注行排最前；iOS 能力用户自己配置，先写代码。

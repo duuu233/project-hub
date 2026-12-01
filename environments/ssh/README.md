@@ -54,7 +54,9 @@ Hub 自身位于 `/home/cc/dh/project-hub`。全部使用 `transport: local`（H
 
 **可写范围只有 `/home/cc/dh/` 这一个目录。** 目录之外只读：可以查看或只读借用已有工具，但不得新增、修改、删除、移动或清理文件，也不执行 `install` / `build` / `git gc` / `checkout` / `clean` 等有副作用的命令。磁盘告急也不构成清理目录外内容的理由，如实报告即可，处理与否由用户决定。
 
-临时产物写在 `/home/cc/dh/project-hub/.codex-tmp/`（已 gitignore）。
+临时产物写在 `/home/cc/dh/project-hub/.codex-tmp/`（已 gitignore），**用完即删**（2026-12-01 用户明确：SSH 主要用来写代码，必要测试临时做、做完删除）。缓存、下载的 SDK、渲染图、中间模型、编译出的二进制、临时 `node_modules`、业务仓生成的 `__pycache__` 都在任务结束前清掉；要复用的工具放进业务仓并写进该项目文档。
+
+2026-12-01 清理记录：`/home/cc/dh` 由 1.2G 降到 803M——删 `.codex-tmp` 中 Go 缓存（约 104M）、涂鸦 SDK 压缩包（38M）、孤独之路地板 / 篝火 / 法师 V2 中间模型与渲染图（约 120M）、Go 工具二进制，`.codex-tmp` 281M → 8.7M（剩余接口 swagger 快照与小脚本，用户决定保留）；各仓库 `git repack -a -d -k` 无损打包（不丢任何对象，fsck 通过）。剩余主要是各仓库 Git 历史，用户决定保留完整历史、不改浅克隆。
 
 ## 远端：一律 GitHub（2026-10-26 用户明确，2026-10-29 再次明确 ssh 只管 GitHub）
 
