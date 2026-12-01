@@ -103,3 +103,16 @@ projects:
       logs:
         target: logs
         type: directory
+  gongjin:
+    name: 供金
+    description: 冷链供应链金融作业前端
+    context: context/gongjin.md
+    default_branch: master
+    enabled: true
+    private_mounts:
+      AGENTS.local.md:
+        target: instructions/AGENTS.md
+        type: file
+      logs:
+        target: logs
+        type: directory

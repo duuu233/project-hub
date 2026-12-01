@@ -30,3 +30,6 @@ paths:
   path-of-solitude:
     transport: local
     path: 'D:/Work/learn/Path-of-Solitude'
+  gongjin:
+    transport: local
+    path: 'D:/Work/tq/frozen-goods-front-V2'

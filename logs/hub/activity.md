@@ -2,6 +2,10 @@
 
 记录 Project Hub 自身架构、脚本工具、工作规则与配置维护的每一次操作。
 
+## 2026-12-01｜work｜供金接入与私人留痕
+
+Hub `main` 同名快进至 `e7d4080`。新增供金（`gongjin`）注册记录与 Work 映射，登记项目文档入口和专用规则，按项目独立维护后续修改流水。
+
 ## 2026-12-01｜ssh｜清理 /home/cc/dh 并新增「临时产物用完即删」
 
 Hub `main` 同名 pull 已最新（2a55c5b）。删 `.codex-tmp` 中 Go 缓存、涂鸦 SDK 压缩包、孤独之路中间模型与渲染图、Go 工具二进制（281M → 8.7M），7 个仓库 `git repack -a -d -k` 无损打包，`/home/cc/dh` 1.2G → 803M。按用户要求在 AGENTS.md 与 ssh README 写明 SSH 临时产物用完即删；剩余快照与 Git 完整历史按用户决定保留。
