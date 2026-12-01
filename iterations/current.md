@@ -1,3 +1,15 @@
+## 2026-12-01 ssh｜花盆APP：设备列表接 DP113 关机、割草机首页离线优先（main）
+
+- 需求（用户转产品）：设备列表监听关机 DP，上报关机按 DP 值显示；割草机首页在线状态为离线时优先显示离线（与列表一致），在线按 DP 显示（工作状态 / 休眠 / 关机 / 充电，维持现有逻辑）。
+- 同步：Hub main、flowerpot main（98da58d）开工 pull 均已最新；ssh 无 `.codegraph/`，按 AGENTS / AI_CONTEXT / docs 与源码定位。
+- 核对：关机 DP = DP113 `shutdown_report`（平台清单 bool，true = 非在桩关机即将断电，不是枚举）；DP5 sleep 是「休眠」。列表胶囊 09-28 曾显示「已关机」且优先于离线，10-14 用户要求在线只认涂鸦时被去掉；首页胶囊原为 `shutdown ? 已关机 : DP5`，不看在线，离线时显示离线前的 DP5。
+- flowerpot main/`835a1b4`（已推送）：列表 `_OnlinePill` 与首页 `statusLabel` 同一优先级——离线 →「离线」，在线且 `isMowerShutdown` →「已关机」（列表灰色），否则列表「在线」/ 首页 DP5；黄条、电量行、按钮门禁不变。补两条测试；AI_CONTEXT、PRODUCT_RULES（DP113、§4.8.1）、DEVICE_ONLINE_STATUS、history 记录同步。
+- 取舍（未问用户）：列表也按离线优先（需求把「关机」列在首页在线分支、且要两页一致；若列表关机优先，断电离线后列表「已关机」、首页「离线」会不一致）。效果：关机后到涂鸦判离线前两页写「已关机」，判离线后都写「离线」。若产品要离线后仍显示「已关机」，两页一起改成关机优先即可。
+- 验证：无 Flutter / Dart，未跑 analyze / test，未编译、未真机；`git diff --check` 通过。
+- 待用户：本地 `flutter test test/features/devices/device_list_page_test.dart test/features/mower/mower_pages_test.dart`；真机核对非在桩关机后两页「已关机」→「离线」、断网时首页写「离线」。
+
+---
+
 ## 2026-12-01 ssh｜供金：三-2 / 三-3 编辑时企业信息变更提示（master）
 
 - 需求（用户）：`/dealer/access/detail` 已加 `orgInfoChanged`（实控人 / 法人 / 地址变更时为 true）；上海银行、建设银行都用它判断，为 true 弹提示，文案沿用原需求。
