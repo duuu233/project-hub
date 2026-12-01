@@ -1,3 +1,18 @@
+## 2026-12-01 ssh｜花盆APP：割草机首页漏推送兜底、下拉刷新、防叠页（main）
+
+- 需求（用户）：按上一条排查建议做 1（修叠页）、2（自动兜底）；中途定下兜底保持 3 秒（问过改 1 秒，最终不改），并加下拉刷新，只在割草机首页。
+- 同步：Hub main、flowerpot main（835a1b4）开工 pull 均已最新。
+- flowerpot main/`20c3876`（已推送）：
+  - 兜底：`MowerDevice.resyncFromSdk`，首页 3 秒 `_linkTimer` 在前台时调用；现读 SDK 本地设备模型，只补 DP2/3/5/13/18/117/118/121；实时上报优先、等回显不盖回、值没变不刷新；补上时写联调日志「兜底 ←」。DP101 / DP103 不在内（整包快照会逐字节解析 DP101 刷日志）。
+  - 下拉刷新：首页 `RefreshIndicator` → `reloadDevices`（涂鸦云端）+ `MowerDevice.refreshFromSdk`（整包快照口径 + `refreshLink`，不重置下发保护）；正好一屏时外包可滚动容器，排版、key 不变；清单失败非离线时 toast。
+  - 防叠页：列表 `_openDevice` 在不是 `isCurrent` 时忽略点击；`MowerHomePage` 订阅 routeObserver，`didPopNext` 下一帧发现绑定不是本页就重绑。
+  - 测试新增 5 条（列表连点、首页 3 秒补值、下拉刷新、叠页重绑、设备层兜底含等回显保护）；AI_CONTEXT、PRODUCT_RULES §4.25、DEVICE_ONLINE_STATUS、history 记录同步。
+- 取舍（未问用户）：下拉除现读外还重拉设备清单（走涂鸦云端），否则和 3 秒兜底重复，补不上手机 SDK 自己也没收到的情况；兜底不覆盖计划 / 区域页的 DP。
+- 验证：无 Flutter / Dart，未跑 analyze / format / test，未编译、未真机；控制页缩进为手工调整；`git diff --check` 通过。
+- 待用户：本地 `dart format` 与 `flutter test test/features/mower test/features/devices/device_list_page_test.dart`；真机停在首页看回桩后 3 秒内电量 / 充电是否自动变、日志里有没有「兜底 ←」（有说明推送确实漏了）、下拉与排版、列表连点。
+
+---
+
 ## 2026-12-01 ssh｜花盆APP：割草机设备页实时刷新排查（只给结论，未改代码）
 
 - 问题（用户转反馈）：割草机设备页电量、充电桩等状态，设备已变化但页面不变，要退回列表再进设备页才变；是否需要加下拉刷新。
