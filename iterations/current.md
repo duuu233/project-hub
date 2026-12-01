@@ -1,3 +1,15 @@
+## 2026-12-01 ssh｜供金：四、八按接口对齐（master）
+
+- 需求（用户）：货柜资产列表接口已加 `createStartTime` / `createEndTime`（放款日期）、`settleStartTime` / `settleEndTime`（结清）、`operationType`（1 尾款付汇、2 报关、3 发票、4 海关放行、5 提货、6 移库申请、7 入库单、8 出库单）；「问题九」统计报表-融资明细入参 `settleStartTime` / `settleEndTime`。
+- 同步：Hub main、ldqx master（00d221c）开工 pull 均已最新。
+- 编号：需求清单没有九，统计报表-融资明细结清日期是八，按八处理。
+- ldqx master/`5dbb04c`（已推送）：操作类型下拉改为接口 8 项（文字用接口名称，新增「提货」），按数字传；融资明细结清日期参数 `settleDateS` / `settleDateE` → `settleStartTime` / `settleEndTime`。放款、结清参数名本就一致未改。
+- 取舍（未问用户）：操作类型文字用接口名称（原需求写「尾款付汇发起」「入库」等）；融资明细结清日期格式沿用本页 YYYY-MM-DD HH:mm:ss，货柜列表沿用 YYYY-MM-DD；两页返回字段仍按 `settleDate`。
+- 验证：无 node / node_modules，未跑 type-check / build，未在浏览器核对；`git diff --check` 通过，业务仓无 Hub 字样。
+- 待用户：联调核对两页结清日期返回字段名与融资明细日期格式。
+
+---
+
 ## 2026-12-01 ssh｜花盆APP：割草机首页漏推送兜底、下拉刷新、防叠页（main）
 
 - 需求（用户）：按上一条排查建议做 1（修叠页）、2（自动兜底）；中途定下兜底保持 3 秒（问过改 1 秒，最终不改），并加下拉刷新，只在割草机首页。

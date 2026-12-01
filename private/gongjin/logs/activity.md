@@ -20,3 +20,9 @@ ssh 工作副本就绪：分支 master（8ee0bf5，与 GitHub 一致），专用
 
 经销商准入详情接口已返回 `orgInfoChanged`。编辑提交时为 true 则按银行弹框：上海银行「企业信息变更，请联系银行」，建设银行「预授信合同内容变更，请联系技术更改预授信状态后重新准入」；取消关闭、确认继续，不拦截。业务 `00d221c` 已推送，细节见 [需求清单](2026-12-01-需求清单.md) 三-2 / 三-3。
 - 验证：无 node，未跑 type-check / build，未在浏览器核对；静态核对与 `git diff --check` 通过。
+
+## 2026-12-01｜ssh｜master｜四、八按接口对齐
+
+货柜列表接口给出参数：放款日期 `createStartTime` / `createEndTime`、结清 `settleStartTime` / `settleEndTime` 与前端一致未改；操作类型 `operationType` 改为接口数字 1–8（尾款付汇、报关、发票、海关放行、提货、移库申请、入库单、出库单），新增「提货」。融资明细结清日期入参改为 `settleStartTime` / `settleEndTime`（用户称「问题九」，即清单八）。业务 `5dbb04c` 已推送，细节见 [需求清单](2026-12-01-需求清单.md) 四、八。
+- 待联调：两页结清日期的返回字段名（仍按 `settleDate`）、融资明细结清日期的时间格式（沿用本页 YYYY-MM-DD HH:mm:ss）。
+- 验证：无 node，未跑 type-check / build，未在浏览器核对；静态核对与 `git diff --check` 通过。
