@@ -1,3 +1,13 @@
+## 2026-12-01 ssh｜花盆APP：割草机首页离线不显示充电状态（main）
+
+- 需求（用户）：割草机首页设备显示离线时，不再显示「充电中」这类充电状态，电量保留。
+- 同步：Hub main、flowerpot main（20c3876）开工 pull 均已最新。
+- flowerpot main/`780e118`（已推送）：`MowerControlPage` 离线时 `chargingLabel` 传 null（充电中 / 已充满都隐藏），`_tone` 充电态要求在线（离线不出闪电与充电配色，按电量分档）；电量百分比、低电量 / 电量告警保留，重新上线恢复。补测试 2 条（charging / full）；PRODUCT_RULES §4.13、AI_CONTEXT、history 同步。
+- 取舍（未问用户）：「已充满」也算充电状态一并隐藏；闪电动效同样隐藏；`MowerDevice.chargingLabel` 本身不改，OTA 充电门禁不受影响。
+- 验证：无 Flutter / Dart，未跑 analyze / test，未编译、未真机；`git diff --check` 通过。
+
+---
+
 ## 2026-12-01 ssh｜供金：四、八按接口对齐（master）
 
 - 需求（用户）：货柜资产列表接口已加 `createStartTime` / `createEndTime`（放款日期）、`settleStartTime` / `settleEndTime`（结清）、`operationType`（1 尾款付汇、2 报关、3 发票、4 海关放行、5 提货、6 移库申请、7 入库单、8 出库单）；「问题九」统计报表-融资明细入参 `settleStartTime` / `settleEndTime`。
