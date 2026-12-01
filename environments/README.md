@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | `home/` | 家里电脑 | `home/projects.local.yaml` | 是 |
 | `work/` | 公司电脑 | `work/projects.local.yaml` | 是 |
-| `ssh/` | SSH 开发机（新服务器，在服务器内运行 Hub）；旧服务器映射已作废 | `ssh/projects.local.yaml`（当前花盆APP、相册小程序、相册APP、相册后台、泰乾超级、正矿、泰乾超级-qianrong H5、孤独之路） | 是 |
+| `ssh/` | SSH 开发机（新服务器，在服务器内运行 Hub）；旧服务器映射已作废 | `ssh/projects.local.yaml`（当前花盆APP、相册小程序、相册APP、相册后台、泰乾超级、正矿、泰乾超级-qianrong H5、孤独之路、供金） | 是 |
 | — | 脱敏模板 | `projects.local.example.yaml` | 是 |
 
 ## SSH 当前状态

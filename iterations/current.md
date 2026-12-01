@@ -1,3 +1,15 @@
+## 2026-12-01 ssh｜供金接入 ssh（master）
+
+- 需求（用户）：当前 SSH 新引入 ldqx 项目，简称 gongjin（供金）。
+- 同步：Hub main 开工 pull 快进至 eb4baf7（work 同日登记供金）。复用已有 `gongjin`，不新建 ID。
+- 核实：`/home/cc/dh/ldqx` 是 Git 根目录，origin 为 GitHub；README「联冻乾行（Frozen Goods Front V2）」冷链供应链金融作业系统，与 work 的 frozen-goods-front-V2 一致。
+- 分支：本地停在空 main（无提交），远端只有 master（8ee0bf5）；用户确认后 `switch --no-track -c master origin/master`，`pull --ff-only origin master` 已最新，未设 upstream、未改 clone 留下的 main 跟踪配置。
+- 挂载：`AGENTS.local.md`、`logs` 两项软链接 + `.git/info/exclude`，check-ignore 命中，业务 `git status` 干净。
+- 登记：ssh 映射（default_branch master）、ssh README 新增供金一节、AGENTS / environments README / configuration 的 ssh 清单、context 注明项目文档只在 work 本机。
+- 待用户：业务 `AGENTS.md`、`AI_CONTEXT.md`、`docs/` 被业务 `.gitignore` 忽略、只在 work 本机，ssh 上开工只能读 `README.md` 与专用规则；如需各环境共享，可在 work 迁进私人目录并加挂载。本机无 node / codegraph，构建与索引不可用。
+
+---
+
 ## 2026-12-01 work｜供金接入
 
 - 供金登记为 `gongjin`，映射 Work 工作副本。

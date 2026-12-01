@@ -2,6 +2,10 @@
 
 记录 Project Hub 自身架构、脚本工具、工作规则与配置维护的每一次操作。
 
+## 2026-12-01｜ssh｜供金接入 ssh
+
+Hub `main` 同名 pull 快进至 `eb4baf7`。复用 `gongjin`，ssh 映射新增 `/home/cc/dh/ldqx`（origin 为 GitHub；本地空 main 经用户确认改为从 origin/master 建 master，不设 upstream，8ee0bf5 与远端一致），按共享 `private_mounts` 手动建立 `AGENTS.local.md`、`logs` 两项挂载与本地忽略。同步 ssh README、AGENTS、environments README、configuration 与项目上下文。
+
 ## 2026-12-01｜work｜供金接入与私人留痕
 
 Hub `main` 同名快进至 `e7d4080`。新增供金（`gongjin`）注册记录与 Work 映射，登记项目文档入口和专用规则，按项目独立维护后续修改流水。

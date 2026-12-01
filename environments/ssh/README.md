@@ -1,6 +1,6 @@
 # SSH 环境
 
-**状态：新服务器已接入（2026-10-21），当前映射花盆APP、相册小程序、相册APP、相册后台、泰乾超级、正矿、泰乾超级-qianrong H5、孤独之路。**
+**状态：新服务器已接入（2026-10-21），当前映射花盆APP、相册小程序、相册APP、相册后台、泰乾超级、正矿、泰乾超级-qianrong H5、孤独之路、供金。**
 
 2026-10-21 用户确认已更换服务器，旧服务器的全部项目映射、目录和写入范围、挂载状态及工具依赖位置均已作废。同日用户在新服务器内运行 Hub，声明当前为 ssh 环境，接入了第一个项目花盆APP；2026-10-22 用户在 `/home/cc/dh/` 下引入 photo-album，核实后作为相册小程序接入；同日又在该目录下新增 flutter，用户指明即相册APP，核实后接入；2026-10-23 用户引入 web-ui-v2，指明即相册后台，核实后接入；2026-10-26 用户引入 tq-plus，称「超级泰乾-qianrong」，核实即已有项目泰乾超级（taiqian-front，qianrong 为其子应用）后接入，并按正矿方式恢复私有挂载；同日又引入 zk，即正矿（minerals-admin），核实后接入并恢复私有挂载。其他项目后续再定。
 
@@ -16,6 +16,7 @@
 | 正矿 | minerals-admin | `/home/cc/dh/zk` | feature-v1.8.5（本机远端只有此分支，共享配置记 master） |
 | 泰乾超级-qianrong H5 | taiqian-h5 | `/home/cc/dh/tq-plus-h5` | master |
 | 孤独之路 | path-of-solitude | `/home/cc/dh/Path-of-Solitude` | main |
+| 供金 | gongjin | `/home/cc/dh/ldqx` | master（远端只有此分支） |
 
 Hub 自身位于 `/home/cc/dh/project-hub`。全部使用 `transport: local`（Hub 与项目同在服务器内）。
 
@@ -50,6 +51,15 @@ Hub 自身位于 `/home/cc/dh/project-hub`。全部使用 `transport: local`（H
 - 个人自有仓库，不走私有挂载；仓库暂无规则文档、源码与 `.codegraph/`，入口见项目上下文。
 - 远端已有 main，共享注册表补记 `default_branch: main`。
 
+## 供金（2026-12-01 接入，私有挂载）
+
+用户在 `/home/cc/dh/` 下新增 ldqx，简称供金。共享注册表已有同名项目「供金」（`gongjin`，同日在 work 登记），复用该 ID。核实：`/home/cc/dh/ldqx` 是 Git 根目录，origin 为用户 GitHub 上的 ldqx 仓库；README 为「联冻乾行（Frozen Goods Front V2）」冷链贸易供应链金融作业系统，与 work 映射的 frozen-goods-front-V2 及注册描述一致，确认是同一项目。
+
+- 接入时本地停在空的 `main`（无任何提交），远端只有 `master`（8ee0bf5，193 个提交）；经用户确认以 `origin/master` 新建本地 `master` 并检出（`--no-track`，不设 upstream），`pull --ff-only origin master` 已最新。clone 时留在 `.git/config` 的 `branch.main` 跟踪配置按规则未改动。
+- 按共享 `private_mounts` 手动建立两项绝对路径软链接：`AGENTS.local.md` → `private/gongjin/instructions/AGENTS.md`、`logs` → `private/gongjin/logs`；`.git/info/exclude` 追加 `/AGENTS.local.md`、`/logs`，`git check-ignore -v` 两项命中，业务 `git status` 干净。
+- 业务 `.gitignore` 忽略 `/AGENTS.md`、`/AI_CONTEXT.md`、`/docs/`、`.codegraph/`：这些文档和索引只在 work 工作副本本机，ssh 上没有；本机也无 codegraph。ssh 开工只能读 `README.md` 与 `AGENTS.local.md`，是否把文档迁进私人目录供各环境挂载由用户决定（需在 work 操作）。
+- 本机 PATH 无 node，构建、类型检查未运行；业务仓同事可见，按信息隔离规则不留任何 Hub 痕迹。
+
 ## 可写边界（2026-10-21 用户明确）
 
 **可写范围只有 `/home/cc/dh/` 这一个目录。** 目录之外只读：可以查看或只读借用已有工具，但不得新增、修改、删除、移动或清理文件，也不执行 `install` / `build` / `git gc` / `checkout` / `clean` 等有副作用的命令。磁盘告急也不构成清理目录外内容的理由，如实报告即可，处理与否由用户决定。
@@ -62,7 +72,7 @@ Hub 自身位于 `/home/cc/dh/project-hub`。全部使用 `transport: local`（H
 
 所有提交只推送到 GitHub，提交前核对 `git remote get-url origin`，不是 GitHub 就暂停询问用户，不提交、不推送。规则见 AGENTS.md「任务完成后的默认动作」第 0 条；该条只有 work 环境例外（work 保持各仓库原有 remote 不变），ssh 不适用该例外。
 
-2026-10-26 核实：flowerpot、photo-album、flutter、web-ui-v2、tq-plus 与 Hub 的 origin 均为用户 GitHub 仓库；2026-11-23 核实 Path-of-Solitude 同为 GitHub。
+2026-10-26 核实：flowerpot、photo-album、flutter、web-ui-v2、tq-plus 与 Hub 的 origin 均为用户 GitHub 仓库；2026-11-23 核实 Path-of-Solitude 同为 GitHub；2026-12-01 核实 ldqx 同为 GitHub。
 
 ## 本机工具状态（2026-10-21 接入时核实，2026-10-22 复核）
 
