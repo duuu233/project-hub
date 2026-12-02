@@ -1,3 +1,19 @@
+## 2026-12-02 ssh｜花盆APP：割草机「信号丢失」不消失、iOS 升级只显示安装中（main）
+
+- 问题（用户转测试）：1. 绑定后先没接信号线，首页提示「信号丢失」；关机接好线再开机，设备信号正常，首页仍提示——检查这条文案的逻辑。2. iOS 割草机升级一直只显示「固件安装中」，没有进度，要与安卓一致。
+- 同步：Hub main、flowerpot main（780e118）开工 pull 均已最新；ssh 无 `.codegraph/`。
+- 1 原因：「信号丢失」= DP18 第 5 位（boundary）。App 黄条只跟 DP18 走，收到新值才变，原生 → 仓库 → `MowerDevice` 链路不过滤；设备离线后 SDK / 云端 DP18 停在离线前的值，开机后设备重报 DP18 之前（协议写了连云全量上报、60 秒兜底、全 0 时 300 秒），进页快照、3 秒兜底现读、下拉刷新读到的都是旧值。现场是设备没重报还是 App 没收到，要看联调日志开机后有没有「上报 ← 割草机 DP18 fault=0」。
+- 2 原因：iOS 走旧接口 `upgradeFirmware` + `firmwareUpgradeProgress`（只有百分比，无阶段、无查询）；桥接按 0–1 乘 100，SDK 实际给 0–100，首个 1% 就成了 100%（≥98 即安装中），之后越界被 Dart 丢弃。Android 走 Service API（阶段码 + 0–100 + 3 秒查询）。涂鸦 iOS 文档未写旧回调口径，按现象反推。
+- flowerpot main/`6163e37`（已推送）：
+  - DP18：`MowerDevice._faultStale`（进页时离线、在线→离线那一下置位；收到带 DP18 的实时上报才清），`visibleFaultBitmap` / `visibleFaultMessage` 供首页黄条与「设备告警」；补页面测试 1 条。
+  - iOS：`startFirmwareUpgrade:` 发起（预检 canUpgrade）、`otaUpdateStatusChanged:` + 每 3 秒 `getFirmwareUpgradingStatus` 共用一套映射（同 Android：3/4/7 终态、进行中带阶段码、只认本次组件、未见进行中前忽略查询终态、5005 失败，查询最长 120 分钟）；接回也开查询带阶段；`emitOta` 增加 stage / code；旧进度回调按 0–100 取。
+  - 文档：PRODUCT_RULES（DP18 黄条、升级文案）、OTA_实现说明、AI_CONTEXT、history 两条。
+- 取舍（未问用户）：离线时也不显示 DP18 故障（同 12-01 离线不显示充电）；进页时在线照旧按快照显示（分不出新旧）；同一故障开机后重报不重弹「设备告警」（黄条照常）；关机到涂鸦判离线前就开机的，App 没看到离线，仍要等设备重报。
+- 验证：无 Flutter / Dart / Xcode，未跑 analyze / format / test，未编译 iOS、未真机；`git diff --check` 通过，业务仓无 Hub 字样。新 API 名称按涂鸦 iOS 文档核对，未对照本机 SDK 7.11 头文件；新 delegate 签名对不上只会不回调，靠 3 秒查询兜底。
+- 待用户：本地 `flutter test test/features/mower/mower_pages_test.dart` 与 Xcode 编译；真机复现 1，看联调日志开机后是否有 DP18 上报（没有说明固件连云全量上报没带 DP18，需设备方确认）；iOS 升级看 OTA 调试日志「状态回调 / 轮询快照 status=… progress=…」与旧回调的 progress 原值。
+
+---
+
 ## 2026-12-01 ssh｜花盆APP：割草机首页离线不显示充电状态（main）
 
 - 需求（用户）：割草机首页设备显示离线时，不再显示「充电中」这类充电状态，电量保留。
