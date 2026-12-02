@@ -1,3 +1,15 @@
+## 2026-12-02 ssh｜花盆APP：iOS 设备在线口径对齐 Android（main）
+
+- 需求（用户）：接上一条排查，iOS 跟安卓对齐，保证和现在安卓一个效果和状态展示（安卓 OK）。
+- 依据：涂鸦文档 Android `DeviceBean.getIsOnline` = 局域网或云端在线；iOS `ThingSmartDeviceModel.isOnline` = Wi-Fi / 局域网 / 蓝牙任一。未对照 SDK 本体（服务器无 SDK，不下载）。
+- 同步：Hub main、flowerpot main（6163e37）开工 pull 均已最新。
+- flowerpot main/`667115f`（已推送）：iOS 新增 `FlowerpotTuyaBridge.deviceOnline` = `isCloudOnline || isLocalOnline`（KVC 安全读，都读不到退回 `isOnline`），`deviceOnlineStates`、`deviceOnlineUpdate`、`deviceMap` 三处改用；`deviceLinkState`、Dart 不改。DEVICE_ONLINE_STATUS（取代「online 含 BLE、不自行改成只看云端」）、PRODUCT_RULES §4.8.1、AI_CONTEXT、history 同步。
+- 效果同 Android：蓝牙连上 / 断开不再改在线；Wi-Fi 断只连蓝牙时 iOS 也显示离线，`publishMowerDps` 先按离线拦（此前 iOS 蓝牙算在线会放行走蓝牙）。花盆同样适用。
+- 验证：无 Xcode，未编译、未真机；`git diff --check` 通过，业务仓无 Hub 字样。
+- 待用户：Xcode 编译；iOS 停在割草机首页看是否还跳。若仍跳，看联调日志「图标 ← …（cloud= lan=）」离线那一刻的 cloud 值：false 说明 iOS SDK 云端状态本身在变，需另查。
+
+---
+
 ## 2026-12-02 ssh｜花盆APP：iOS 割草机首页频繁在线 / 离线排查（只给结论，未改代码）
 
 - 问题（用户）：同一台割草机，安卓首页在线状态正常，iOS 频繁在「在线」和「离线」之间跳；先查，不急改。
