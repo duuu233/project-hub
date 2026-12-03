@@ -2,6 +2,10 @@
 
 本文件作为 Project Hub 统筹全局项目的变更看板，记录每次通过 Hub 对各子项目执行的修改流水，以及涉及的分支、环境与交付状态。
 
+## 2026-12-03｜flowerpot-app｜ssh｜main｜割草机时间同步方案确认（给固件）
+
+评估固件的时间同步方案并整理成报告：开关不给用户、App 判断夏令时、计划按机器时间显示照做；请固件确认 DP106 拒收对时、DP121 加当前偏移字段、夏令时规则与 DP108 含义、「在工作」口径、在桩等待 / 回充中 / 故障时取消不了计划（建议校时平移计划）、半点时区。业务 `360fe95` 已推送，未改代码。
+
 ## 2026-12-03｜taiqian-h5｜ssh｜master｜去掉 defaultAuthorize，只按 getRouters 判断
 
 登录恢复身份树选择，changeLogin 后用新 Token 调 getRouters，有标题「企业端H5」的路由才进入，再按路由名称匹配 Tab 和页面；删除 defaultAuthorize 与 systemId=1 规则。业务 `102db34` 已推送；无 Flutter，未编译。
