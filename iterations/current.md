@@ -1,3 +1,15 @@
+## 2026-12-03 ssh｜泰乾超级-qianrong H5 + 泰乾超级：H5 登录后按「企业端H5」菜单判断权限；test 环境菜单补权限标识与列表占位
+
+- 需求（用户）：1. H5 登录后与 qianrong 一样：调 defaultAuthorize，`context.systemId` 固定等于 1（与后端约定写死）才有权限，再调 getRouters，只有「企业端H5」的才有权限，没勾选没返回即没有该权限。2. 先在 qianrong 菜单管理（test 环境，不是 dev）用自动方式给「企业端H5」下所有数据补权限标识 XX:XX:XX:H5，每个一级菜单下加一个列表占位，参考其它数据。用户给了临时 token（未写入任何文件）。
+- 同步：Hub main、tq-plus dev（9b64539）已最新；tq-plus-h5 master 快进到 72e7fdc。
+- tq-plus dev/`52e49ac`（已推送）：add-qianrong-h5-menus.mjs 加 perms、列表占位、PUT 只改 perms；测试 17/17 通过。对 test 执行：新建 2586 首页列表 / 2587 融资列表 / 2588 资产列表 / 2589 我的列表（C、路径 /、隐藏、是否列表 1、排序 0），26 个菜单补 perms，失败 0，校验通过，改前后对比只有这 26 条 perms 变化。权限对照与取舍见 `private/taiqian-front/docs/qianrong-h5-menus.md` 末节。
+- tq-plus-h5 master/`4270204`（已推送）：登录 app/login → defaultAuthorize `{systemId: 1}`（返回 systemId ≠ 1 即无权限）→ getRouters（无「企业端H5」不进入）→ 进第一个有权限的 Tab，登录页不再选身份；切换身份只列 systemId 1 的身份并重取菜单；Tab 只显示有权限的；页面按 H5RouteAccess 拦截到新增的暂无权限页；启动时刷新权限。细节见 `private/taiqian-h5/logs/activity.md`。
+- 取舍（未问用户）：资产 Tab 原 `finance:asset:list` 移到新占位并改 `finance:asset:list:H5`，Tab 改 `finance:asset:view:H5`，资产详情 `finance:asset:query:H5`；根目录（M）不带 perms；占位用 C 类型（同参考数据），routeName 用 H5 前缀以便 H5 区分；H5 按路由名称判断（getRouters 不带 perms）；defaultAuthorize 请求带 systemId 1。
+- 验证：H5 无 Flutter，analyze / test 未运行，build/web 未重建；菜单脚本测试 17/17；git diff --check、信息隔离 grep 通过。
+- 待用户：本地 `tool/flutterw analyze`、`flutter test`、`tool/build-web` 后提交 build/web；后端确认资产接口鉴权是否改用 `:H5` 标识（原 finance:asset:list / query 已改名）；角色管理里给 H5 角色勾上新的列表占位；用真实 H5 账号验证 defaultAuthorize / getRouters。
+
+---
+
 ## 2026-12-02 ssh｜花盆APP：iOS 设备在线口径对齐 Android（main）
 
 - 需求（用户）：接上一条排查，iOS 跟安卓对齐，保证和现在安卓一个效果和状态展示（安卓 OK）。

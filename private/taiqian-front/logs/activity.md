@@ -1,5 +1,9 @@
 # 泰乾超级实施记录
 
+## 2026-12-03 ssh｜test 环境企业端H5菜单补权限标识与列表占位（dev）
+
+用户要求在 test 后端（不是 dev）给「企业端H5」下所有菜单补 XX:XX:XX:H5 权限标识、每个 Tab 加列表占位，给了临时 token。dev 已最新（9b64539）。扩展 add-qianrong-h5-menus.mjs（perms、listEntry、PUT 只改 perms）与测试，17/17 通过；对 test dry-run 后 execute：新建 2586–2589、改 26 个 perms、失败 0，校验通过，对比改前只有这 26 条 perms 变化。资产原有 finance:asset:list / query 改成 :H5 版本，后端鉴权需同步。dev/52e49ac 已推送。详见 docs/qianrong-h5-menus.md 末节。
+
 ## 2026-11-25 ssh｜菜单管理新增企业端H5菜单树（dev）
 
 用户给临时 token，要求按 H5 页面级在菜单管理单独维护 H5 树（4 个 Tab + 详情页），都在 dev，后端 dev-qianrong。tq-plus dev 已最新，H5 仓库 master 只读。学 add-qianrong-routes.mjs / route-script.test.mjs 写了 add-qianrong-h5-menus.mjs 与 h5-menu-script.test.mjs；dry-run 后 execute 新建 27 个（2552–2578），校验通过；后端不存 remark。dev/9b64539 已推送。详见 docs/qianrong-h5-menus.md。

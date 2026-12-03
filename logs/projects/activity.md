@@ -2,6 +2,14 @@
 
 本文件作为 Project Hub 统筹全局项目的变更看板，记录每次通过 Hub 对各子项目执行的修改流水，以及涉及的分支、环境与交付状态。
 
+## 2026-12-03｜taiqian-front｜ssh｜dev｜test 环境企业端H5菜单补权限标识与列表占位
+
+菜单脚本 add-qianrong-h5-menus.mjs 支持 perms 与列表占位；对 test 后端新建 4 个列表占位（2586–2589）、26 个菜单补 XX:XX:XX:H5 权限标识，失败 0，校验通过。资产原 finance:asset:list / query 改为 :H5 版本，后端鉴权需同步。业务 `52e49ac` 已推送。
+
+## 2026-12-03｜taiqian-h5｜ssh｜master｜登录后默认身份与企业端H5菜单权限
+
+登录改为 app/login → defaultAuthorize（systemId 须为 1）→ getRouters（须有「企业端H5」），不再在登录页选身份；Tab 与页面按菜单权限显示 / 拦截，新增暂无权限页，切换身份重取权限，启动时刷新权限。业务 `4270204` 已推送；无 Flutter，未运行 analyze / test，build/web 未重建。
+
 ## 2026-12-02｜flowerpot-app｜ssh｜main｜今日改动说明
 
 新增 `docs/reports/2026-12-02-花盆APP改动说明.md`（信号丢失不消失、苹果手机升级只显示安装中、苹果手机在线离线来回跳，按问题 / 原因 / 改了什么 / 影响写，不含验收），文档导航登记。业务 `a30b81a` 已推送。

@@ -1,5 +1,21 @@
 # 泰乾超级-qianrong H5 操作记录
 
+## 2026-12-03 ssh｜登录后默认身份与企业端H5菜单权限（master）
+
+- 需求（用户）：H5 登录后与 qianrong 一样取菜单：调 defaultAuthorize，`context.systemId` 固定等于 1（与后端约定写死）才有权限；再调 getRouters，只有「企业端H5」的才有权限，后台没勾选没返回即没有该页面权限。
+- 同步：master 72e7fdc（上游有一批同事提交：融资、首页、构建脚本、Flutter 3.44.6）。
+- 核对：getRouters 只返回 name / path / hidden / meta.title，不带 perms，F 类按钮不返回；所以 H5 按路由名称（H5Home、H5AssetDetail…）判断，`:H5` 权限标识只在管理系统 / 后端用。用 PC token 只读调过 getRouters 看结构；defaultAuthorize 会改 token 的身份，没用用户 token 调。
+- 实现（master/4270204）：
+  - `auth/h5_permissions.dart`：H5Access（systemId '1'、无权限文案）、H5MenuNames（31 个路由名）、H5Permissions、parseH5Routers（按 name `H5` 或标题「企业端H5」找根，收集整棵树名称，没有根返回 null）。
+  - 登录：app/login → defaultAuthorize `{systemId: 1}` → parseDefaultAuthorization（contextSelected 非 true 或 systemId ≠ 1 抛无权限；context 转 LoginIdentity，roleId 空即管理员）→ getRouters → 无「企业端H5」不进入 → signIn 带权限 → 进第一个有权限的 Tab。登录页不再有「选择登录身份」步骤。
+  - 切换身份：弹层只列 systemId 1 的身份；changeLogin 后用新 Token 取 getRouters，新身份没有企业端H5则提示并保持原身份。
+  - 会话持久化权限；启动时 refreshSessionPermissions 再取一次（失败保留旧值，没有企业端H5则置空）。
+  - 路由：H5RouteAccess.byPath（页面 → 菜单名，任一命中即可），redirect 统一拦截到新 `/forbidden`（ForbiddenPage：有可去的 Tab 显示「返回首页」，否则「重新登录」）；refreshListenable = AppSession；`/` 与登录后进第一个有权限的 Tab。底部 TabBar 只显示有权限的 Tab，只剩 1 个时不显示（H5TabBar 断言至少 2 项）。
+  - 测试：auth_repository_test +4（接口 + systemId 判断用用户给的样例 + 无 H5 树 + 权限持久化）、login_page_test 改写（无身份步骤，非 1 系统 / 无 H5 树两条）、h5_shell_test +3（只显示有权限 Tab、无权限页跳转与返回、权限清空后重新登录）。README、docs/h5-foundation.md（登录与切换身份、新增「菜单权限」）同步。
+- 取舍（未问用户）：defaultAuthorize 请求带 `systemId: 1`（PC 选了系统时也这样传，多系统账号直接落到企业端H5），返回后仍判断 systemId；Tab 只要返回了就显示（勾任一子菜单 Tab 也会返回），列表占位不单独控制 Tab；融资二级页能一一对应的按菜单判断（预申请、授权书、已放款详情、还款记录、申请解押、申请还款 / 确认 / 结果），未放款详情、提交结果、签署、e签宝回调只看融资 Tab；页内入口不隐藏，点进去进暂无权限页；会话里没有权限（演示、测试直接登录、升级前会话未刷新）时不限制。
+- 验证：服务器无 Flutter，analyze / test 未运行，build/web 未重新构建（Jenkins 发布的是提交里的 build/web，需本地 `tool/build-web` 后提交）；git diff --check、信息隔离 grep 通过。
+- 待核对：H5 登录 token 调 defaultAuthorize / getRouters 是否放行；带 systemId 1 时后端行为；资产接口是否还校验旧的 finance:asset:list / query（test 上已改成 :H5 版本）。
+
 ## 2026-11-25 ssh｜新增h5登录用户对接新增用户接口（master）
 
 - 需求（用户）：H5 新增登录用户，直接调 PC（qianrong）新增用户接口，用户类型固定企业用户，新增的都属于当前企业；作为 H5 企业管理员给下属开账号的入口，不用登管理系统。

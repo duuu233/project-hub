@@ -30,3 +30,26 @@
 
 - 借用服务器只读 Node（/home/cc/sdk 下 v22）跑测试；无 node_modules，用 .codex-tmp 里的 fuse.js 桩加载器：h5-menu-script 5/5、route-script 12/12 通过，sider-menu 搜索 2 条因桩失败（与本次无关）。
 - dry-run → execute 新建 27 个、失败 0；校验通过；再 dry-run 0 待建。未在浏览器看菜单管理页面、未构建。token 未写入任何文件。
+
+## 2026-12-03 ssh dev/52e49ac：test 环境补权限标识与列表占位
+
+用户明确：在**测试环境**（https://test-qianrong.ftechain.com/api-qianrong，不是 dev）给「企业端H5」下所有菜单补权限标识，格式 XX:XX:XX，固定以 `:H5` 结尾作标识；每个一级菜单（Tab）下加一个「列表」占位，方便只勾选列表，参考其它数据同样处理。给了临时 token（未写入任何文件）。
+
+- 参考写法：PC 列表占位（如 资产管理 → 资产列表 asset:info:list）是 菜单类型 C、路径 `/`、隐藏、是否列表 = 1、排序 0、routeName 空（getRouters 里名字是 `/`），页面本身 perms 为空、列表权限挂在占位上。H5 占位照此，但 routeName 起 H5 前缀名（H5HomeList / H5FinanceList / H5AssetsList / H5MeList），H5 要靠路由名称区分。
+- test 上 H5 树与 dev 同一批 menuId（2552–2578）；改前 资产 2571 = `finance:asset:list`、资产详情 2572 = `finance:asset:query`（不是脚本建的，来源未知，可能是后端给 H5 资产接口 `finance/asset/list` 用的），其余 perms 为空。
+- 取舍（未问用户）：根目录「企业端H5」是 M 目录，与其它目录一样不带 perms；列表权限挂到新占位，资产 Tab 改成 `finance:asset:view:H5`，占位 资产列表 = `finance:asset:list:H5`，资产详情 = `finance:asset:query:H5`（沿用 finance:asset 前缀）；其余 Tab 用 h5:home / h5:finance / h5:me 前缀，第三段取页面路由名去掉 H5 的小驼峰。占位类型按参考数据用 C（用户说「按钮级别」，权限表里与按钮同列显示）。
+- 结果：新建 2586 首页列表、2587 融资列表、2588 资产列表、2589 我的列表；26 个菜单 PUT 只改 perms（menuId、类型、上级、排序不变，已授权角色不受影响，重新登录后拿到新标识）。改前完整菜单备份在 tq-plus `scripts/.backup/menus-before-h5-2026-12-03T08-07-30-724Z.json`（gitignore）。
+
+| Tab | Tab perms | 列表占位 | 二级页面 |
+| --- | --- | --- | --- |
+| 首页 2553 | h5:home:view:H5 | 2586 h5:home:list:H5 | 支付密码 h5:home:payPassword:H5、重置支付密码 h5:home:payReset:H5 |
+| 融资 2556 | h5:finance:view:H5 | 2587 h5:finance:list:H5 | h5:finance:preApply / authTip / preResult / apply / signTip / esignSign / applySuccess / repayDetail / repayInput / repayConfirm / repayResult / repayDetailPartial / repayRecords / unpledge（均 :H5） |
+| 资产 2571 | finance:asset:view:H5 | 2588 finance:asset:list:H5 | 资产详情 finance:asset:query:H5、质押/解押信息 finance:asset:pledge:H5、发起提货 finance:asset:pickup:H5 |
+| 我的 2575 | h5:me:view:H5 | 2589 h5:me:list:H5 | 企业信息 h5:me:enterpriseInfo:H5、企业实名认证 h5:me:certify:H5、新增H5登录用户 h5:me:operators:H5 |
+
+- 风险：资产原 `finance:asset:list` / `finance:asset:query` 若是后端接口鉴权用的，改名后 H5 角色调资产列表 / 详情会被拒，需后端把校验改成 `:H5` 版本；新占位默认没有任何角色勾选，要在角色管理里勾上。
+- 脚本：H5_TREE 声明加 perms 与 listEntry；已有菜单只在 perms 不同时 PUT 改 perms，其它字段差异只提示；比较字段加 isList；子菜单排序跳过显式 order（占位 0，其余仍 1..n）；校验含 perms。用法：`node scripts/add-qianrong-h5-menus.mjs --base https://test-qianrong.ftechain.com [--execute]`，默认地址仍是 dev。
+- 测试：h5-menu-script.test.mjs 改为校验 Tab 下第一个是列表占位、perms 都是 XX:XX:XX:H5 且不重复、不与 PC 重名；借用服务器 Node v22 + `.codex-tmp/stub` 的 fuse.js 桩跑 h5-menu-script 与 route-script 共 17/17 通过。
+- 验证：dry-run → execute 新建 4、改 26、失败 0；脚本校验通过（getRouters 里 4 个占位均为隐藏、名称唯一）；另拉菜单列表对比改前：264 → 268 条，只有这 26 条的 perms 变化，其它菜单无变化。未在浏览器看菜单管理和角色授权表。
+- 未做：dev 环境没有改（用户只要 test）；dev 上 2571 / 2572 的 perms 现状未核对。
+
