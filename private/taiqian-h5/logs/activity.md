@@ -1,5 +1,14 @@
 # 泰乾超级-qianrong H5 操作记录
 
+## 2026-12-03 ssh｜合并后打包失败修复（master）
+
+- 问题（用户）：本地 `tool/build-web.cmd` 报错：找不到 `signing_callback_page.dart`、`H5RoutePaths.signingCallback / esign` 不存在、forbidden_page 里 `H5Colors` 未定义。
+- 原因：4270204 之后同事在 master 上删了签署回调页、e签宝占位页（签署页自己承接回调），并上了暗色模式（`H5Colors` 换成 `context.h5` 调色板，`dark_mode_test` 扫源码禁止 `H5Colors`）；合并提交 e5ce6d0 保留了我这边对这三处的引用。我写代码时这些改动还没推上来，服务器无 Flutter 也没编译出来。
+- 合并另有两处丢失：首页标题栏的主题切换按钮（shell 取了我这边的 build）、h5_shell_test 里同事的「tab highlight fades in place」测试（被我的权限分组替换）。
+- 修复（master/26244b3）：router 去掉 signing_callback_page 引用与两条权限映射；ForbiddenPage 改 `context.h5.brandSoft / accent / textSecondary`（同 NotFoundPage）；shell 补回 `if (currentIndex == homeTabIndex) H5ThemeToggleButton()`；测试补回高亮用例；文档去掉「e签宝回调」。
+- 另发现：e5ce6d0 里 `build/web` 只剩 26 个文件、没有 `main.dart.js`（像是失败的构建清空后被一起提交），master 现在的 `build/web` 不能发布，需用户本地构建成功后提交。
+- 验证：无 Flutter，未编译、未跑测试；按报错逐项核对，lib / test 已无 `H5Colors`、`signingCallback`、`esign` 路由引用；git diff --check 通过。
+
 ## 2026-12-03 ssh｜登录后默认身份与企业端H5菜单权限（master）
 
 - 需求（用户）：H5 登录后与 qianrong 一样取菜单：调 defaultAuthorize，`context.systemId` 固定等于 1（与后端约定写死）才有权限；再调 getRouters，只有「企业端H5」的才有权限，后台没勾选没返回即没有该页面权限。

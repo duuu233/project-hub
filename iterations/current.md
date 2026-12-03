@@ -1,3 +1,15 @@
+## 2026-12-03 ssh｜泰乾超级-qianrong H5：合并后打包失败修复（master）
+
+- 问题（用户）：本地打包报 `signing_callback_page.dart` 找不到、`signingCallback` / `esign` 路由不存在、forbidden_page 的 `H5Colors` 未定义。
+- 同步：Hub main 已最新；tq-plus-h5 master 快进到 e5ce6d0（同事暗色模式、地址栏路由、删除签署回调 / e签宝占位页，以及合并我 4270204 的提交）。
+- 原因：同事删页面和换配色（`H5Colors` → `context.h5`）在我上一轮之后推送，合并保留了我对它们的引用；合并还丢了首页主题切换按钮和同事一条 TabBar 高亮测试。
+- tq-plus-h5 master/`26244b3`（已推送）：去掉已删页面的引用与权限映射；暂无权限页改用 `context.h5` 配色；补回主题切换按钮与高亮测试；文档同步。
+- 另发现：合并提交里的 `build/web` 不完整（无 `main.dart.js`），未改动，需用户构建成功后提交。
+- 验证：无 Flutter，未编译、未跑测试；静态核对报错项已全部消除，git diff --check 通过。
+- 待用户：pull 后重新 `tool\\build-web.cmd`，成功后提交 `build/web`；有报错继续贴给我。
+
+---
+
 ## 2026-12-03 ssh｜泰乾超级-qianrong H5 + 泰乾超级：H5 登录后按「企业端H5」菜单判断权限；test 环境菜单补权限标识与列表占位
 
 - 需求（用户）：1. H5 登录后与 qianrong 一样：调 defaultAuthorize，`context.systemId` 固定等于 1（与后端约定写死）才有权限，再调 getRouters，只有「企业端H5」的才有权限，没勾选没返回即没有该权限。2. 先在 qianrong 菜单管理（test 环境，不是 dev）用自动方式给「企业端H5」下所有数据补权限标识 XX:XX:XX:H5，每个一级菜单下加一个列表占位，参考其它数据。用户给了临时 token（未写入任何文件）。

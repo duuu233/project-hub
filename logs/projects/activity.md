@@ -2,6 +2,10 @@
 
 本文件作为 Project Hub 统筹全局项目的变更看板，记录每次通过 Hub 对各子项目执行的修改流水，以及涉及的分支、环境与交付状态。
 
+## 2026-12-03｜taiqian-h5｜ssh｜master｜合并后打包失败修复
+
+同事删除签署回调 / e签宝占位页并改用 `context.h5` 配色后，合并保留了我对旧页面和 `H5Colors` 的引用导致打包失败；已去掉引用、暂无权限页改用新配色，并补回合并丢失的首页主题切换按钮与 TabBar 高亮测试。合并提交里 `build/web` 不完整（无 main.dart.js），需重新构建后提交。业务 `26244b3` 已推送；无 Flutter，未编译。
+
 ## 2026-12-03｜taiqian-front｜ssh｜dev｜test 环境企业端H5菜单补权限标识与列表占位
 
 菜单脚本 add-qianrong-h5-menus.mjs 支持 perms 与列表占位；对 test 后端新建 4 个列表占位（2586–2589）、26 个菜单补 XX:XX:XX:H5 权限标识，失败 0，校验通过。资产原 finance:asset:list / query 改为 :H5 版本，后端鉴权需同步。业务 `52e49ac` 已推送。
