@@ -2,6 +2,10 @@
 
 记录 Project Hub 自身架构、脚本工具、工作规则与配置维护的每一次操作。
 
+## 2026-12-03｜ssh｜新增「报告一律是本地 .md，不发布到外网」
+
+Hub `main` 同名 pull 已最新。用户明确（全局生效）：说的「报告」一律指本地 `.md` 文件，写在项目约定的报告目录，回复给路径；任何报告、文档、页面不发布到外网（不用 claude.ai 网页 / artifact、pastebin、网盘等），按规则提交到项目自己的 Git 仓库不受影响。起因：花盆APP「割草机时间同步方案确认」报告被发布成 claude.ai 网页，已删除，只保留 flowerpot `docs/reports/` 下的 .md。写入 AGENTS.md 新增一节。
+
 ## 2026-12-01｜ssh｜供金接入 ssh
 
 Hub `main` 同名 pull 快进至 `eb4baf7`。复用 `gongjin`，ssh 映射新增 `/home/cc/dh/ldqx`（origin 为 GitHub；本地空 main 经用户确认改为从 origin/master 建 master，不设 upstream，8ee0bf5 与远端一致），按共享 `private_mounts` 手动建立 `AGENTS.local.md`、`logs` 两项挂载与本地忽略。同步 ssh README、AGENTS、environments README、configuration 与项目上下文。
