@@ -1,3 +1,14 @@
+## 2026-12-03 ssh｜泰乾超级-qianrong H5：去掉 defaultAuthorize，只按 getRouters 判断（master）
+
+- 需求（用户）：不再调 defaultAuthorize，直接看 getRouters 有没有 `meta.title` 为「企业端H5」的路由，没有即无权限，里面的数据一一匹配。
+- 同步：Hub main、tq-plus-h5 master（26244b3）已最新。
+- tq-plus-h5 master/`102db34`（已推送）：删 defaultAuthorize 与 systemId=1 规则；登录恢复身份树选择（loginIdentityTree → changeLogin），切换后用新 Token 调 getRouters，按标题「企业端H5」找根，再按里面的路由名称匹配 Tab / 页面；切换身份弹层不再按系统过滤。用户贴的返回里 31 个 H5 路由名与代码一一对应。
+- 取舍（未问用户）：去掉 defaultAuthorize 后身份只能来自身份树，所以登录页的「选择登录身份」恢复（单身份仍自动进入）。
+- 验证：无 Flutter，未编译、未跑测试；git diff --check、信息隔离 grep 通过。
+- 待用户：pull 后本地 analyze / test / build-web，构建成功后提交 build/web（master 上的 build/web 仍不完整）。
+
+---
+
 ## 2026-12-03 ssh｜泰乾超级-qianrong H5：合并后打包失败修复（master）
 
 - 问题（用户）：本地打包报 `signing_callback_page.dart` 找不到、`signingCallback` / `esign` 路由不存在、forbidden_page 的 `H5Colors` 未定义。

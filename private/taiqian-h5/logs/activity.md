@@ -1,5 +1,13 @@
 # 泰乾超级-qianrong H5 操作记录
 
+## 2026-12-03 ssh｜去掉 defaultAuthorize，只按 getRouters 判断（master）
+
+- 需求（用户）：H5 不再调 defaultAuthorize，直接用 getRouters 判断：有 `meta.title` 为「企业端H5」的路由才有权限，没有即无权限；里面的数据一一匹配。用户贴了 getRouters 返回（含 test 上新加的 4 个列表占位），H5 树下 31 个路由名与 H5MenuNames 一一对应。
+- 同步：master 26244b3 已最新。
+- 身份来源：去掉 defaultAuthorize 后没有其它接口给身份，登录恢复原来的身份树流程（同事暗色模式版本 a84e284 的 login_page 为底）：loginIdentityTree → 一个身份直接 / 多个身份选择 → changeLogin → 用新 Token 调 getRouters；没有「企业端H5」提示无权限不进入（多身份时留在选择步骤可换身份）。
+- 实现（master/102db34）：删 authorizeDefault、parseDefaultAuthorization、H5Access.systemId；根路由只按 `meta.title == 企业端H5` 找（不再认 name `H5`）；切换弹层不再按 systemId 过滤（是否有权限交给 getRouters）。login_identity.dart 回到同事版本。测试：login_page_test 以同事版本为底，加 getRouters 断言、单身份无 H5、多身份选到无 H5 留在选择步骤再换一个；auth_repository_test 删 defaultAuthorize 两条，getRouters 用例加「name 是 H5 但标题不是」返回 null。README、docs/h5-foundation.md 同步。
+- 验证：无 Flutter，未编译、未跑测试；lib / test 已无 defaultAuthorize、systemId 规则残留；git diff --check、信息隔离 grep 通过。
+
 ## 2026-12-03 ssh｜合并后打包失败修复（master）
 
 - 问题（用户）：本地 `tool/build-web.cmd` 报错：找不到 `signing_callback_page.dart`、`H5RoutePaths.signingCallback / esign` 不存在、forbidden_page 里 `H5Colors` 未定义。
