@@ -1,3 +1,12 @@
+## 2026-12-04 ssh｜泰乾超级-qianrong：认证管理权限字符改为 system:orgAuth:*（dev）
+
+- 需求（用户）：认证列表权限字符改为 `system:orgAuth:list`，认证详情为 `system:orgAuth:detail`（服务端已改）。
+- 同步：Hub main、tq-plus dev（cfbb9b7）已最新。
+- tq-plus dev/`c88b61e`（已推送）：列表「详情」按钮 v-hasPermi 改 `system:orgAuth:detail`；`scripts/add-qianrong-routes.mjs` 认证管理两项声明与说明照服务端现状改；`route-script.test.mjs` 断言同步；`list-button-perms.test.mjs` 对照表新增认证列表（有新、无旧）。列表 menuPerm 运行时按路由从菜单匹配，未写死，不用改。私人文档末节与日志已更新。
+- 验证：无 Node，测试未运行；全仓已无旧权限字符（仅两处说明注释保留改名来历），diff --check、信息隔离 grep 通过。
+
+---
+
 ## 2026-12-04 ssh｜泰乾超级-qianrong：认证管理对接接口；资产申请金融产品期限与资产编号显示（dev）
 
 - 需求（用户）：qianrong 认证列表对接列表 / 详情接口（给了 dev 接口文档地址）。过程中追加资产两处：① 新增资产选「申请金融产品」时下拉的授信期限只到年月日；② 资产列表、资产基础信息里资产编号重复，列表只显示编号（12041148），不要「资产编号 12041148」。

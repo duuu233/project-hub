@@ -1,5 +1,9 @@
 # 泰乾超级实施记录
 
+## 2026-12-04 ssh｜认证管理权限字符改为 system:orgAuth:*（dev）
+
+用户：服务端认证列表权限字符改为 system:orgAuth:list、认证详情 system:orgAuth:detail。dev 已最新（cfbb9b7）。列表详情按钮 v-hasPermi、add-qianrong-routes.mjs 菜单声明与说明、route-script 测试同步改，list-button-perms 对照表加认证列表；menuPerm 运行时从菜单匹配，不用改。dev/c88b61e 已推送。无 Node，测试未运行。
+
 ## 2026-12-04 ssh｜认证管理对接接口；资产申请金融产品期限与资产编号显示（dev）
 
 用户给了认证管理列表 / 详情接口文档地址（qianrong）。dev 干净、pull 已最新（52e49ac）。拉 dev swagger 系统管理分组核对：列表 GET /system/orgAuth/list（keyword、分页），详情 GET /system/orgAuth/detail/{id}。新增 api/system/orgAuth.js 与 certification/model.js，删 static-data；列表改走动态列 + withMenuPerm，详情按 id 请求；新增 certification-model 测试，policy-columns 标准列表 27 → 28。过程中用户追加资产两处：申请金融产品期限只到年月日（dateOnly）；列表只显示资产编号、详情标签不再「资产编号（资产编号）」。dev/cfbb9b7 提交，再 pull 已最新后 push。无 Node，未构建 / 未跑测试；未调用业务接口（无凭据）。详见 docs/qianrong-certification-integration.md、docs/qianrong-asset-integration.md 末节。

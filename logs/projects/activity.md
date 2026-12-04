@@ -2,6 +2,10 @@
 
 本文件作为 Project Hub 统筹全局项目的变更看板，记录每次通过 Hub 对各子项目执行的修改流水，以及涉及的分支、环境与交付状态。
 
+## 2026-12-04｜taiqian-front｜ssh｜dev｜qianrong 认证管理权限字符改为 system:orgAuth:*
+
+详情按钮、菜单声明脚本与测试的认证权限字符改为 system:orgAuth:list / system:orgAuth:detail（服务端已改）。业务 `c88b61e` 已推送；无 Node，测试未运行。
+
 ## 2026-12-04｜taiqian-front｜ssh｜dev｜qianrong 认证管理对接接口；资产期限与编号显示
 
 认证管理列表 / 详情对接 /system/orgAuth（列表走动态列 + menuPerm，删静态数据）；资产申请金融产品期限只显示年月日，资产编号不再重复显示。业务 `cfbb9b7` 已推送；无 Node，未构建 / 未跑测试，认证列表列字段待联调。

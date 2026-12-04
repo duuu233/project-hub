@@ -1,5 +1,6 @@
 # 泰乾超级维护文档
 
+- [qianrong-certification-integration.md](qianrong-certification-integration.md)末节：2026-12-04 ssh dev/c88b61e 认证管理权限字符改为 system:orgAuth:list / system:orgAuth:detail（详情按钮、菜单声明脚本与测试）。
 - [qianrong-certification-integration.md](qianrong-certification-integration.md)：2026-12-04 ssh dev/cfbb9b7 认证管理对接 /system/orgAuth/list、detail/{id}（列表改走动态列 + menuPerm，删 static-data，类型 / 状态显示接口名称，个人 / 企业按名称再按企业字段判断）；待联调列字段配置与取值。
 - [qianrong-asset-integration.md](qianrong-asset-integration.md)末节：2026-12-04 ssh dev/cfbb9b7 申请金融产品授信期限只显示年月日；资产编号不再重复（列表只显示编号，详情标签只用单据类型对应的一个词）。
 - [qianrong-h5-menus.md](qianrong-h5-menus.md)末节：2026-12-03 ssh dev/52e49ac test 环境「企业端H5」补权限标识 XX:XX:XX:H5（26 个）与每个 Tab 的列表占位（2586–2589），脚本支持改 perms。

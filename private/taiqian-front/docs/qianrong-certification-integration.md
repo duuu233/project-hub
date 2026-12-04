@@ -32,3 +32,10 @@
 ## 验证
 
 dev 只读：拉取 swagger 分组（系统管理），未调用列表 / 详情接口（无登录凭据）。无 Node：测试与构建未运行；括号配平、模板标签、测试正则 Python 核对通过。CodeGraph 本机未安装，未同步索引。
+
+## 补充（同日）：权限字符改为 system:orgAuth:*
+
+- 用户：服务端认证列表权限字符改为 `system:orgAuth:list`，认证详情为 `system:orgAuth:detail`（原 `certification:record:list / detail`）。
+- 改法（dev/c88b61e）：列表「详情」按钮 `v-hasPermi` 改 `system:orgAuth:detail`；菜单声明 `scripts/add-qianrong-routes.mjs` 照服务端现状改两项并更新说明；`route-script.test.mjs` 断言同步，`list-button-perms.test.mjs` 对照表新增认证列表（有新、无旧）。列表的 menuPerm 运行时按路由从菜单数据匹配，未写死，不用改。
+- 无 Node，测试未运行。
+
