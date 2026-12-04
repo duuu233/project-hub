@@ -1,3 +1,26 @@
+## 2026-12-04 ssh｜相册后台：官方图库批量上传实现（main）
+
+- 需求（用户）：按 `docs/product-image-batch-upload.md` 方案实现。
+- 同步：Hub main、web-ui-v2 main（387c67c）开工 pull 均已最新。
+- web-ui-v2 main/`8dc10da`（已推送）：
+  - 新增 `batchModel.js`（纯逻辑）、`batch.vue`（路由 `productImageBatchAdd`，本地隐藏路由，不用后台菜单），列表页「批量上传」按钮（权限同新增）；
+  - `setFileUpload` 加可选 `showLoading`、`addProductImg` 加可选请求配置（不传与原来相同，其余 5 处调用不受影响）；
+  - 测试 `tests/product-image-batch.test.mjs` + `npm run test:image-batch`；方案文档改 Active 并补实现说明，README / AI_CONTEXT / interface-list / api-integration-progress / history 同步。
+- 取舍（方案待确认项按建议定稿，未另问）：单批 20 张、文件名带入简中标题、不允许单张覆盖统一设置、不做 Excel、全部填完才能上传。另：请求层出错只抛 `'error'`，失败原因按阶段写（原图上传失败 / 新增记录失败），后端原文仍由全局提示弹出，未改 `request.js`；原图已传成功的重试只重新新增；上传中不能切走页面，刷新 / 关闭浏览器有未上传内容提示（页面被缓存，切换页面内容保留）。
+- 验证：无 Node，build / 测试均未运行；括号配对、模板标签闭合、JSON 静态检查通过。临时脚本已删。
+- 待用户：本地 `npm run test:image-batch`、`npm run build`，浏览器走一遍（选图 / 拖入 / 校验定位 / 上传 / 停止 / 重试）。
+
+---
+
+## 2026-12-04 ssh｜相册APP：我的设备两类都有才显示 Tab（main）
+
+- 需求（用户）：小程序的 Tab 显示规则同步到 APP。
+- 同步：flutter main（f841718）已最新。
+- flutter main/`39f7ee1`（已推送）：`my_devices_page.dart` 两类都有才显示 Tab；`_resolveWifiTab`（只有一类就是那一类，选过的记在 `_chosenWifiTab`、又有两类时恢复）；空态只在一台都没有时出现，标题用已有 `devEmptyTitle`「暂无设备」；`my_devices_initial_tab_test.dart` 原 `_tabChosen` 查询按有意改口径挪写并补断言；history 记录与 AI_CONTEXT 同步。
+- 验证：无 Flutter，未运行；断言串用脚本模拟（剥注释后匹配）全部命中，括号配对通过。
+
+---
+
 ## 2026-12-04 ssh｜相册APP：同步小程序 WiFi 版离线 / 已关机弹框与重新联网（main）
 
 - 需求（用户）：把小程序端的离线相关需求同步到 APP（离线弹框「我知道了 / 重新联网」→ 连接准备页 → 搜索设备重新配网；已关机只有「我知道了」；所有离线场景接入；共享接收者同样适用；只动 WiFi 版）。
