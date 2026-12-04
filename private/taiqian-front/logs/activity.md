@@ -1,5 +1,9 @@
 # 泰乾超级实施记录
 
+## 2026-12-04 ssh｜认证管理对接接口；资产申请金融产品期限与资产编号显示（dev）
+
+用户给了认证管理列表 / 详情接口文档地址（qianrong）。dev 干净、pull 已最新（52e49ac）。拉 dev swagger 系统管理分组核对：列表 GET /system/orgAuth/list（keyword、分页），详情 GET /system/orgAuth/detail/{id}。新增 api/system/orgAuth.js 与 certification/model.js，删 static-data；列表改走动态列 + withMenuPerm，详情按 id 请求；新增 certification-model 测试，policy-columns 标准列表 27 → 28。过程中用户追加资产两处：申请金融产品期限只到年月日（dateOnly）；列表只显示资产编号、详情标签不再「资产编号（资产编号）」。dev/cfbb9b7 提交，再 pull 已最新后 push。无 Node，未构建 / 未跑测试；未调用业务接口（无凭据）。详见 docs/qianrong-certification-integration.md、docs/qianrong-asset-integration.md 末节。
+
 ## 2026-12-03 ssh｜test 环境企业端H5菜单补权限标识与列表占位（dev）
 
 用户要求在 test 后端（不是 dev）给「企业端H5」下所有菜单补 XX:XX:XX:H5 权限标识、每个 Tab 加列表占位，给了临时 token。dev 已最新（9b64539）。扩展 add-qianrong-h5-menus.mjs（perms、listEntry、PUT 只改 perms）与测试，17/17 通过；对 test dry-run 后 execute：新建 2586–2589、改 26 个 perms、失败 0，校验通过，对比改前只有这 26 条 perms 变化。资产原有 finance:asset:list / query 改成 :H5 版本，后端鉴权需同步。dev/52e49ac 已推送。详见 docs/qianrong-h5-menus.md 末节。

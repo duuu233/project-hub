@@ -1,3 +1,20 @@
+## 2026-12-04 ssh｜泰乾超级-qianrong：认证管理对接接口；资产申请金融产品期限与资产编号显示（dev）
+
+- 需求（用户）：qianrong 认证列表对接列表 / 详情接口（给了 dev 接口文档地址）。过程中追加资产两处：① 新增资产选「申请金融产品」时下拉的授信期限只到年月日；② 资产列表、资产基础信息里资产编号重复，列表只显示编号（12041148），不要「资产编号 12041148」。
+- 项目识别：注册表无「qianrong」项目名；Hub 上下文写明「泰乾超级-qianrong」= taiqian-front 的 apps/qianrong，接口属系统管理，PC 端有静态认证页，按 taiqian-front 处理（H5 的认证是个人中心提交页，不涉及）。
+- 同步：Hub main、tq-plus dev（52e49ac）已最新。
+- 接口（dev swagger 系统管理分组只读）：GET /system/orgAuth/list（keyword、pageNum / pageSize）、GET /system/orgAuth/detail/{id}；authType / authStatus 无取值说明，页面显示接口给的名称。
+- tq-plus dev/`cfbb9b7`（已推送）：
+  - 认证：新增 api/system/orgAuth.js、certification/model.js，删 static-data；列表改走动态列 + withMenuPerm，详情按 id 请求，个人 / 企业按类型名称再按企业字段判断；
+  - 资产：model 加 dateOnly，申请金融产品期限只到日期；列表资产编号只显示编号（去掉前缀标签），详情标签只用 identifierLabel；
+  - 测试：新增 certification-model.test.mjs，policy-columns 标准列表 27 → 28，asset-model 补用例。
+  - 私人文档 qianrong-certification-integration.md、asset 文档末节、日志已更新。
+- 取舍（未问用户）：查询框改「关键字」（接口只有 keyword）；状态配色按名称；列表副标题去掉「按创建时间倒序」；没有资产编辑页，下拉只在新增页。
+- 待联调：认证列表走动态列，菜单「认证列表」需配列字段（responseKey 与 authTypeName 等一致），否则只剩序号 / 操作；authType / authStatus 实际取值、keyword 匹配范围。
+- 验证：无 Node，未构建 / 未跑测试；未调用业务接口（无凭据）；括号、模板标签、测试正则 Python 核对通过；信息隔离 grep 通过。临时 swagger 文件已删。
+
+---
+
 ## 2026-12-04 ssh｜相册后台：官方图库批量上传实现（main）
 
 - 需求（用户）：按 `docs/product-image-batch-upload.md` 方案实现。

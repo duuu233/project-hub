@@ -1,5 +1,7 @@
 # 泰乾超级维护文档
 
+- [qianrong-certification-integration.md](qianrong-certification-integration.md)：2026-12-04 ssh dev/cfbb9b7 认证管理对接 /system/orgAuth/list、detail/{id}（列表改走动态列 + menuPerm，删 static-data，类型 / 状态显示接口名称，个人 / 企业按名称再按企业字段判断）；待联调列字段配置与取值。
+- [qianrong-asset-integration.md](qianrong-asset-integration.md)末节：2026-12-04 ssh dev/cfbb9b7 申请金融产品授信期限只显示年月日；资产编号不再重复（列表只显示编号，详情标签只用单据类型对应的一个词）。
 - [qianrong-h5-menus.md](qianrong-h5-menus.md)末节：2026-12-03 ssh dev/52e49ac test 环境「企业端H5」补权限标识 XX:XX:XX:H5（26 个）与每个 Tab 的列表占位（2586–2589），脚本支持改 perms。
 - [qianrong-h5-menus.md](qianrong-h5-menus.md)：2026-11-25 ssh dev/9b64539 菜单管理新增「企业端H5」隐藏根目录（menuId 2552–2578）：4 个 Tab + 22 个二级页面，脚本 add-qianrong-h5-menus.mjs 与测试 h5-menu-script.test.mjs。
 - [qianrong-quota-ledger-integration.md](qianrong-quota-ledger-integration.md)：2026-11-20 ssh dev/6de9a29 额度账本对接额度总览统计、资金维度、企业维度及明细分页（额度按万展示、明细按元；字典 mater_status / quota_change_type）；同日 test 合并到 dev（a98015a，页签 / listGrid 冲突处理）。

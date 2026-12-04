@@ -2,6 +2,7 @@
 
 > 2026-11-20：额度账本已对接接口，见 [额度账本对接](qianrong-quota-ledger-integration.md)。
 > 2026-11-13：菜单已被同事重组（认证管理→数字监管、额度账本→额度与账本），资产管理已对接接口，见 [资产对接](qianrong-asset-integration.md)。下文为 2026-11-11 原始记录。
+> 2026-12-04：认证管理已对接接口，见 [认证对接](qianrong-certification-integration.md)，`static-data.js` 已删除。
 
 2026-11-11 ssh dev/c0beb06（用户明确）：按 `V0.9` 原型新增 F04 额度账本、F05 认证管理、O01 资产管理三个模块，先用静态页面 + 静态数据，后续再对接接口；菜单由接口自动新增。同日用户要求另建 `test` 分支指向本次改动前的 dev（ba4b6dc），已推送 origin。
 
