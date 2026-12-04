@@ -1,3 +1,16 @@
+## 2026-12-04 ssh｜相册小程序：WiFi 版已关机改弹框（只有「我知道了」）；共享接收者重新联网核对（main）
+
+- 需求（用户）：离线与关机不是一回事，只有离线走重新联网；已关机原来是 toast，改成同样样式与交互的弹框，只有「我知道了」，文案「设备已关机，请长按button3秒，开机后可继续操作。」；只动 WiFi 版、不碰蓝牙版、别改出问题；核对 A 分享给 B、设备在 B 手里离线时，B 也能触发重新联网。
+- 同步：Hub main、photo-album main（e00035f）开工 pull 均已最新。
+- 核实（V1.4 更新说明三）：关机标记要设备重新开机登录才清，优先级 ONLINE > SHUTDOWN > … > OFFLINE；关机后开机但连不上云端时服务端一直报已关机，前端分不出，按已关机弹框（用户已确认只有离线才重新联网）。上一条回复里「没电关机大概率显示离线」是推测，已向用户更正为待固件确认。
+- photo-album main/`c6104fc`（已推送）：弹框统一为「设备状态弹框」——`utils/wifi-state-dialog.js` 的 `DIALOGS` 配置离线（我知道了 / 重新联网）与已关机（只有我知道了，新图标 device-power-off.svg），`show(state)` 组件优先、原生兜底（一个按钮不显示取消）；组件改名 `wifi-state-dialog`（按配置画按钮），`wifi-status` 的 `offerReconnect` 改为 `offerDialog`（离线 / 关机提示都弹），`notifyBlocked` 已关机也弹；投屏 4041 补查结果 `offline` 改为 `blockedState`（offline / shutdown）。13 个页面换新标签；原 `utils/wifi-reconnect.js`、`components/offline-dialog` 改名合并。
+- 蓝牙版：共用文件只有「我的上传」`if (wifiOwner)`、预览页 `if (isWifi)` 两处 WiFi 分支有改动，首页 / 列表 / AI / 图库只加组件标签（不打开不渲染），蓝牙详情 / 结果页未动。
+- 共享接收者：弹框不看是否所有者；WiFi 详情只有删除设备、一键清空限所有者，B 的投屏 / 轮播 / 升级 / TF 卡离线都会弹框。配网第 3 步查 B 自己的列表，沿用接受分享时的成员记录，不新建、所有者关系不变。另记风险（原有逻辑，未改）：第 3 步查列表失败时按未绑定、以所有者身份新建绑定，重新联网时接收者可能被建成所有者记录。
+- 测试：`tests/wifi-reconnect.test.js` 改名重写为 `tests/wifi-state-dialog.test.js`；`wifi-sleeping-status`（已关机改断言弹框）、`device-list-wifi-group`、`album-wifi-delete`、`wifi-tf-local-mode`、`wifi-projection` 同步。本机无 node，未运行；静态检查（括号、标签、JSON、diff --check、信息隔离 grep）通过；临时脚本已删。
+- 待用户：本地跑全量测试；真机看离线 / 已关机两种弹框；决定是否修第 3 步查列表失败的兜底。
+
+---
+
 ## 2026-12-04 ssh｜相册小程序：WiFi 版所有离线场景接入「重新联网」，流程抽成公共模块（main）
 
 - 需求（用户，接上一条）：「我的上传」和预览页离线也弹框；WiFi 版各处（首页拍照 / 相册、列表页投屏 / 轮播设置、控制页操作按钮等）有离线场景的都接入；能否抽成公共组件、其它地方加入即可；注意健壮性与解耦；不要影响正常主流程（只是离线后的场景）。
