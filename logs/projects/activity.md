@@ -2,6 +2,10 @@
 
 本文件作为 Project Hub 统筹全局项目的变更看板，记录每次通过 Hub 对各子项目执行的修改流水，以及涉及的分支、环境与交付状态。
 
+## 2026-12-04｜taiqian-h5｜ssh｜master｜权限改按 getInfo 的 :H5 权限字符，不再调 getRouters
+
+普通角色 getRouters 不带路由名称，H5 全进暂无权限页；改为取 getInfo 的 permissions 中以 `:H5` 结尾的权限字符判断（`*:*:*` 全部有权限），Tab 按其下任一菜单。业务 `5ad563e` 已推送；无 Flutter，未 analyze / test / build-web。
+
 ## 2026-12-04｜taiqian-h5｜ssh｜master｜我的页企业信息与认证状态改调 system/org/detail
 
 认证状态与企业信息改调 qianrong 企业详情 system/org/detail/{id}（esignAuthStatus 0/1），切换企业后重新查询（原来不重查、显示上一家企业状态），已认证点企业信息进企业信息页。业务 `129d92e` 已推送；无 Flutter，未 analyze / test / build-web。

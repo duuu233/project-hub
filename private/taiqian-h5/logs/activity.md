@@ -1,5 +1,14 @@
 # 泰乾超级-qianrong H5 操作记录
 
+## 2026-12-04 ssh｜权限改按 getInfo 的 permissions（:H5 权限字符），不再调 getRouters（master）
+
+- 现象：用户贴的 H5 用户 getRouters 有「企业端H5」根，但 name 为 Home / Finance / Assets / Me / `/` / Assets/:assetId（路由名称为空时按路径首字母大写），对不上 H5MenuNames → landingPath 落空 → /forbidden 显示「当前账号没有企业端H5权限」。
+- test 只读核对：菜单 routeName 完好（H5 前缀），超级管理员 token 的 getRouters 名称全对；普通角色那条查询不带 routeName（推断）。getRouters 本就不带 perms，原约定的 `XX:XX:XX:H5` 权限字符用不上。
+- 用户决定：改用 getInfo 的 permissions，getRouters 不调。
+- 实现（master/5ad563e）：H5Perms 按 test 现状写死权限字符（资产详情是 asset:info:detail:H5），Tab 分组任一命中即有 Tab；parseH5Permissions 只留 `:H5` 结尾与 `*:*:*`；getInfo 的 permissions 在响应顶层（不在 data）；会话字段改 h5Perms，旧 permissions 忽略；AppSession.allowsMenu / allowsAnyMenu → hasPermission / hasAnyPermission，H5ShellTab.menuName → permissions。测试、README、docs 同步。
+- 待验：H5 用户 changeLogin 后 getInfo 的 permissions 是否按身份返回；dev 的 H5 菜单 perms 未补。
+- 验证：无 Flutter，未 analyze / test / build-web；build/web 未重建。
+
 ## 2026-12-04 ssh｜我的页企业信息与认证状态改调 system/org/detail，切换企业重新查（master）
 
 - 需求（用户）：① 我的页点企业信息调 qianrong 的企业详情接口；② 认证状态是否调了 /system/org/detail/{id}（按企业，esignAuthStatus 0 未认证 / 1 已认证），每次切换企业都要调一次取自己的认证状态。

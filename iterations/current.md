@@ -1,3 +1,21 @@
+## 2026-12-04 ssh｜泰乾超级-qianrong H5：权限改按 getInfo 的 permissions（:H5 权限字符），不再调 getRouters（master）
+
+- 背景（用户）：H5 提示「当前账号没有企业端H5权限」。用户贴的 getRouters 返回里有「企业端H5」根，但 name 是 Home / Finance / `/` 等（路由名称为空时按路径生成），对不上 H5MenuNames，landingPath 全落空进暂无权限页。
+- 只读排查（test 后端，用户给的临时 token，未写入文件）：/system/menu/list 里 2552–2589 的 routeName 都还是 H5 前缀；该 token 是超级管理员（root、*:*:*），它调 getRouters 名称全对。推断：后端按角色查菜单时不带 routeName，管理员走另一条查询才有（后端代码未看）。另：2572 资产详情 perms 已被改成 asset:info:detail:H5（12-03 脚本写的是 finance:asset:query:H5）。
+- 决定（用户）：回到原约定，按权限字符 `XX:XX:XX:H5` 判断，用 getInfo 的 permissions，getRouters 不再调用。
+- 同步：Hub main、tq-plus-h5 master（129d92e）已最新。
+- tq-plus-h5 master/`5ad563e`（已推送）：
+  - h5_permissions：H5MenuNames → H5Perms（test 当前权限字符），加 homeTab / financeTab / assetsTab / meTab 分组；parseH5Permissions 取以 `:H5` 结尾的权限字符与 `*:*:*`（全部有权限），一条都没有 = 无权限；
+  - auth_repository：fetchPermissions 改调 getInfo 读顶层 permissions；
+  - 路由 / Tab：Tab 与「只看所属 Tab」的页面按分组任一命中（不依赖角色是否连带勾上 Tab 本身），二级页面按单个权限字符；
+  - 会话：权限字符存 `h5Perms` 字段，旧的 `permissions`（路由名称）不再读取，按「尚未刷新」处理，打开页面刷新后补上；
+  - 测试三份同步（getInfo 解析、无 :H5 / 格式错误、*:*:*、旧会话字段忽略）；README、docs/h5-foundation.md 菜单权限一节改写。
+- 取舍（未问用户）：Tab 按「Tab 或其下任一菜单」判断；权限字符照 test 现状写死在 H5Perms，后台改权限字符要同步改 H5。
+- 待确认 / 风险：H5 用户（changeLogin 后）调 getInfo 是否返回该身份的 permissions，未用 H5 用户 token 验证；dev 后端的 H5 菜单 perms 未按 test 补过（12-03 只改了 test），H5 若连 dev 会全无权限；build/web 未重建。
+- 验证：无 Flutter，未 analyze / test / build-web；括号配对（auth_repository_test 的旧误报改前即有）、git diff --check、信息隔离 grep 通过。
+
+---
+
 ## 2026-12-04 ssh｜泰乾超级-qianrong H5：我的页企业信息与认证状态改调 system/org/detail，切换企业重新查（master）
 
 - 需求（用户）：① 我的页点企业信息调 qianrong 企业详情接口；② 认证状态是否调 /system/org/detail/{id}（esignAuthStatus 0/1，按企业），每次切换企业都调一次。
