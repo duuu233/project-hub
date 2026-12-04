@@ -1,3 +1,16 @@
+## 2026-12-04 ssh｜相册小程序：WiFi 版设备离线弹框「重新联网」+ 连接准备页（main）
+
+- 需求（用户）：WiFi 版设备离线时点击入口，按 `docs/wifi/v0.2` 步骤 1 弹框（设备已离线 / 我知道了 / 重新联网），再进步骤 2「连接准备」页，内容参考两张图、UI 与现有风格一致；结合同目录 7.09 / 10.1 / 13.3 三份规格书生成大概的设备示意图，只标 LED、BUTTON（按钮）、RESET（重置）三处；之后搜索设备、走重新配网。
+- 同步：Hub main 已最新；photo-album main 快进 713a900 → 8e09b60（用户新增 v0.2 两张图与三份规格书）。
+- 规格书（服务器无 PDF 工具，用 Python 直接取内嵌图片与文字）：三款按键都在底边（10.1 / 13.3 同一条边，7.09 LED 与 RESET/BUTTON 分在两侧）；BUTTON 2 秒内双击 = 重新进入配网、设备屏刷新为配网页，长按 3 秒开关机；配网模式蓝灯亮 3 秒灭 3 秒；RESET = 恢复出厂。
+- photo-album main/`f1eb1d7`（已推送）：`requireOnline` / `ensureOnline` 明确离线改弹框（新组件 `offline-dialog` 全局注册，版式同详情页「解除绑定」确认框，七个调用页都已放；没放的页退回 `wx.showModal`）；「重新联网」进新页 `wifi-reconnect`（示意图 SVG 背面下半部分 + 模板文字标注三处，两步说明 + 默认展开的排查卡片），「下一步」进搜索设备页走原配网，已绑定设备第 3 步复用原记录。休眠 / 关机 / 本地模式 / 查不到提示不变。变更记录、docs/README、AI_CONTEXT 已更新。
+- 取舍（未问用户）：弹框用项目自绘确认框而非参考图的毛玻璃样式与铃铛图标（图标换成 WiFi 断开）；只改点击入口两处，「我的上传」投屏与预览页「开始投屏」（`projectBlockedTip`，离线 / 查不到统一「设备不在线」）未改；搜索页不预选离线的那台；示意图按 10.1 / 13.3 背面视角画 LED、BUTTON、RESET 从左到右。示意图版式用临时脚本光栅化核对过；PDF 提取与预览的临时文件误写在会话 /tmp 目录（越出 /home/cc/dh 可写边界），已全部删除。
+- 测试：新增 `tests/wifi-reconnect.test.js`；`wifi-sleeping-status`、`device-list-wifi-group`、`home-wifi-entry` 原离线 toast 断言挪到弹框上。本机无 node，全部未运行；未在开发者工具 / 真机看效果。git diff --check、信息隔离 grep 通过。
+- 另发现：`docs/wifi/v0.2` 两张 PNG（约 280KB）在 `docs/` 下，`project.config.json` 未忽略 `docs`，上传时会打进主包；未改动，由用户决定是否在 packOptions 忽略。
+- 待用户：本地跑全量 `tests/*.test.js`；开发者工具 / 真机看离线弹框、连接准备页示意图标注位置，按真机效果再调。
+
+---
+
 ## 2026-12-03 ssh｜花盆APP：iOS OTA 约 5 分钟、安卓约 1 分钟，能否优化（只给结论，未改代码）
 
 - 问题（用户转反馈）：iOS 端 OTA 升级用时约 5 分钟，安卓约 1 分钟。
