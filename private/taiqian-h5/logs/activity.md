@@ -1,5 +1,15 @@
 # 泰乾超级-qianrong H5 操作记录
 
+## 2026-12-04 ssh｜我的页企业信息与认证状态改调 system/org/detail，切换企业重新查（master）
+
+- 需求（用户）：① 我的页点企业信息调 qianrong 的企业详情接口；② 认证状态是否调了 /system/org/detail/{id}（按企业，esignAuthStatus 0 未认证 / 1 已认证），每次切换企业都要调一次取自己的认证状态。
+- 同步：master 102db34 已最新。
+- 核对现状：认证状态调的是 common/orgDetail/{orgId}（读 data.sysOrg.esignAuthStatus），不是 system/org/detail；企业信息在接口模式下 fetchEnterpriseProfile 直接报「该功能暂未开放」，已认证点企业信息只提示「企业已完成实名认证」；切换身份后「我的」页只 setState 不重新请求，显示的仍是上一家企业的认证状态（缺陷）。
+- dev swagger：system/org/detail/{id}（企业基础信息详情）返回 data 为 object 未声明字段；PC 读法为 data 自带 id 即企业本身，否则取 data.sysOrg，H5 照抄。
+- 实现（master/129d92e）：ProfileApiPaths.orgDetail 改 system/org/detail；新增 orgOfDetail / enterpriseProfileOfOrg（orgName、socialCreditCode、legalName / legalPhone / legalIdNumber、orgAdminName / orgAdminPhone，缺省「--」）；ApiProfileRepository.fetchEnterpriseProfile 调同一接口；ProfilePage 记 token|enterpriseId，变化即重新 fetchEnterprises（只刷权限不重复）；已认证点企业信息一律进企业信息页（不再按 supportsEnterpriseManagement 只提示）。测试：profile_repository_test 路径改新接口并补平铺数据、企业信息映射用例；profile_pages_test 新增切换企业后重新查询。README、docs/h5-foundation.md 同步。
+- 注意：企业信息页路由需「企业端H5」菜单有 H5EnterpriseInfo 权限，没有会进暂无权限页（原有设计）；H5 用户 token 能否访问 system/org/detail 未验证（PC 端接口）。
+- 验证：无 Flutter，未 analyze / test / build-web；括号配对、git diff --check、信息隔离 grep 通过。build/web 未重建。
+
 ## 2026-12-03 ssh｜去掉 defaultAuthorize，只按 getRouters 判断（master）
 
 - 需求（用户）：H5 不再调 defaultAuthorize，直接用 getRouters 判断：有 `meta.title` 为「企业端H5」的路由才有权限，没有即无权限；里面的数据一一匹配。用户贴了 getRouters 返回（含 test 上新加的 4 个列表占位），H5 树下 31 个路由名与 H5MenuNames 一一对应。

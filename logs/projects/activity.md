@@ -2,6 +2,10 @@
 
 本文件作为 Project Hub 统筹全局项目的变更看板，记录每次通过 Hub 对各子项目执行的修改流水，以及涉及的分支、环境与交付状态。
 
+## 2026-12-04｜taiqian-h5｜ssh｜master｜我的页企业信息与认证状态改调 system/org/detail
+
+认证状态与企业信息改调 qianrong 企业详情 system/org/detail/{id}（esignAuthStatus 0/1），切换企业后重新查询（原来不重查、显示上一家企业状态），已认证点企业信息进企业信息页。业务 `129d92e` 已推送；无 Flutter，未 analyze / test / build-web。
+
 ## 2026-12-04｜taiqian-front｜ssh｜dev｜qianrong 认证管理权限字符改为 system:orgAuth:*
 
 详情按钮、菜单声明脚本与测试的认证权限字符改为 system:orgAuth:list / system:orgAuth:detail（服务端已改）。业务 `c88b61e` 已推送；无 Node，测试未运行。

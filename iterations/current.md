@@ -1,3 +1,14 @@
+## 2026-12-04 ssh｜泰乾超级-qianrong H5：我的页企业信息与认证状态改调 system/org/detail，切换企业重新查（master）
+
+- 需求（用户）：① 我的页点企业信息调 qianrong 企业详情接口；② 认证状态是否调 /system/org/detail/{id}（esignAuthStatus 0/1，按企业），每次切换企业都调一次。
+- 同步：Hub main、tq-plus-h5 master（102db34）已最新（只走 GitHub duuu233/tq-plus-h5）。
+- 结论：原来认证状态调 common/orgDetail/{orgId}，不是 system/org/detail；企业信息接口模式下未接（只提示「企业已完成实名认证」）；切换身份后「我的」页不重新请求，认证状态仍是上一家企业的。
+- tq-plus-h5 master/`129d92e`（已推送）：认证状态与企业信息都调 system/org/detail/{id}（企业字段按 PC 读法：data 自带 id 即企业，否则 data.sysOrg）；「我的」页按 token|enterpriseId 变化重新查询；已认证点企业信息进企业信息页；测试与 README / docs/h5-foundation.md 同步。私人日志已记。
+- 待确认 / 风险：H5 登录用户的 token 能否访问 system/org/detail（PC 端接口）；企业信息页需 H5EnterpriseInfo 菜单权限。
+- 验证：无 Flutter，未 analyze / test / build-web；build/web 未重建（Jenkins 发布提交的 build/web，需用户本地构建后提交）。
+
+---
+
 ## 2026-12-04 ssh｜泰乾超级-qianrong：认证管理权限字符改为 system:orgAuth:*（dev）
 
 - 需求（用户）：认证列表权限字符改为 `system:orgAuth:list`，认证详情为 `system:orgAuth:detail`（服务端已改）。
