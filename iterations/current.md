@@ -1,3 +1,21 @@
+## 2026-12-04 ssh｜相册APP：同步小程序 WiFi 版离线 / 已关机弹框与重新联网（main）
+
+- 需求（用户）：把小程序端的离线相关需求同步到 APP（离线弹框「我知道了 / 重新联网」→ 连接准备页 → 搜索设备重新配网；已关机只有「我知道了」；所有离线场景接入；共享接收者同样适用；只动 WiFi 版）。
+- 同步：Hub main、flutter main（dce3215）开工 pull 均已最新。
+- flutter main/`f841718`（已推送）：
+  - 新 `wifi_state_dialog.dart`（弹框与去向，复用全站 `showAppConfirmDialog` / `showAppNoticeDialog`，同一时间只弹一个，不依赖 `wifi_status`）；
+  - `wifi_status.dart` 加 `wifiStateDialogKindOf` / `notifyWifiBlocked` / `offerWifiStateDialog`，`requireWifiOnline`、`ensureWifiDeviceOnline` 走它，`wifiProjectBlockedTip` 离线改给离线提示；
+  - 接入：我的相册再次投屏、预览页开始投屏（WiFi 分支）、TF 卡、升级页、轮播保存 / 暂停、休眠保存、投屏结果页本轮结束后；
+  - 新 `wifi_reconnect_page.dart`（CustomPainter 画小程序同一套 600×300 示意图，「下一步」进 `figmaBindDeviceSearching`）；
+  - `wifi_l10n` 加文案（简中同小程序，另有英 / 日），简转繁字表补「烁」「骤」。
+  - 文档：`docs/history/2026-12/` 记录、AI_CONTEXT WiFi 模块一段。
+- 核对：APP 配网第 3 步 `bindWifiDevice` 先刷新并在自己的列表里按设备 ID 找（刷新失败用缓存），共享接收者沿用成员记录，比小程序更稳；首页 / 列表 / 控制页 / AI / 图库入口经 `requireWifiOnline` / `ensureWifiDeviceOnline` 不用改页面。
+- 未同步：小程序同日「我的设备两类都有才显示 Tab」（不属于离线需求），待用户决定。
+- 测试：新增 `test/wifi_state_dialog_test.dart`（含两个弹框 widget 测试），`wifi_click_online_test` 一条查询挪到新写法。无 Flutter，未 analyze / test / 编译 / 真机；只做了括号配对、繁中字表与源码匹配串的静态核对。临时脚本已删。
+- 待用户：本地 `flutter analyze` 与 `flutter test`，真机看离线 / 已关机弹框与连接准备页示意图。
+
+---
+
 ## 2026-12-04 ssh｜相册后台：官方图库批量上传交互方案（只给方案，未改代码）
 
 - 需求（用户）：官方图库给一个批量上传的交互方案，重点是如何批量填写；上传仍逐张调单个接口，给一个类似 1/10 的进度条；先不改代码。
