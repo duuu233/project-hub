@@ -1,5 +1,16 @@
 # 泰乾超级-qianrong H5 操作记录
 
+## 2026-12-04 ssh｜资产列表传 financingOrgId；修复刷新 /assets 变 /assets/（master）
+
+- 需求：资产列表加 financingOrgId = 当前登录企业 orgId；刷新 /assets 变 /assets/。
+- 现场（dev 部署，curl 只读）：/h5/assets → 301 Location http://dev-qianrong.ftechain.com/h5/assets/ → 404（nginx 默认页）；/h5/assets/123 与 /123/pledge 直接 404；/h5/assets/FontManifest.json 200。与仓库 conf/nginx.conf 推演一致：location /h5/ 的 `$uri/`（test_dir）命中构建产物 assets 目录 → 改写为无斜杠 uri → static 模块对目录 301 加 /；`^~ /h5/assets/` 的 try_files $uri 对目录不算命中 → =404。301 的 http scheme 来自容器 nginx 自己的绝对重定向（Ingress 终止 TLS）。
+- 实现（master/be2c09e）：
+  - asset_repository：构造加 enterpriseId 取值函数（默认 AppSession.instance.enterpriseId），fetchAssets 必带 financingOrgId，空则 401；loan_detail_page 的按编号找资产同样受影响（同一企业，合理）。
+  - nginx：`location = /h5/assets { rewrite ^ /h5/index.html last; }`；`^~ /h5/assets/` 改 try_files $uri @h5_asset_route；@h5_asset_route 里带扩展名 return 404，否则 rewrite 到 index.html（走 = /h5/index.html 的防缓存头）。资产文件 NOTICES 无扩展名但是文件，先被 $uri 命中，不受影响。
+  - 路由：redirect 开头去掉末尾 /（`/+$`），保留查询参数；浏览器缓存的旧 301 打开 /h5/assets/ 后会回到 /assets。
+- 待：服务器 nginx 配置更新（是否随镜像自动下发未知）；build/web 未重建；nginx -t 未跑（本机无 nginx）。
+- 验证：无 Flutter，未 analyze / test；web_build_contract_test 的 /h5/assets/ 段正则（no-cache、无 immutable / expires）人工核对仍满足。
+
 ## 2026-12-04 ssh｜权限改按 getInfo 的 permissions（:H5 权限字符），不再调 getRouters（master）
 
 - 现象：用户贴的 H5 用户 getRouters 有「企业端H5」根，但 name 为 Home / Finance / Assets / Me / `/` / Assets/:assetId（路由名称为空时按路径首字母大写），对不上 H5MenuNames → landingPath 落空 → /forbidden 显示「当前账号没有企业端H5权限」。

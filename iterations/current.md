@@ -1,3 +1,18 @@
+## 2026-12-04 ssh｜泰乾超级-qianrong H5：资产列表传 financingOrgId；修复刷新 /assets 变 /assets/（master）
+
+- 需求（用户）：① 资产列表加参数 financingOrgId，传当前登录企业 orgId；② /assets 在浏览器刷新后变成 /assets/，修复。
+- 同步：Hub main、tq-plus-h5 master（5ad563e）已最新。
+- 排查（只读访问 dev 部署）：/h5/assets → 301 到 http://…/h5/assets/（http 不是 https）→ nginx 404；/h5/assets/123、/123/pledge 刷新也是 404；/h5/financing/1、/h5/me 正常 200。原因：Flutter 构建产物有 assets/ 目录（/h5/assets/FontManifest.json 200），与 H5 路由 /assets 同名；location /h5/ 的 try_files `$uri/` 命中目录 → nginx 加 / 301；/h5/assets/ 落到 `^~ /h5/assets/` 的 try_files $uri =404。
+- tq-plus-h5 master/`be2c09e`（已推送）：
+  - 资产：ApiAssetRepository 加 enterpriseId 取值（默认 AppSession.enterpriseId），列表 query 带 financingOrgId，没有企业 ID 按登录失效（401）处理；资产详情、融资页按资产编号找资产也走同一个列表接口，一并带上；切换身份后列表本来就会重查；
+  - nginx：新增 `= /h5/assets` → index.html；`^~ /h5/assets/` 改为 try_files $uri @h5_asset_route（不是文件且不带扩展名的回退 index.html，带扩展名的仍 404），保留 no-cache；
+  - 路由：redirect 先去掉路径末尾的 /（兼容浏览器已缓存的 301）；
+  - 测试：asset_repository_test（financingOrgId、无企业 ID）、h5_routing_test（/assets/、/assets/1002/、带查询参数）；README、docs/h5-foundation.md 同步。
+- 待用户 / 运维：nginx 配置要更新到服务器才生效（Jenkins 只发 build/web；部署现象与仓库配置一致，是否随镜像自动带上未知）；build/web 未重建。
+- 验证：无 Flutter，未 analyze / test / build-web；本机无 nginx，未 nginx -t；git diff --check、信息隔离 grep 通过；web_build_contract_test 对 /h5/assets/ 段的正则按新配置人工核对仍满足。
+
+---
+
 ## 2026-12-04 ssh｜泰乾超级-qianrong H5：权限改按 getInfo 的 permissions（:H5 权限字符），不再调 getRouters（master）
 
 - 背景（用户）：H5 提示「当前账号没有企业端H5权限」。用户贴的 getRouters 返回里有「企业端H5」根，但 name 是 Home / Finance / `/` 等（路由名称为空时按路径生成），对不上 H5MenuNames，landingPath 全落空进暂无权限页。

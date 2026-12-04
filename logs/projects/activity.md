@@ -2,6 +2,10 @@
 
 本文件作为 Project Hub 统筹全局项目的变更看板，记录每次通过 Hub 对各子项目执行的修改流水，以及涉及的分支、环境与交付状态。
 
+## 2026-12-04｜taiqian-h5｜ssh｜master｜资产列表传 financingOrgId；修复刷新 /assets 变 /assets/
+
+资产列表 query 带 financingOrgId（当前登录企业）；/assets 与 Flutter 构建的 assets/ 目录同名导致刷新 301 → 404，nginx 单独回退并在路由里去掉末尾 /。业务 `be2c09e` 已推送；无 Flutter / nginx，未 analyze / test / nginx -t，服务器 nginx 配置需更新。
+
 ## 2026-12-04｜taiqian-h5｜ssh｜master｜权限改按 getInfo 的 :H5 权限字符，不再调 getRouters
 
 普通角色 getRouters 不带路由名称，H5 全进暂无权限页；改为取 getInfo 的 permissions 中以 `:H5` 结尾的权限字符判断（`*:*:*` 全部有权限），Tab 按其下任一菜单。业务 `5ad563e` 已推送；无 Flutter，未 analyze / test / build-web。
