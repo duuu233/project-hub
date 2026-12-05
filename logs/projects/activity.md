@@ -2,6 +2,10 @@
 
 本文件作为 Project Hub 统筹全局项目的变更看板，记录每次通过 Hub 对各子项目执行的修改流水，以及涉及的分支、环境与交付状态。
 
+## 2026-12-05｜flowerpot-app｜ssh｜main｜割草机时间同步 V2.1 回复（给固件）
+
+评估固件 V2.1（单 DP121 双向、删 DP106/107/108/114、校时平移计划）并回复：同意单 DP121、平移计划、按 t 判断、5 分钟阈值；请固件 st/et 保持 UTC 秒不改 HHMM（否则老 App 倒计时消失）、保留 DP121 兜底上报、明确夏令时切换日是否自动切、删老 DP 前处理老固件对时、补半点时区 / 拒绝码 / 计划重叠结果。业务 `03d7761` 已推送，未改代码。
+
 ## 2026-12-04｜taiqian-h5｜ssh｜master｜资产列表传 financingOrgId；修复刷新 /assets 变 /assets/
 
 资产列表 query 带 financingOrgId（当前登录企业）；/assets 与 Flutter 构建的 assets/ 目录同名导致刷新 301 → 404，nginx 单独回退并在路由里去掉末尾 /。业务 `be2c09e` 已推送；无 Flutter / nginx，未 analyze / test / nginx -t，服务器 nginx 配置需更新。
