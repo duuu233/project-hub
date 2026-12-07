@@ -1,3 +1,23 @@
+## 2026-12-07 ssh｜花盆APP：割草机时间同步按固件回复 V2 改走 DP121（main）
+
+- 需求（用户）：按上一条梳理的清单改；时间同步页按现有 UI 自己做；第 7 条（0x08 查询）能实现就一起做。第 8 条（机器时间显示）随清单一起做。
+- 同步：Hub main、flowerpot main（1482d0c）已最新。
+- flowerpot main/`d97647a`（已推送）：
+  - DP121：`MowerCurrentPlan` 读 tz / dst（缺 = 老固件），`offsetMinutes` = tz + dst；只有实时上报（changedDps 含 121 且带值）的帧记为 `clockFrame` / `clockFrameAt`，快照 / 3 秒兜底现读不算；
+  - 新增 `mower_time_sync.dart`：`MowerPhoneZone`（1 / 7 月偏移较小者为标准时区）、`MowerClockCheck`（阈值 5 分钟；none / silent / prompt）、`MowerClockCommand`（`{st:0,et:0,t:0,now,tz|32767,dst:255}`）、`MowerClock`（UTC + tz + dst 墙上时间）、`MowerClockSyncResult`；
+  - `MowerDevice`：删 106/107/108/114 字段与 `setTimeSync`；`syncClock` 下发 DP121，DP115 单独跟踪（不比 val、不挤掉控制命令），等 10 秒，成功后再 0x08；`queryClock`；`MowerDp` 删四个 DP 与 `MowerTimezone`；
+  - 0x08 桥接 `queryDps`：Android 反射 `getDpList` / `getDp`（09-23 解包 7.5.1 确认有），iOS 运行时 selector `getInitiativeQueryDpsInfoWithDpsArray:success:failure:`（没有就回 unsupported，不影响编译），两端 8 秒兜底；Dart 仓库 / 状态层接口，结果随实时上报到达；
+  - 时间同步页重做（原卡片 + 底部按钮样式）：手机 / 割草机时间与时区、时间差、说明行（读取中、老固件、相差 5 分钟以上、时区不同、半点时区、只有夏令时不一致、有任务会平移、夏令时自动）+「立即同步」（now + 手机标准时区，有计划先确认，按 DP115 提示）；
+  - 首页：打开 / 回前台（`AppLifecycleListener`）先 0x08，等之后的实时帧比较一次：无计划只差时间直接发 now；时区不同或有计划弹「同步割草机时间」，取消后同设备当天不提醒（SharedPreferences 记日期）；只有夏令时不一致、半点时区不提醒；老固件只记日志；与设备告警共用弹窗队列；
+  - 计划卡日期 / 星期 / 时段进度、手动计划起止、启动「距离 18:00」按机器时间（老固件按手机）；
+  - 测试：新增 `mower_time_sync_test.dart`；`mower_live_test` 去 106–114、加对时成功 / 拒绝 / 0x08 三条；codec 删时区表两条；pages 时间同步页按钮改「立即同步」；Mock 加 `queryDps`；
+  - 文档：AI_CONTEXT、docs/README（V2.1 对接说明 + 固件回复 V2 列入当前有效、注明冲突以 V2 为准；登记固件回复 V2）、`docs/history/2026-12/2026-12-07-mower-time-sync-dp121.md`。
+- 取舍（未问用户）：无计划只差时间不弹窗直接校时（失败只记日志）；老固件首页不弹升级、只在时间同步页说明；手动同步总带 now、手机时区可设就带 tz；墙上时间按手机 UTC + 机器偏移。
+- 需联调：平台 DP121 须改「可下发可上报」（协议 V3.0 写只上报）；0x08 两端能否触发、DP121 不变时是否也上报；iOS 方法名与 DP 号参数格式（字符串）；DP121 的 DP115 是否带 val；0x35 何时回。
+- 验证：本机无 Flutter / Android / Xcode，未 analyze / test / 编译 / 真机 / 联调；`git diff --check`、字符串感知的括号配对扫描（先用坏样例验证能报错）、信息隔离 grep 通过；临时脚本已删。
+
+---
+
 ## 2026-12-07 ssh｜花盆APP：固件回复 V2（修订版，固件已更新）→ 梳理 App 需改动项（未改代码）
 
 - 问题（用户）：固件给了 `docs/reports/2026-12-07-割草机时间同步V2.1_固件回复V2.md`（用户提交为 `1482d0c`），且固件已更新，按它看 App 需要改动哪些。
