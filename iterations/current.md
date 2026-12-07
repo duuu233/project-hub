@@ -1,3 +1,18 @@
+## 2026-12-07 ssh｜相册APP：蓝牙版轮播间隔按分钟换算并以后端配置为准（main）
+
+- 需求（用户）：蓝牙版那个单位问题也修一下。
+- 同步：Hub main、flutter main（a38b5cf）、photo-album main（72c9770）已最新。
+- 核实后更正上一条的说法：APP 里后端 `carouselInterval` 其实到不了设备——列表不下发、`fetchDeviceFirmwareInfo` 合并详情时没合并间隔、连接后 0x01 读回值写进 `carouselIntervalSeconds`，`setDeviceCarousel` 下发的是读回值或默认 2 小时。所以现状不是「放大 60 倍下发」，而是后台配置不生效；小程序则以后端为准（`resolveCarouselIntervalSeconds`）。只改单位不会有任何效果，按小程序口径一起补上（未另问用户，回复里说明）。
+- flutter main/`e49bdf8`（已推送）：
+  - `state.dart`：`_asDouble` + `carouselSecondsFromMinutes`（×60 四舍五入、最小 1 秒、0 / 缺 / 非法为 0），`_deviceFromJson` 改用；`DeviceItem.serverCarouselSeconds` 单独存后端值（不被 0x01 读回覆盖）；详情合并带了键才写；列表刷新沿用；`setDeviceCarousel` 用 `carouselIntervalForWrite`（后端 > 读回 > 默认 2h），日志 `[蓝牙轮播] 下发 …`；
+  - `carousel_settings_page.dart`：进页静默 `fetchDeviceFirmwareInfo`（同小程序 loadDevice 取详情；详情页那次排在 BLE 读信息之后，点得快可能没回来）；
+  - 新增 `test/ble_carousel_interval_test.dart`；AI_CONTEXT 设计决策第 19 条；`docs/history/2026-12/2026-12-07-ble-carousel-interval-minutes.md`。
+- photo-album main/`7e57f62`（已推送）：08-03 变更记录操作日志补一条——当时「Flutter 已改」并未落地，已于 12-07 在 APP 补上。
+- 行为变化：后台给蓝牙产品配了轮播间隔时，APP 轮播设置页开关轮播 / 切顺序随机会把后台间隔写进设备（原来写设备旧间隔）；没配照旧。与小程序一致。
+- 验证：本机无 Flutter，未 analyze / test / 编译 / 真机；新增行括号配对、git diff --check、信息隔离 grep 通过；未联调。
+
+---
+
 ## 2026-12-07 ssh｜相册APP：WiFi 轮播间隔 1 小时起与接口配置轮播时间（同步小程序）；核对近期小程序改动有无漏同步（main）
 
 - 需求（用户）：相册APP 也同步改；再检查最近小程序的改动有没有漏同步到 APP，有就一并同步。
@@ -11,7 +26,7 @@
   - `bf1e50a 产品列表存本地`（11-13）次日被小程序 c3974e7 撤掉，APP d9f91fd 对齐的是撤掉后的口径；
   - `da15372` WiFi 状态查询转圈主题橙是小程序向 APP 的 WifiMiniSpinner 看齐；`427a69b` 首页设备卡居中注明「同APP」；`f79fcad` 张数统计每页 21 / 保险丝 100 页 APP 已是同值；`a1a61ff` 账号密码页不预填当前 WiFi，APP 配置页没用 PhoneWifi；
   - 其余（WiFi 离线弹框、Tab、选择 WiFi 页、versionType、优雅刷新、固件升级、幂等键、投屏步骤、OTA 进度条等）均有对应 APP 提交；仅测试修复 / 注释 / 改动说明文档类提交不需同步。
-- 发现但未改（不在本轮范围）：APP `state.dart` `_deviceFromJson` 仍把设备详情 `carouselInterval` 当「小时」（×3600），小程序 2026-08-03 起按「分钟」；这只影响蓝牙版轮播间隔（本轮用户说蓝牙不参与），APP 侧那次单位改动从未落地（`carouselMinutes` 不在 state.dart 历史里）。待用户决定是否修。
+- 发现：APP 蓝牙版仍把设备详情 `carouselInterval` 当「小时」，小程序 2026-08-03 起按「分钟」；用户随后要求修，见上一条。
 - 验证：本机无 Flutter，未 analyze / test / 编译 / 真机；括号配对、git diff --check、信息隔离 grep 通过；未联调。
 
 ---
