@@ -1,3 +1,21 @@
+## 2026-12-07 ssh｜相册APP：WiFi 轮播间隔 1 小时起与接口配置轮播时间（同步小程序）；核对近期小程序改动有无漏同步（main）
+
+- 需求（用户）：相册APP 也同步改；再检查最近小程序的改动有没有漏同步到 APP，有就一并同步。
+- 同步：Hub main、flutter main（39f7ee1）已最新。
+- flutter main/`a38b5cf`（已推送）：
+  - `wifi_strategy.dart`：`intervalOptions` [60,120,180,360,720,1440]、`minTimingSeconds` 3600；新增 `presetIntervalMinutes(detail)`；`buildPayload` / `cardPayload` 加命名参数 `presetMinutes`，> 0 时间隔那组固定 00:00~24:00 + 分钟×60；`wifi_l10n` 文案改「1 小时到 24 小时」（中英日）；
+  - `wifi_slideshow_page.dart`：与小程序不同，APP 页用的是设备列表缓存（列表不下发 carouselInterval），所以进页并发多调一次 `getUserProductDetail`，查不到按 0（照旧可选）；简单模式与三类卡片的开始 / 结束 / 每隔三行在 preset > 0 时隐藏；保存传入；
+  - 测试 `test/wifi_slideshow_server_test.dart`：30 分钟 / 低于 10 分钟的旧用例改到 1 小时口径并注明，新增 1 小时下限与 preset 两组；AI_CONTEXT、`docs/history/2026-12/2026-12-07-wifi-slideshow-interval-preset.md`。
+- 漏同步核对（小程序 main 2026-11-09 之后全部提交对照 APP 提交）：除今天这条外没有漏的，不需要额外同步。
+  - `8e09b60 新功能`（12-04）只加了 docs/wifi/v0.2 的规格书 PDF 与离线弹框设计图，功能已由 APP f841718 同步；
+  - `bf1e50a 产品列表存本地`（11-13）次日被小程序 c3974e7 撤掉，APP d9f91fd 对齐的是撤掉后的口径；
+  - `da15372` WiFi 状态查询转圈主题橙是小程序向 APP 的 WifiMiniSpinner 看齐；`427a69b` 首页设备卡居中注明「同APP」；`f79fcad` 张数统计每页 21 / 保险丝 100 页 APP 已是同值；`a1a61ff` 账号密码页不预填当前 WiFi，APP 配置页没用 PhoneWifi；
+  - 其余（WiFi 离线弹框、Tab、选择 WiFi 页、versionType、优雅刷新、固件升级、幂等键、投屏步骤、OTA 进度条等）均有对应 APP 提交；仅测试修复 / 注释 / 改动说明文档类提交不需同步。
+- 发现但未改（不在本轮范围）：APP `state.dart` `_deviceFromJson` 仍把设备详情 `carouselInterval` 当「小时」（×3600），小程序 2026-08-03 起按「分钟」；这只影响蓝牙版轮播间隔（本轮用户说蓝牙不参与），APP 侧那次单位改动从未落地（`carouselMinutes` 不在 state.dart 历史里）。待用户决定是否修。
+- 验证：本机无 Flutter，未 analyze / test / 编译 / 真机；括号配对、git diff --check、信息隔离 grep 通过；未联调。
+
+---
+
 ## 2026-12-07 ssh｜相册小程序：WiFi 轮播间隔 1 小时起；接口配置了轮播时间就隐藏起止与间隔选择（main）
 
 - 需求（用户）：仅 WiFi 设备，蓝牙不参与。① WiFi 轮播设置选择间隔时间最低改为 1 小时；② 按接口设置的轮播时间判断：为 0 给起始时间和间隔时间选择，不为 0 隐藏起始时间和间隔时间选择、直接用接口配置的轮播时间，起止默认 00:00-24:00。
@@ -12,7 +30,7 @@
   - 只隐藏，不加只读的「轮播间隔 N 小时」一行（需求原话是隐藏）；
   - 存量配置不足 1 小时的回显落到 1 小时，保存时按 1 小时提交，不提示（沿用原来低于最小档就落到最小档的做法）；
   - 接口值不按 1 小时下限拦（那是页面选择的下限），超出服务端范围由服务端报错。
-- 未涉及：相册APP（Flutter）WiFi 轮播页未改；蓝牙版轮播未动。
+- 未涉及：蓝牙版轮播未动。相册APP 同日随后同步，见上一条。
 - 验证：本机无 node，`tests/*.test.js` 未运行；括号配对 / WXML 标签配对、git diff --check、信息隔离 grep 通过；未开发者工具 / 真机，未联调（线上设备详情实际下发的 carouselInterval 值未确认）。
 
 ---
