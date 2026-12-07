@@ -1,3 +1,22 @@
+## 2026-12-07 ssh｜相册小程序：WiFi 轮播间隔 1 小时起；接口配置了轮播时间就隐藏起止与间隔选择（main）
+
+- 需求（用户）：仅 WiFi 设备，蓝牙不参与。① WiFi 轮播设置选择间隔时间最低改为 1 小时；② 按接口设置的轮播时间判断：为 0 给起始时间和间隔时间选择，不为 0 隐藏起始时间和间隔时间选择、直接用接口配置的轮播时间，起止默认 00:00-24:00。
+- 同步：Hub main、photo-album main（24208fe）已最新。
+- 字段定位：需求没写字段名。相册后台产品表单有「轮播间隔(分钟)」`carouselInterval`（`:min=0`）；本地留存的 BoltFox swagger 快照里设备详情 `getUserProductDetail` 出参 `ClientUserProductDetailApiOut.carouselInterval`（int32，分钟）——轮播设置页进页本来就调它（`api.getDeviceDetail`），蓝牙版轮播也一直以它为准。按此实现，未向用户再确认。
+- photo-album main/`72c9770`（已推送）：
+  - `utils/wifi-strategy.js`：`INTERVAL_OPTIONS` 改 [60,120,180,360,720,1440]、`MIN_TIMING_SECONDS` 3600、文案「1 小时到 24 小时」；新增 `presetIntervalMinutes(device)`；`buildPayload` 第 6 参 `presetMinutes` 传到 `cardPayload` / `bothGroups` / `intervalGroup`，> 0 时间隔那组固定 00:00~24:00 + 分钟×60，不看表单、不受 1 小时下限（原样提交，服务端 600~86400 外回 4000 显示原文）；
+  - 页面：进页算 `presetInterval`（控制台 `[WiFi轮播] 设备详情轮播间隔`），简单模式与三类高级卡片的开始 / 结束 / 每隔三行包在 `!presetInterval` 里，保存时传入；
+  - 测试 `tests/wifi-strategy.test.js`：10 / 15 / 30 分钟用例改到 1 小时以上并注明，新增 preset 一组；AI_CONTEXT、docs/changes/2026-12-07-…、docs/README 同步。
+- 取舍（未问用户）：
+  - 高级卡片（工作日 / 周末 / 纪念日）也一起隐藏、用接口间隔（需求说的是整个轮播设置页，只改简单模式会两套口径）；
+  - 只隐藏，不加只读的「轮播间隔 N 小时」一行（需求原话是隐藏）；
+  - 存量配置不足 1 小时的回显落到 1 小时，保存时按 1 小时提交，不提示（沿用原来低于最小档就落到最小档的做法）；
+  - 接口值不按 1 小时下限拦（那是页面选择的下限），超出服务端范围由服务端报错。
+- 未涉及：相册APP（Flutter）WiFi 轮播页未改；蓝牙版轮播未动。
+- 验证：本机无 node，`tests/*.test.js` 未运行；括号配对 / WXML 标签配对、git diff --check、信息隔离 grep 通过；未开发者工具 / 真机，未联调（线上设备详情实际下发的 carouselInterval 值未确认）。
+
+---
+
 ## 2026-12-05 ssh｜花盆APP：割草机时间同步 V2.1（固件回复）评估与回复（未改代码）
 
 - 问题（用户）：固件给了 `docs/割草机时间同步_APP对接说明_V2.1.md`（用户已提交为 `6c195fd`），问是否有问题，并回一份简单明了的 .md。
