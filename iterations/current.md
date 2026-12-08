@@ -1,3 +1,17 @@
+## 2026-12-08 ssh｜相册后台：公共图库列表新增权重列与快捷修改（main）
+
+- 需求（用户）：公共图库列表新增一列「权重」`grade`，旁边加图标，点击弹框修改权重值，直接调编辑接口。环境未写，沿用本会话声明的 SSH。
+- 同步：Hub main、web-ui-v2 main（8dc10da）已最新。
+- 核对接口：只读取一次线上 swagger（项目文档约定的来源，未落盘）——列表 `ProductImgApiOut`、详情 `ProductImgDetailApiOut` 都已带 `grade`；编辑 `editProductImg` 入参是整条（四语种标题 / 说明、img、imgThumb、productIdList、categoryIdList、grade、productImgId）。
+- web-ui-v2 main/`c70cb0d`（已推送）：
+  - 表格「适用设备尺寸」后新增「权重」列（缺失显示 `-`），旁边 `EditPen` 图标，权限码同编辑 `Post_ProductImg_EditProductImg`；
+  - 新增弹框 `ProductImageGradeEditor.vue`：整数输入（int32），保存时先 `getProductImgDetail`，按详情原样带上其它字段、只替换 grade 调 `editProductImg`，成功后刷新当前页；详情缺必填项（四语种文案、图片、分类）时不提交，提示去编辑页补全；
+  - 纯逻辑 `gradeModel.js`，测试 `tests/product-image-grade.test.mjs` + `npm run test:image-grade`；AI_CONTEXT、interface-list、api-integration-progress、docs/README、history 记录与索引同步。
+- 取舍（未问用户）：「直接调编辑接口」理解为不进编辑页、在弹框里调编辑接口；因接口是整条更新，先取详情再提交，避免只传 id + grade 把其它字段清空。
+- 验证：本机无 node，`npm run build`、测试未运行；括号配对 / 模板标签闭合（坏样例验证能报错；测试文件一处正则字符类误报已人工确认）、package.json 格式、git diff --check、信息隔离 grep 通过；临时脚本已删。未在浏览器实际操作。
+
+---
+
 ## 2026-12-08 ssh｜花盆APP：核对是否已按固件回复 V2 修改（只查不改）
 
 - 问题（用户）：检查 `docs/reports/2026-12-07-割草机时间同步V2.1_固件回复V2.md` 是否已按它改了。
