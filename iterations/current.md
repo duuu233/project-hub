@@ -1,3 +1,14 @@
+## 2026-12-08 ssh｜花盆APP：iOS 开 / 关蓝牙 OTA 都慢，能否加快、涂鸦有无 iOS 专用方法（只给结论，未改代码）
+
+- 问题（用户）：iOS 已确认开蓝牙、关蓝牙 OTA 都很慢，安卓很快；能否加快；涂鸦 SDK 有没有专门支持 iOS 的方法。
+- 同步：Hub main、flowerpot main（d97647a）已最新。
+- 涂鸦 iOS 固件升级文档：推荐 `checkFirmwareUpgrade:` / `startFirmwareUpgrade:` / `getFirmwareUpgradingStatus:` / `device:otaUpdateStatusChanged:`，另有 `confirmWarningUpgradeTask:`（弱信号由用户确认继续）、`cancelFirmwareUpgrade:`（仅低功耗设备）、自动升级开关；没有控制速度、通道、分包的 iOS 专用接口或参数，也没写耗时。当前 iOS 已用后三个；查升级信息仍用废弃的 `getFirmwareUpgradeInfo:`（文档：仅普通固件），与推荐的 `checkFirmwareUpgrade:` 不一致，但没有依据说影响速度。
+- 结论：关蓝牙仍慢 → 手机没在传固件，是设备自己经 Wi-Fi 从云端下载，设备侧耗时与手机系统无关；12-03 的蓝牙推测排除。多出的时间只能在 ① iOS SDK 发起阶段（状态 100 / 13 / 14 停留久）或 ② App 得知完成晚（状态 3 晚到、3 秒查询在任务结束后拿不到终态、版本 DP 只在安装阶段才被采纳）。② 可在 App 里改，① 只能找涂鸦（带 SDK 日志提工单 / 升级 iOS SDK）。
+- 另需排除：两端测试的起始版本是否相同（差分包按起始→目标版本生成）；iOS 测试包是否含 6163e37（12-02 新接口，未编译）。
+- 待用户：同一台设备、同一起始版本，iOS / 安卓各升一次，调试包导出「OTA日志」发来，按 `[ota-timing]` 与「状态回调 / 轮询快照 status=…」定位慢在哪段再改。
+
+---
+
 ## 2026-12-08 ssh｜相册后台：公共图库列表新增权重列与快捷修改（main）
 
 - 需求（用户）：公共图库列表新增一列「权重」`grade`，旁边加图标，点击弹框修改权重值，直接调编辑接口。环境未写，沿用本会话声明的 SSH。
