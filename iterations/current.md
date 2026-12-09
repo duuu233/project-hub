@@ -1,3 +1,15 @@
+## 2026-12-09 ssh｜花盆APP：iOS 查新固件改用 checkFirmwareUpgrade（main）
+
+- 需求（用户）：先把查新固件换成 `checkFirmwareUpgrade`（接上一条 iOS OTA 慢的结论）。
+- 同步：Hub main、flowerpot main（d97647a）已最新。
+- flowerpot main/`fd53848`（已推送）：`AppDelegate.swift` 的 `checkFirmware` 与 `startFirmwareUpgrade` 发起前重查，`getFirmwareUpgradeInfo` → `checkFirmwareUpgrade`（回调形状相同，筛选 / 预检 / 接回 / 发起 / 状态映射不变）；OTA 调试日志固件列表每条加 `upgradeMode`（KVC 安全读取）；`state.dart`、`test/state_ota_test.dart` 两处描述接口的旧注释更新；AI_CONTEXT、OTA_实现说明、history 记录与索引同步。
+- 依据：涂鸦 iOS 文档声明 `checkFirmwareUpgrade:(void (^)(NSArray<ThingSmartFirmwareUpgradeModel *> *))success failure:`，Swift 示例 `device.checkFirmwareUpgrade({ … }, failure: { … })`；未对照本机 SDK 7.11 头文件。
+- 影响：新接口会多返回 PID 版本固件；同时有两种待升级时仍取列表第一条（同 Android），日志 `upgradeMode` 用来核对。不能据此认定提速。
+- 验证：服务器无 Xcode / Flutter，未编译、未运行测试、未真机；git diff --check、信息隔离 grep 通过。
+- 待用户：Xcode 编译；真机升级时导出 OTA 日志（iOS / 安卓同设备同起始版本各一次），看 `upgradeMode` 与 `[ota-timing]` 定位慢在哪段。
+
+---
+
 ## 2026-12-08 ssh｜花盆APP：iOS 开 / 关蓝牙 OTA 都慢，能否加快、涂鸦有无 iOS 专用方法（只给结论，未改代码）
 
 - 问题（用户）：iOS 已确认开蓝牙、关蓝牙 OTA 都很慢，安卓很快；能否加快；涂鸦 SDK 有没有专门支持 iOS 的方法。

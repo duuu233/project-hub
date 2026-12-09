@@ -2,6 +2,10 @@
 
 本文件作为 Project Hub 统筹全局项目的变更看板，记录每次通过 Hub 对各子项目执行的修改流水，以及涉及的分支、环境与交付状态。
 
+## 2026-12-09｜flowerpot-app｜ssh｜main｜iOS 查新固件改用 checkFirmwareUpgrade
+
+iOS `checkFirmware` 与发起前重查由废弃的 `getFirmwareUpgradeInfo` 换成文档推荐的 `checkFirmwareUpgrade`，OTA 日志加 `upgradeMode`，其余 OTA 逻辑不变。业务 `fd53848` 已推送；未编译、未真机，不代表已提速。
+
 ## 2026-12-08｜album-admin｜ssh｜main｜公共图库列表新增权重列与快捷修改
 
 列表新增「权重」列与修改图标（权限同编辑），弹框保存先取详情、按整条调 `editProductImg` 只改 grade，缺必填项不提交。业务 `c70cb0d` 已推送；无 node，未构建 / 测试，未在浏览器操作。
