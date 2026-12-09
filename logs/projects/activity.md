@@ -2,6 +2,10 @@
 
 本文件作为 Project Hub 统筹全局项目的变更看板，记录每次通过 Hub 对各子项目执行的修改流水，以及涉及的分支、环境与交付状态。
 
+## 2026-12-09｜taiqian-h5｜ssh｜master｜退出登录确认框按 UI 模板调整
+
+遮罩（新增调色板 scrim）、留白、标题字号、52 高描边取消 + 主色确定；只退出登录用新版式。业务 `0bd83f1` 已推送；无 Flutter，未 analyze / test，build/web 未重建。
+
 ## 2026-12-09｜taiqian-h5｜ssh｜master｜切换身份弹层按 UI 模板调整
 
 拖动条、标题栏、两行说明、选项行样式按模板，高度随内容；登录页选择身份不变。业务 `1da1d84` 已推送；无 Flutter，未 analyze / test，build/web 未重建。

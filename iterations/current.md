@@ -1,3 +1,13 @@
+## 2026-12-09 ssh｜泰乾超级-qianrong H5：退出登录确认框按 UI 模板调整（master）
+
+- 需求（用户）：退出登录确认框也按模板调整。
+- 同步：Hub main、tq-plus-h5 master（1da1d84）已最新。
+- tq-plus-h5 master/`0bd83f1`（已推送）：调色板加 `scrim`（蓝白 36%、蓝黑 54% 黑）；`showH5Confirm` 加可选 `H5ConfirmStyle.template`（左右 40、上方多 16、标题 20 粗、说明 14、按钮 52 高，取消描边 + 确定主色），只退出登录用；测试一条、docs 同步。
+- 取舍（未问用户）：模板里取消融资确认框也是同一套，但本次只改退出登录，其它确认框保持原样。
+- 验证：无 Flutter，analyze / test 未运行；build/web 未重建（需本地 build-web 后提交）。
+
+---
+
 ## 2026-12-09 ssh｜泰乾超级-qianrong H5：切换身份弹层按 UI 模板调整（master）
 
 - 需求（用户）：切换企业弹层也按模板调整。
