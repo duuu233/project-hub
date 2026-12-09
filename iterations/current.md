@@ -1,3 +1,13 @@
+## 2026-12-09 ssh｜泰乾超级-qianrong H5：切换身份弹层按 UI 模板调整（master）
+
+- 需求（用户）：切换企业弹层也按模板调整。
+- 同步：Hub main、tq-plus-h5 master（73e1fb6）已最新。
+- tq-plus-h5 master/`1da1d84`（已推送）：弹层自画拖动条、标题栏 44、两行说明，高度随内容（最高 85%）；身份按模板选项行展示（`IdentityPicker.optionStyle`，登录页不受影响）：当前行浅主色底 + 对勾 +「当前」，其余箭头，行间 8；测试一条、docs 同步。
+- 取舍（未问用户）：一个身份一行（同企业多角色重复企业名），标题沿用「切换身份」，搜索框保留。
+- 验证：无 Flutter，analyze / test 未运行；build/web 未重建（需本地 build-web 后提交）。
+
+---
+
 ## 2026-12-09 ssh｜泰乾超级-qianrong H5：企业信息页按 UI 模板调整（master）
 
 - 需求（用户）：企业信息页也按模板调整。
