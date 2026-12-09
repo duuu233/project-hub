@@ -1,3 +1,16 @@
+## 2026-12-09 ssh｜相册小程序 + 相册APP：选择投屏设备已连接在前；官方图库横图详情不再先撑高再缩回（main）
+
+- 需求（用户）：① 图片页面（官方图库详情）选择投屏设备，已连接的排前面，AI 生图点投屏后的选择设备同样；② 官方图库横图点进详情有时加载很久，加载中图片先变高、加载完又缩回去，不要这种交互，直接展示最终效果，必要时给 loading。
+- 同步：Hub main 已最新；photo-album main 快进到 551cbe2；flutter main e49bdf8 已最新。
+- 原因（②）：后端不给图片宽高，详情大图首屏按 3:4 竖图兜底，原图下载解码完才校正；竖图接近 3:4 看不出，横图先被撑高再缩回。详情等的是原图（列表用缩略图），原图大时这段更长。原图实际体积没法核（图库接口要登录，curl 回 406 请重新登录）。
+- photo-album main/`182aa48`（已推送）：`utils/picker-devices.js` `connectedFirst`（蓝牙已连接 / WiFi 在线在前，组内原顺序），两处弹层共用；`gallery-api` `rememberPreview / previewOf / findInColumns`，列表 / 收藏点卡片把比例与缩略图交给详情；详情首屏按真实比例，`.detail-hero-cover`（缩略图 +「加载中」）盖到原图 bindload，比例未知先量缩略图、量到前隐去只转圈（最多 3 秒），原图失败保留缩略图。`.detail-hero` 本身不变（版式用例守的口径都在）。`picker-devices.test.js` 有意改口径（顺序），新增 `gallery-detail-preview.test.js`；changes 记录、README 索引、AI_CONTEXT。
+- flutter main/`37b2f6d`（已推送）：`pickerConnectedFirst` 接进 `showDevicePickerSheet`；详情加 `fallbackThumbUrl` / `fallbackRatio`，`OfficialPhotoDetail.thumbUrl`；大图栏 Stack（缩略图垫底 → 原图 →「加载中…」角标），比例未知盖页面底色转圈最多 3 秒；新增 `device_picker_order_test.dart`；history 记录、AI_CONTEXT 第 20 条。
+- 取舍（未问用户）：「已连接」含 WiFi 版在线；没有比例的极少数情况先隐去再亮出（不是先显示再调整）；不改下载量（没给后台压缩图之前端上只能改观感）。
+- 验证：无 node / Flutter，测试、analyze 均未运行；未在开发者工具 / 真机核对。
+- 待用户：本地跑小程序全量 `tests/*.test.js` 与 `flutter analyze` / `flutter test`；真机看横图详情首屏；如原图很大，考虑后台另存展示用压缩图。
+
+---
+
 ## 2026-12-09 ssh｜泰乾超级-qianrong H5：详情页关键字段复制图标（master）
 
 - 需求（用户）：H5 详情页的关键字段也加上复制图标。
