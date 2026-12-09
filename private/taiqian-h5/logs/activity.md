@@ -1,5 +1,15 @@
 # 泰乾超级-qianrong H5 操作记录
 
+## 2026-12-09 ssh｜列表资产编号复制图标；放款日期只到日；部分解质押（master/85a72e3）
+
+- 需求（用户，与 PC 同一轮）：H5 两个业务数据列表的关键字段旁加小图标，点击复制；详情和列表 label 是「XX日期」的不要时分秒、「XX时间」才显示；PC 资产融资状态 partially_released 显示「部分解质押」。
+- 同步：master 干净，pull 到 89a1c4f（同事 kimi 12-07~08 融资提交）。
+- 「两个业务数据列表」按资产列表、融资列表理解，关键字段取卡片顶部的资产编号（两张卡片都只有这一个编号类字段）。
+- 核对日期：只有资产详情「放款日期」带时分秒（_readDateTime），改为 _readDate；质押登记日期、解押记录还款 / 预提货日期、融资放款日期、首页还款日期、计划出库日期本来就只到日；「资产形成时间」照常带时分秒。
+- 实现：新增 `widgets/h5_copy_button.dart`（H5CopyButton：14px copy_rounded、28×26 点击区，InkResponse 吃掉点击不进详情，Clipboard.setData 后提示「X已复制」，空值或「—」不显示）；资产卡片编号旁按单据类型提示（提单号已复制等），融资卡片提示资产编号已复制。AssetDict / FinancingDictionaries 加 partially_released「部分解质押」，资产状态色同部分质押（warning）。测试：h5_widgets_test 加复制图标两条（含卡片点复制不进详情）；asset_repository_test 放款日期带时分秒断言只到日。docs/h5-foundation.md 同步。
+- 验证：服务器无 Flutter，analyze / test / build-web 未运行；build/web 未重建（Jenkins 发布已提交的 build/web，需本地 `bash ./tool/build-web.sh` 后提交）。git diff --check、信息隔离 grep 通过。
+- 待验：微信内置浏览器里剪贴板写入是否可用（Flutter Web 先走 navigator.clipboard，失败退回 execCommand；失败时提示「复制失败，请稍后重试」）。
+
 ## 2026-12-04 ssh｜资产列表传 financingOrgId；修复刷新 /assets 变 /assets/（master）
 
 - 需求：资产列表加 financingOrgId = 当前登录企业 orgId；刷新 /assets 变 /assets/。

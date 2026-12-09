@@ -2,6 +2,14 @@
 
 本文件作为 Project Hub 统筹全局项目的变更看板，记录每次通过 Hub 对各子项目执行的修改流水，以及涉及的分支、环境与交付状态。
 
+## 2026-12-09｜taiqian-h5｜ssh｜master｜列表资产编号复制图标；放款日期只到日；部分解质押
+
+资产 / 融资列表卡片资产编号旁加复制图标（H5CopyButton）；资产详情放款日期只到日；融资状态 partially_released 显示「部分解质押」。业务 `85a72e3` 已推送；无 Flutter，未 analyze / test，build/web 未重建。
+
+## 2026-12-09｜taiqian-front｜ssh｜dev｜部分解质押；「XX日期」只显示年月日
+
+资产融资状态 partially_released 显示「部分解质押」（资产列表 / 详情、融资详情）；动态列按列名统一处理「XX日期」，资产放款日期、融资还款 / 交易日期、预警日期、创建日期改只到日，操作日志兜底列名改操作时间。业务 `84e5d9c` 已推送；无 Node，未测试 / 构建。
+
 ## 2026-12-09｜flowerpot-app｜ssh｜main｜iOS 查新固件改用 checkFirmwareUpgrade
 
 iOS `checkFirmware` 与发起前重查由废弃的 `getFirmwareUpgradeInfo` 换成文档推荐的 `checkFirmwareUpgrade`，OTA 日志加 `upgradeMode`，其余 OTA 逻辑不变。业务 `fd53848` 已推送；未编译、未真机，不代表已提速。

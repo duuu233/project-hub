@@ -1,5 +1,6 @@
 # 泰乾超级当前背景
 
+2026-12-09 ssh dev/84e5d9c：显示口径「XX日期」只显示年月日、「XX时间」才带时分秒——utils/dateLabel.js，mergePolicyColumns 按接口列名套用（插槽列、字符串 formatter 除外），资产放款日期、融资还款 / 交易日期、预警日期、个人中心创建日期改为只到日，操作日志兜底列名改「操作时间」；资产融资状态 partially_released 一律「部分解质押」（utils/assetFinancingStatus.js，字典没有也补，资产列表 / 详情与融资详情共用）。未运行测试 / 构建。详见 docs/qianrong-date-label-asset-status.md。
 2026-11-25 ssh dev/9b64539（用户明确，临时 token 写 dev 后端）：菜单管理新增「企业端H5」隐藏根目录（2552–2578）：H5 4 个 Tab（首页 / 融资 / 资产 / 我的）+ 22 个二级页（路径与 H5 路由一致，未实现的按原型页面），无组件无权限，routeName H5 前缀；脚本 scripts/add-qianrong-h5-menus.mjs + tests/h5-menu-script.test.mjs；后端不存 remark。详见 docs/qianrong-h5-menus.md。
 2026-11-25 ssh dev/d061a1e：额度账本「总授信(万)」从项目胶囊行移到「额度总览」页标题右侧（原型 BR-01 头部：标题 + 总授信；值为各产业项目银行额度合计 quotaTotal，不随胶囊变）；ListPageHeader 新增可选 title-extra 插槽，不传时结构不变。详见 docs/qianrong-quota-ledger-integration.md。
 2026-11-12 ssh test/d1a49dc、dev/d5960b3：组织与权限（企业用户、账户、部门、角色）空值统一显示「-」：withListGridStyle 新增 emptyCell（只这四个列表开），插槽列各自 orEmpty；详情 DetailHeaderCard emptyText（默认仍 --）、只读表单 placeholder 用 ph()。详见 docs/qianrong-org-empty-cell.md。

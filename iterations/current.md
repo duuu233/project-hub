@@ -1,3 +1,14 @@
+## 2026-12-09 ssh｜泰乾超级 qianrong（dev）+ qianrong H5（master）：部分解质押、「XX日期」只到日、列表复制图标
+
+- 需求（用户）：qianrong 在 dev 上改——① 资产列表融资状态 `partially_released` 显示「部分解质押」；② 检查详情和列表页面（含 qianrong-h5），label 是「XX日期」的不要时分秒，只有「XX时间」才显示（例如放款日期）；③ H5 两个业务数据列表的关键字段旁加小图标，点击复制。
+- 同步：Hub main 已最新；tq-plus dev 5a99131（快进，含同事 kimi 融资提交）；tq-plus-h5 master 89a1c4f（快进）。
+- tq-plus dev/`84e5d9c`（已推送）：`utils/dateLabel.js` + `mergePolicyColumns` 按接口列名统一处理「XX日期」；资产详情放款日期、融资还款 / 交易入账 / 交易自然日期、预警 / 处理日期、个人中心创建日期改只到日；操作日志兜底列名改「操作时间」、插槽按列名格式化；`utils/assetFinancingStatus.js` 让 partially_released 显示「部分解质押」（资产列表状态列 + 筛选、资产详情、融资详情资产融资状态）。README、新测试 date-label.test.mjs；私人文档 docs/qianrong-date-label-asset-status.md。
+- tq-plus-h5 master/`85a72e3`（已推送）：新组件 H5CopyButton，资产列表 / 融资列表卡片资产编号旁复制图标（点了只复制、提示「提单号已复制」等，不进详情）；资产详情放款日期改只到日；AssetDict / FinancingDictionaries 加「部分解质押」。测试两条、asset_repository_test 断言；docs/h5-foundation.md。
+- 取舍（未问用户）：「两个业务数据列表」= 资产列表、融资列表，关键字段 = 资产编号；融资详情里的资产融资状态与 H5 状态名一并改；操作日志兜底列名改「操作时间」保留时分秒（日志需要时间）；「部分解质押」对字典已有同值也强制改名。
+- 验证：无 Node / Flutter，测试、构建、analyze 均未运行；H5 build/web 未重建（需本地 build-web 后提交）；字典与接口列名未核（无凭据）；git diff --check、信息隔离 grep 通过。
+
+---
+
 ## 2026-12-09 ssh｜花盆APP：iOS 查新固件改用 checkFirmwareUpgrade（main）
 
 - 需求（用户）：先把查新固件换成 `checkFirmwareUpgrade`（接上一条 iOS OTA 慢的结论）。
