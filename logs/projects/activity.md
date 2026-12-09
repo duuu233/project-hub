@@ -2,6 +2,10 @@
 
 本文件作为 Project Hub 统筹全局项目的变更看板，记录每次通过 Hub 对各子项目执行的修改流水，以及涉及的分支、环境与交付状态。
 
+## 2026-12-09｜taiqian-h5｜ssh｜master｜详情页关键字段复制图标
+
+资产详情、质押 / 解押信息、融资详情、已放款详情的编号 / 流水号旁加复制图标（H5InfoRow / InfoRowData 新增 copyable）。业务 `feaae95` 已推送；无 Flutter，未 analyze / test，build/web 未重建。
+
 ## 2026-12-09｜taiqian-h5｜ssh｜master｜列表资产编号复制图标；放款日期只到日；部分解质押
 
 资产 / 融资列表卡片资产编号旁加复制图标（H5CopyButton）；资产详情放款日期只到日；融资状态 partially_released 显示「部分解质押」。业务 `85a72e3` 已推送；无 Flutter，未 analyze / test，build/web 未重建。

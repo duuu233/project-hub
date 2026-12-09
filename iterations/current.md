@@ -1,3 +1,13 @@
+## 2026-12-09 ssh｜泰乾超级-qianrong H5：详情页关键字段复制图标（master）
+
+- 需求（用户）：H5 详情页的关键字段也加上复制图标。
+- 同步：Hub main、tq-plus-h5 master（85a72e3）已最新。
+- tq-plus-h5 master/`feaae95`（已推送）：`H5InfoRow` / `InfoRowData` 加 `copyable`；资产详情（资产编号、借据号、演示提货记录流水号 / 资产编号）、质押 / 解押信息（借据号、中登登记编号、质押流水号、解押记录流水号）、融资详情（资产编号）、已放款详情（借据号、资产编号）开启；测试两条，docs 同步。
+- 取舍（未问用户）：关键字段只取编号 / 流水号类；还款记录、还款结果页与企业信用代码未加。
+- 验证：无 Flutter，analyze / test 未运行；build/web 未重建（需本地 build-web 后提交才会上线）。
+
+---
+
 ## 2026-12-09 ssh｜泰乾超级 qianrong（dev）+ qianrong H5（master）：部分解质押、「XX日期」只到日、列表复制图标
 
 - 需求（用户）：qianrong 在 dev 上改——① 资产列表融资状态 `partially_released` 显示「部分解质押」；② 检查详情和列表页面（含 qianrong-h5），label 是「XX日期」的不要时分秒，只有「XX时间」才显示（例如放款日期）；③ H5 两个业务数据列表的关键字段旁加小图标，点击复制。

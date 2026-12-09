@@ -1,5 +1,15 @@
 # 泰乾超级-qianrong H5 操作记录
 
+## 2026-12-09 ssh｜详情页关键字段复制图标（master/feaae95）
+
+- 需求（用户）：H5 详情页的关键字段也加上复制图标（接上一条列表复制）。
+- 同步：master 85a72e3 已最新。
+- 范围（关键字段 = 编号、流水号类）：资产详情——资产编号（货柜号 / 提单号等）、借据号，演示模式提货记录的预提货流水号与资产编号；质押 / 解押信息——借据号、中登登记编号、质押流水号、每条解押记录的还款 / 预提货流水号；融资详情——资产编号；已放款详情——借据号、资产编号。未加：还款记录页、还款结果页（不是详情页），企业信息页的统一社会信用代码（「我的」里的企业信息，不在业务详情范围）。
+- 实现：`H5InfoRow` 加 `copyable`（取值后跟 H5CopyButton，高度取该字号行高，取值空或「—」不显示，不触发整行 onTap）；`InfoRowData` 加 `copyable` 并由 `InfoRows` 传下去；融资详情的局部 `row()` 加 `copyable` 参数；H5CopyButton 加 `height` 参数。提示文案为「<标签>已复制」。
+- 测试：h5_widgets_test 加信息行 copyable 一条；asset_pages_test 加 API 模式资产详情仓单号、借据号复制一条（skipOffstage: false 计数）。docs/h5-foundation.md 同步。
+- 注意：带复制图标的行，取值右边缘比其它行往左缩 28px（图标占位）。
+- 验证：无 Flutter，analyze / test / build-web 未运行，build/web 未重建；git diff --check、信息隔离 grep 通过。
+
 ## 2026-12-09 ssh｜列表资产编号复制图标；放款日期只到日；部分解质押（master/85a72e3）
 
 - 需求（用户，与 PC 同一轮）：H5 两个业务数据列表的关键字段旁加小图标，点击复制；详情和列表 label 是「XX日期」的不要时分秒、「XX时间」才显示；PC 资产融资状态 partially_released 显示「部分解质押」。
