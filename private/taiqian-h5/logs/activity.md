@@ -1,5 +1,13 @@
 # 泰乾超级-qianrong H5 操作记录
 
+## 2026-12-09 ssh｜资产详情接口模式也显示三个 Tab，库存 / 提货先暂无数据（master/befc6d6）
+
+- 用户问资产详情为何没有模板的三个 Tab（结论：库存、提货无接口，接口模式原本隐藏 Tab；dev swagger 2026-12-09 仍无资产库存 / 提货接口），选方案 1：库存和提货先显示暂无数据。
+- 实现：`AssetDetailPage` 去掉「没有库存 / 提货能力就不显示 Tab」分支，三个 Tab 一直显示（H5PageTabBar）；`supportsStockAndPickup` 为 false 时库存、提货 Tab 用 `_NoDataTab`（H5EmptyState「暂无数据」），不请求、不出发起提货；演示模式不变。列表「发起提货」照旧不显示。
+- 未改：质押 / 解押入口仍只在有融资信息时出现（用户未答是否放开）。
+- 测试：asset_pages_test 两条接口模式用例改为三个 Tab 可见、点库存 / 提货显示暂无数据且未出现「该功能暂未开放」、无发起提货。docs 同步。
+- 验证：无 Flutter，analyze / test / build-web 未运行，build/web 未重建；括号配平、git diff --check、信息隔离 grep 通过。
+
 ## 2026-12-09 ssh｜退出登录确认框按 UI 模板调整（master/0bd83f1）
 
 - 需求（用户）：退出登录确认框也按模板调整。master 1da1d84 已最新。
