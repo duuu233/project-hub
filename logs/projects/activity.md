@@ -2,6 +2,10 @@
 
 本文件作为 Project Hub 统筹全局项目的变更看板，记录每次通过 Hub 对各子项目执行的修改流水，以及涉及的分支、环境与交付状态。
 
+## 2026-12-09｜taiqian-h5｜ssh｜master｜质押 / 解押信息页按 UI 模板调整
+
+页内 Tab 栏（短指示条）、间距、行高与解押表格按模板；资产详情 Tab 同步。业务 `b0ba8e5` 已推送；无 Flutter，未 analyze / test，build/web 未重建。
+
 ## 2026-12-09｜taiqian-h5｜ssh｜master｜按 UI 模板调整资产列表、资产详情、我的
 
 参考 `docs/乾融H5.html` 调整三页间距 / 行高 / 结构；切换身份移到我的页顶栏，服务行加提示，退出确认改取消 / 确定。业务 `0aa3f20` 已推送；无 Flutter，未 analyze / test，build/web 未重建。

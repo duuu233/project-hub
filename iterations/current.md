@@ -1,3 +1,12 @@
+## 2026-12-09 ssh｜泰乾超级-qianrong H5：质押 / 解押信息页按 UI 模板调整（master）
+
+- 需求（用户）：质押信息和解押信息页也按模板调整。
+- 同步：Hub main、tq-plus-h5 master（0aa3f20）已最新。
+- tq-plus-h5 master/`b0ba8e5`（已推送）：新增 `H5PageTabBar`（Tab 高 52、32×3 短指示条、下方 12），质押 / 解押页与资产详情 Tab 换用；质押 / 解押内容间距、行高按模板；解押表格按比例分列、三种行都 32 高、合计值加粗（`H5MiniTable` 新可选参数，别处不变）；资产详情 SKU 表行高同步模板。测试两条、docs 同步。
+- 验证：无 Flutter，analyze / test 未运行；build/web 未重建（需本地 build-web 后提交）。
+
+---
+
 ## 2026-12-09 ssh｜泰乾超级-qianrong H5：按 UI 模板调整资产列表、资产详情、我的（master）
 
 - 需求（用户）：参考 `docs/乾融H5.html`（UI 模板），按现有内容优化资产列表、资产详情、「我的」的样式与交互；其它不管，模板有而现在没有的内容不加。

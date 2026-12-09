@@ -1,5 +1,15 @@
 # 泰乾超级-qianrong H5 操作记录
 
+## 2026-12-09 ssh｜质押 / 解押信息页按 UI 模板调整（master/b0ba8e5）
+
+- 需求（用户）：质押信息和解押信息页也按模板调整。
+- 同步：master 0aa3f20 已最新。
+- 模板：「质押信息」1:4126、「解押信息」1:4192（蓝白；蓝黑只换颜色，H5Palette 已对齐）。
+- 改动：新增 `widgets/h5_page_tab_bar.dart`（`H5PageTabBar`：随页面边距、下方留 12、Tab 高 52、`H5ShortTabIndicator` 32×3 圆角主色）；质押 / 解押页与资产详情（演示模式三 Tab）都换用它。质押：内容顶 32→8、标题下 12、质押商品前 20、商品卡名称 / 规格居中且与数量区间 16。解押：顶 32→8、卡片间 16、标题下 12、还款金额行 32（verticalPadding 1）+ 下方 4、表格前 16，表格 132:98:112、表头 / 正文 / 合计 32 高、合计值 14 中粗。`H5MiniTable` 新增可选 `headerPadding` / `cellPadding` / `emphasizeSummaryTotal`（默认不变，别处不受影响）；资产详情 SKU 表改为表头 32 / 正文 36。
+- 取舍：质押流水号（模板没有、现有内容）保留；资产详情 Tab 一并换短指示条（同一模板口径，演示模式才显示）。
+- 测试：h5_widgets_test 加 Tab 栏（Tab 高、指示条、下方 12）与表格内边距 / 合计加粗两条。docs 同步。
+- 验证：无 Flutter，analyze / test / build-web 未运行，build/web 未重建；括号配平、git diff --check、信息隔离 grep 通过；模板解析临时文件已删。
+
 ## 2026-12-09 ssh｜按 UI 模板调整资产列表、资产详情、我的（master/0aa3f20）
 
 - 需求（用户）：参考新加的 `docs/乾融H5.html`（UI 模板），按现有内容优化资产列表、资产详情和「我的」的样式与交互，其它不管；模板有而现在没有的内容不加。
