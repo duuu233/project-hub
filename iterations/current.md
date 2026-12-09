@@ -1,3 +1,13 @@
+## 2026-12-09 ssh｜泰乾超级-qianrong H5：资产详情资产信息卡展开 / 收起，内嵌质押 / 解押分段（master）
+
+- 需求（用户）：确认是否按模板 `#/asset-detail?asset=FBIU5835865` 调整——没在顶部看到三个 Tab（资产明细 / 库存信息 / 提货信息），还要有展开功能，下面是质押和解押信息两个 Tab。
+- 同步：Hub main、tq-plus-h5 master（befc6d6）已最新。
+- 原因：① 顶部三个 Tab 源码 befc6d6 已有，但提交的 `build/web` 停在 82645d6（12-09 09:37），之后的 H5 源码改动都不在构建产物里；② 展开 / 收起和内嵌质押 / 解押是模板运行时脚本改写出来的，之前只照 Figma 静态画面做，漏了。
+- tq-plus-h5 master/`c8adcd1`（已推送）：资产信息卡默认收起（编号 + 价值），点标题行展开出 SKU明细、融资信息；卡片下方内嵌「质押信息 / 解押信息」分段，内容与独立页共用；未融资不请求、无质押权限不显示；调色板加 segmentShadow；测试、README、h5-foundation 同步。细节见 private/taiqian-h5/logs/activity.md。
+- 验证：无 Flutter，analyze / test / build-web 未运行。**build/web 需要用户本机执行 `tool\build-web.cmd`（或 build-web.sh）重新构建后才能在部署版看到**。
+
+---
+
 ## 2026-12-09 ssh｜相册小程序：官方图库详情点图片查看大图（main）
 
 - 需求（用户）：前面改的图片详情，点击图片给一个完整图片预览效果（点击图片可以查看大图）。

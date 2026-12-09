@@ -1,5 +1,15 @@
 # 泰乾超级-qianrong H5 操作记录
 
+## 2026-12-09 ssh｜资产详情按模板：资产信息卡展开 / 收起，内嵌质押 / 解押分段（master/c8adcd1）
+
+- 用户追问：按 `乾融H5.html#/asset-detail?asset=FBIU5835865` 调了吗，顶部没看到三个 Tab，还应有展开功能，下面是质押 / 解押两个 Tab。
+- 核对：源码 befc6d6 起已有顶部三个 Tab，但仓库里的 `build/web` 最后一次构建是 82645d6（12-09 09:37，同事提交），`main.dart.js` 里查不到「库存信息」「提货信息」「可申请金融产品」（中文按 `\uXXXX` 转义搜）——之后 0aa3f20～befc6d6 的源码改动都没进构建产物；用户看构建产物 / 部署版就看不到。
+- 模板细节：Figma 画面 1:3788 只有三个 Tab + 资产信息 / SKU明细 / 融资信息三块 + 「质押 / 解押信息 查看详情」入口，但模板运行时脚本 `qn14AssetDetail` / `qn14InlinePledge` 会改写：资产信息卡标题行加「展开 / 收起」（默认收起，只留资产编号、资产价值；展开后是 metadata + SKU明细 + 融资信息小节，入口去掉），卡片下方内嵌「质押信息 / 解押信息」分段（`.qn14-pledge-tabs`：底 `--line`、内边距 4、圆角 12，段高 36、圆角 9，选中白底 + `0 1px 4px #1523460a` + 主色），内容克隆自质押 / 解押页（1:4126 / 1:4192）。之前只照 Figma 静态画面做，漏了运行时这两处。
+- 实现：`_AssetInfoTab` 一张卡 + `_AssetInfoHeading`（资产信息 + 状态 pill + 右侧展开 / 收起 + 旋转箭头，整行可点）+ `_AssetSubsection`；`_InlinePledgeModule` + `_PledgeSegmentTabs`；展开态、分段、pledge future 放在页面 State（切顶部 Tab 保持）。未融资不请求（演示仓库对未融资会抛错），两段显示暂无；无 `finance:asset:pledge:H5` 不显示模块（新增可选 `session` 参数便于测试）。`asset_pledge_page` 抽出 `AssetPledgeContent` / `AssetUnpledgeContent` 共用，独立页保留。调色板加 `segmentShadow`（蓝白 / 蓝黑同值，模板没给暗色版）。
+- 取舍（未问用户）：融资状态 pill 放在「资产信息」后面（模板标题行没有状态，H5 原有，保留）；单据类型、外币价值 / 汇率收起时也显示（属于编号 / 价值本身）；进口服务商、可申请金融产品随 metadata 进展开区。
+- 测试：asset_pages_test 改 / 增 5 条（默认收起、展开后 SKU / 融资、分段切换、未融资不请求、已融资解押记录、无权限不显示、复制用例先展开）。README、h5-foundation 同步（顺带修正「接口模式无 Tab」「库存、提货入口暂不显示」两处过期描述）。
+- 验证：无 Flutter，analyze / test / build-web 未运行，build/web 未重建；括号配平、80 列、git diff --check、信息隔离 grep 通过。
+
 ## 2026-12-09 ssh｜资产详情接口模式也显示三个 Tab，库存 / 提货先暂无数据（master/befc6d6）
 
 - 用户问资产详情为何没有模板的三个 Tab（结论：库存、提货无接口，接口模式原本隐藏 Tab；dev swagger 2026-12-09 仍无资产库存 / 提货接口），选方案 1：库存和提货先显示暂无数据。
