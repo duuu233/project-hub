@@ -1,3 +1,14 @@
+## 2026-12-09 ssh｜相册小程序：官方图库详情点图片查看大图（main）
+
+- 需求（用户）：前面改的图片详情，点击图片给一个完整图片预览效果（点击图片可以查看大图）。
+- 同步：Hub main、photo-album main（ecbbf1c）已最新。
+- photo-album main/`deb92dc`（已推送）：新增 `onPreviewHero` → `wx.previewImage` 全屏预览（双指缩放、长按菜单，同 AI 对话页点图）；默认原图，原图失败 / 详情未回退回缩略图。点击挂在 `.detail-spacer` 上——图片框在透明 `.fold-scroll`（z-index:1）下面收不到点击，spacer 正好盖住图片框且随白卡上滑。tap-guard 锁表加 `onPreviewHero: 'preview'` 防连点叠开。preview 测试加 ⑥；新 changes 记录、README、AI_CONTEXT 同步。
+- 顺带：`tests/tap-guard.test.js` 有两条断言自 11-06（dde545f 取消已连接直投）起就过期一直是红的（官方图库按 2 处 `return this.startProjection(device)`、AI 对话要求 `return this.startProjection(device, url)`），按现状改为只认弹层确认那一处，判据不变。其余锁表 / 调用链断言用 Python 模拟核对通过。
+- 取舍（未问用户）：长竖图左右留白处点了也打开预览；保留系统长按菜单（与 AI 对话页一致，投屏本来也会下载原图）。
+- 验证：无 node，测试未运行；未在开发者工具 / 真机看效果。APP 未同步。
+
+---
+
 ## 2026-12-09 ssh｜相册小程序：官方图库详情图片不压缩不截取，长竖图左右留白（main）
 
 - 需求（用户）：保证图片详情页面的图片不压缩和截取，竖屏很长的就左右留白，保证图片比例完整。
