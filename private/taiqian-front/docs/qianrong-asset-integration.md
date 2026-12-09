@@ -76,3 +76,11 @@
 - 改法（dev/cfbb9b7）：model 新增 `dateOnly`（字符串取年月日、10 / 13 位时间戳按本地日期），期限用它；列表该列只显示编号（去掉 identifierRender 插槽与样式，页面兜底标题改「资产业务编号」）；详情标签只用 `identifierLabel`（货柜号 / 提单号 / 仓单号 / 业务合同号 / 资产编号），与新增页一致。没有单独的编辑页，下拉只在新增页。
 - 测试：`asset-model.test.mjs` 补期限与编号显示用例。无 Node，未运行。
 
+## 补充（2026-12-09）：资产详情「可申请金融产品」；H5 融资状态颜色跟后台字典
+
+- 用户：资产详情的「申请金融产品」改为「可申请金融产品」（PC 与 H5）；H5 资产列表第一行右侧的融资状态按后台样式颜色同步着色。
+- PC（dev/056adf5）：只改资产详情 `detail.vue` 的标签。未动：资产列表列名、新增页表单项与校验文案仍叫「申请金融产品」；融资详情资产页签 `ASSET_BASE_FIELDS` 的「申请金融产品」（没有候选产品时取最近一次融资的产品，含义不完全相同）。`asset-model.test.mjs` 补一条源码断言。
+- H5（master/2286938）：后台「样式」按字典 `asset_financing_status` 的回显样式 `listClass` 理解（PC 资产列表状态列的 dict-tag 就按它上色）。`DictionaryRepository.options` 带出 `listClass / cssClass`（与 `labels` 共用一次请求与缓存）；资产列表与详情解析时把状态对应的 `listClass` 记到 `AssetSummary.statusStyle`；`AssetPalette.toneOfStyle` 映射到 H5 状态色（primary 蓝 / success 绿 / warning 橙 / danger 红 / info、default 灰），认不出或字典取不到按原内置口径。`cssClass` 只解析不使用（H5 没法套 PC 的 CSS 类）。
+- 待核：dev / test 字典 `asset_financing_status` 各值实际配的回显样式（未登录读不到）；没配样式的值在 H5 上保持原颜色。
+- 验证：无 Node / Flutter，测试、analyze、build-web 均未运行；H5 build/web 未重建。
+

@@ -1,5 +1,9 @@
 # 泰乾超级实施记录
 
+## 2026-12-09 ssh｜资产详情「可申请金融产品」（dev）
+
+用户：资产详情的「申请金融产品」改为「可申请金融产品」，H5 资产列表融资状态按后台样式着色。dev 已最新（84e5d9c）。只改 asset/detail.vue 标签，asset-model 测试补断言；dev/056adf5 提交，再 pull 已最新后 push。无 Node，测试未运行。H5 部分见 H5 日志；详见 docs/qianrong-asset-integration.md 末节。
+
 ## 2026-12-09 ssh｜资产融资状态部分解质押；「XX日期」只显示年月日（dev）
 
 用户：qianrong 在 dev 上改——资产列表融资状态 partially_released 显示「部分解质押」；检查详情与列表页面（含 H5），label 是「XX日期」的不要时分秒，只有「XX时间」才显示时分秒。dev 干净，pull 到 5a99131（同事 kimi 12-07~08 融资相关提交）。新增 utils/dateLabel.js（mergePolicyColumns 按接口列名套用）与 utils/assetFinancingStatus.js；资产放款日期、融资还款 / 交易日期、预警日期、个人中心创建日期改为只到日，操作日志兜底列名改「操作时间」并按列名格式化；资产列表 / 详情、融资详情资产融资状态共用 partially_released 改名。README 与新测试 date-label.test.mjs。dev/84e5d9c 提交，再 pull 已最新后 push。无 Node，测试与构建未运行；字典、接口列名未核（无凭据）。详见 docs/qianrong-date-label-asset-status.md。

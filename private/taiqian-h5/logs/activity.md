@@ -1,5 +1,15 @@
 # 泰乾超级-qianrong H5 操作记录
 
+## 2026-12-09 ssh｜资产融资状态颜色跟后台字典；详情「可申请金融产品」（master/2286938）
+
+- 需求（用户）：资产详情「申请金融产品」改为「可申请金融产品」；资产列表第一行右侧的融资状态值按后台样式颜色同步着色。
+- 同步：master feaae95 已最新。
+- 理解：后台样式 = 字典 `asset_financing_status` 的回显样式 `listClass`（PC 资产列表状态列 dict-tag 按它给 el-tag 上色）。
+- 实现：`DictionaryOption` + `DictionaryRepository.options`（`ApiDictionaryRepository` 的 labels / options 共用一次请求，成功且非空才缓存，失败回内置）；`parseDictionaryOptions` 读 listClass / cssClass；`ApiAssetRepository._statusStyles` 与列表 / 详情请求并发取样式，`parseAssetSummary(statusStyles:)` → `AssetSummary.statusStyle`；`AssetPalette.toneOfStyle`（primary→active、success→positive、warning→warning、danger→danger、info/default→neutral，认不出 null）与 `statusToneOf`（有样式按样式，否则内置 statusTone），`AssetStatusText` 用它，列表与详情都生效。详情标签改「可申请金融产品」。
+- 测试：dictionary_repository_test 加三条（解析样式、共用请求、回退不缓存）；asset_repository_test 加列表 / 详情 statusStyle；h5_widgets_test 加映射、回退与卡片胶囊颜色。docs/h5-foundation.md 同步。
+- 取舍：用 H5 调色板的同档颜色而不是照抄 PC 色值（深色模式也能用）；cssClass 只解析不用；状态名称仍用内置（含部分解质押），只同步颜色。
+- 验证：无 Flutter，analyze / test / build-web 未运行，build/web 未重建；git diff --check、信息隔离 grep 通过。
+
 ## 2026-12-09 ssh｜详情页关键字段复制图标（master/feaae95）
 
 - 需求（用户）：H5 详情页的关键字段也加上复制图标（接上一条列表复制）。
