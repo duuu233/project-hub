@@ -51,3 +51,11 @@
 - 改法：总授信移入 `ListPageHeader` 标题右侧（紧挨标题、基线对齐，与原型 gap 16px 一致），胶囊行只留胶囊；数据仍取 count 顶层 quotaTotal，加载中 / 失败显示 `--`。
 - `ListPageHeader` 新增可选插槽 `title-extra`：传入时标题与插槽包在 `.qr-page-header-title`（flex，可换行），不传时仍是原 h1，其他页面不受影响。
 - 验证：无 Node，未构建、未在浏览器看效果；模板与样式改动人工核对，信息隔离 grep 无命中。
+
+## 2026-12-09 维度 Tab 不再贴左（dev/666a833）
+
+- 用户反馈：「资金维度视图 / 企业维度视图」Tab 贴到左侧，很难看。
+- 原因：全局 `list-page.scss` 的 `.qr-list-page > .el-tabs` 把整个 el-tabs 画成一张白卡，表头没有内边距，「资金维度视图」贴在白卡左边框上；视图里本身又是一张张银行 / 企业卡片，边框和外框挤在一起。
+- 改法（只改本页 scoped 样式，不动全局）：`.qr-list-page > .qr-ledger-tabs` 去边框、圆角、背景；`.el-tabs__header` 单独一条白卡（`--qr-border-card` 边框、`--qr-radius-card`、`--qr-surface`、`--qr-shadow-card`），左右内边距 20px（与上方统计卡片一致），下边距 `--qr-card-gap`；去掉 `.el-tabs__nav-wrap::after` 灰线；Tab 高 48px。
+- 测试：`credit-ledger-model.test.mjs` 补样式断言。
+- 验证：无 Node，测试、构建未运行，未在浏览器看效果；信息隔离 grep 无命中。

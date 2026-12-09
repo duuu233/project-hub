@@ -1,5 +1,9 @@
 # 泰乾超级实施记录
 
+## 2026-12-09 ssh｜额度账本资金 / 企业维度 Tab 不再贴左（dev）
+
+用户：额度账本「资金维度视图 / 企业维度视图」Tab 贴到左侧很难看。dev 已最新。原因是全局 `.qr-list-page > .el-tabs` 把 el-tabs 画成白卡且表头无内边距。只改 credit-ledger/index.vue scoped 样式：el-tabs 透明无边框，表头单独白卡（左右 20px、去底部灰线、Tab 高 48px），credit-ledger-model 测试补断言。dev/666a833 提交，再 pull 已最新后 push。无 Node，测试未运行、未看浏览器。详见 docs/qianrong-quota-ledger-integration.md 末节。
+
 ## 2026-12-09 ssh｜资产详情「可申请金融产品」（dev）
 
 用户：资产详情的「申请金融产品」改为「可申请金融产品」，H5 资产列表融资状态按后台样式着色。dev 已最新（84e5d9c）。只改 asset/detail.vue 标签，asset-model 测试补断言；dev/056adf5 提交，再 pull 已最新后 push。无 Node，测试未运行。H5 部分见 H5 日志；详见 docs/qianrong-asset-integration.md 末节。
