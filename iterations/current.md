@@ -1,3 +1,12 @@
+## 2026-12-09 ssh｜泰乾超级-qianrong H5：企业信息页按 UI 模板调整（master）
+
+- 需求（用户）：企业信息页也按模板调整。
+- 同步：Hub main、tq-plus-h5 master（b0ba8e5）已最新。
+- tq-plus-h5 master/`73e1fb6`（已推送）：卡片内边距 20、卡片间 16、企业名 20 粗、图标框圆角 12、信用代码字号与间距、人员信息行 44 高（标签 14 / 取值 16 常规）、分隔线上下 20；测试断言与 docs 同步。
+- 验证：无 Flutter，analyze / test 未运行；build/web 未重建（需本地 build-web 后提交）。
+
+---
+
 ## 2026-12-09 ssh｜泰乾超级-qianrong H5：质押 / 解押信息页按 UI 模板调整（master）
 
 - 需求（用户）：质押信息和解押信息页也按模板调整。

@@ -1,5 +1,12 @@
 # 泰乾超级-qianrong H5 操作记录
 
+## 2026-12-09 ssh｜企业信息页按 UI 模板调整（master/73e1fb6）
+
+- 需求（用户）：企业信息页也按模板调整。master b0ba8e5 已最新。
+- 模板「企业信息」1:5682：卡片内边距 20、卡片间 16；企业名 20 粗、图标框 40 圆角 12；信用代码标签 14 / 取值 16 常规，名称与信用代码间 20；管理员 / 法人标题下 12，行高 44（标签 14、取值 16 常规），分隔线上下各 20。
+- 改动：`enterprise_info_page.dart` 按上述调整，人员行抽成 `_PersonRow`（H5InfoRow fontSize 16 / labelSize 14 / w400 / verticalPadding 10）；字段与数据来源不变。profile_pages_test 加人员行 44 高断言；docs 同步。
+- 验证：无 Flutter，analyze / test / build-web 未运行，build/web 未重建；git diff --check、信息隔离 grep 通过；模板解析临时文件已删。
+
 ## 2026-12-09 ssh｜质押 / 解押信息页按 UI 模板调整（master/b0ba8e5）
 
 - 需求（用户）：质押信息和解押信息页也按模板调整。
