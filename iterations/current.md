@@ -1,3 +1,12 @@
+## 2026-12-10 ssh｜泰乾超级-qianrong H5：资产列表搜索框提示改「搜索资产编号」（master）
+
+- 需求（用户）：根据文档，资产列表顶部搜索输入框的提示词改为「搜索资产编号」，和融资保持一致。
+- 同步：Hub main、tq-plus-h5 master（c8adcd1，origin 为 GitHub duuu233/tq-plus-h5）已最新。
+- tq-plus-h5 master/`5a748d7`（已推送）：资产列表 `H5SearchBar` 提示「资产标识（资产编号）」→「搜索资产编号」（原文案照模板资产列表静态稿；融资列表是模板运行时脚本改成的「搜索资产编号」）；asset_pages_test 断言、h5-foundation 同步。细节见 private/taiqian-h5/logs/activity.md。
+- 验证：无 Flutter，analyze / test 未运行；**build/web 未重建，需用户本机 `tool\build-web.cmd`（或 build-web.sh）构建后提交才能在部署版看到**。
+
+---
+
 ## 2026-12-10 ssh｜相册APP：官方图库详情白卡随整页上滑盖图，其余简单交互对齐小程序（main）
 
 - 需求（用户）：白卡也随整页上滑盖住图片，和小程序保持一致；（追加）能实现、不复杂的交互都按小程序的交互和样式实现，保证一致性，比较复杂的提出来。

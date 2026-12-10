@@ -1,5 +1,12 @@
 # 泰乾超级-qianrong H5 操作记录
 
+## 2026-12-10 ssh｜资产列表搜索框提示改为「搜索资产编号」，与融资列表一致（master/5a748d7）
+
+- 需求（用户）：资产列表顶部搜索输入框的提示词改为「搜索资产编号」，和融资保持一致。master c8adcd1 已最新。
+- 核对：模板资产列表静态稿（Figma 1:1544 / 1:1587 / 1:1630 / 1:1673）写的是「资产标识（资产编号）」，H5 原样照搬；融资列表是模板运行时脚本 `qnFinanceList` 把 `#finance-query` 的 placeholder 改成「搜索资产编号」，H5 融资列表已是这句。两边搜的都是资产编号（资产 `assetBizNo` 模糊查询）。
+- 实现：`asset_list_page.dart` 的 `H5SearchBar.hintText` 改为「搜索资产编号」；`asset_pages_test` 列表用例断言同步；h5-foundation 资产列表一节补提示文字与来由。
+- 验证：无 Flutter，analyze / test / build-web 未运行，build/web 未重建；git diff --check、信息隔离 grep 通过。
+
 ## 2026-12-09 ssh｜资产详情按模板：资产信息卡展开 / 收起，内嵌质押 / 解押分段（master/c8adcd1）
 
 - 用户追问：按 `乾融H5.html#/asset-detail?asset=FBIU5835865` 调了吗，顶部没看到三个 Tab，还应有展开功能，下面是质押 / 解押两个 Tab。
