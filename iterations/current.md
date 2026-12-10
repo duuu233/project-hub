@@ -1,3 +1,19 @@
+## 2026-12-10 ssh｜相册APP：官方图库详情同步小程序 12-09 最终版（main）
+
+- 需求（用户）：把小程序 12-09 官方图库详情的改动同步到 APP（承接上一条核对结论）。
+- 同步：Hub main、flutter main（5925f4e）、photo-album main（deb92dc）均已最新。
+- 依据：小程序 12-09 下午六轮 + 点图看大图的最终口径（前几轮 75vh 裁切、横图贴底 / 居中已被第六轮取代，只同步最终态）。
+- flutter main/`f2483f3`（已推送）：
+  - `official_gallery_detail_page.dart`：新增 `GalleryDetailHeroLayout`——白卡上沿 = min(屏高×0.7, 屏高 − 底部安全区 − 210)，图片框 = 顶栏下沿 ~ 白卡上沿；顶栏不沉浸、标题「图片详情」；图片框透明底，缩略图垫底 + 原图，均 `BoxFit.contain`；删除按比例定版（`_heroAspect`、钳位、量缩略图、`_heroSized` 与 3 秒整页转圈、`fallbackRatio`）；加载中改居中转圈（36 圆半透明底 + 白圈），失败下沿「原图加载失败」；详情失败且无原图地址按失败处理；点图片框（含留白）→ 黑底 `InteractiveViewer` 全屏看大图（默认原图，失败 / 无地址看缩略图，下载中垫缩略图），`TapGuard` 'preview' 锁防叠开；
+  - 列表 / 收藏页不再传 `fallbackRatio`；l10n 新增 `galleryDetailTitle` / `galleryOriginalLoadFailed` / `galleryViewFullImage`；
+  - 新增 `test/gallery_detail_hero_layout_test.dart`（四机型版式数字、两行简介到按钮 ≥ 12、极矮窗口、源码核对、文案）；history 记录、APP_VS_MINIPROGRAM 图库行、AI_CONTEXT 第 20 条改为现行口径。
+- 有意与小程序不同（未问用户）：① 白卡仍只滚内部、不随整页上滑盖图（APP 09-02 产品反馈）；② 矮屏白卡托底 210——APP 是 dp 不是 rpx，SE 2/3、SE 1 按 70% 会让按钮压住简介，白卡上沿取 457 / 358（70% 为 467 / 398），iPhone 13、大屏安卓仍是 70%；③ 白卡不加圆角（09-02 反馈）；④ 大图预览没有长按菜单（同 APP 的 AI 对话页）。按钮离底小程序改到 40rpx≈20px，APP 本来就是 20，未动。
+- 版式：iPhone 13 图片框 487.8、两行简介到按钮约 35；SE 2/3 381 / 26；SE 1 282 / 26；大屏安卓 560.5 / 67。
+- 验证：本机无 Flutter，未运行测试、未 analyze / 编译、未真机；括号配对、l10n 键存在性、git diff --check、信息隔离 grep 通过。
+- 待用户：本地跑 `test/gallery_detail_hero_layout_test.dart` 与全量测试；真机看横图 / 长竖图 / 方图留白、原图慢时缩略图 + 转圈、点图预览缩放与关闭、矮屏按钮与简介间距；矮屏托底 210 和不加圆角如需与小程序完全一致再说。
+
+---
+
 ## 2026-12-10 ssh｜相册APP：登录 / 注册输入框兼容小屏、密码提示改「请设置」；核对 12-09 小程序改动同步情况（main）
 
 - 需求（用户）：① 「请输入6-12位数字加英文密码」改「请设置6-12位数字加英文密码」，表单图标和文字间距缩小，兼容小尺寸手机（小屏文案显示不完整），只有 APP 有；② 检测昨天相册小程序的改动是否都同步到 APP。
