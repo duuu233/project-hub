@@ -1,3 +1,17 @@
+## 2026-12-10 ssh｜相册APP：官方图库详情白卡随整页上滑盖图，其余简单交互对齐小程序（main）
+
+- 需求（用户）：白卡也随整页上滑盖住图片，和小程序保持一致；（追加）能实现、不复杂的交互都按小程序的交互和样式实现，保证一致性，比较复杂的提出来。
+- 同步：Hub main、flutter main（d2c14ab）已最新。
+- flutter main/`d42f302`（已推送）：
+  - 版式：图片框改为 Stack 底层 Positioned 不滚；顶栏下 `CustomScrollView`（Clamping）= 与图片框同高的透明留白（接点击看大图，= `.detail-spacer`）+ `SliverFillRemaining(hasScrollBody: false)` 白卡（不足一屏吃满、整页不动）；内容长时整页上滑、白卡盖图。取代 09-02 分栏。
+  - 逐项对照小程序本页后对齐：预览 87% 黑 → 纯黑；预览长按「保存图片 / 取消」（已有 `RecastDownload` + `NativeDeviceApi.saveImageToGallery`）；转圈改匀速四分之一白边 0.8 秒（CustomPainter）；准备中按钮「准备中…」+ 55% 透明不可点，下载蒙层「准备投屏」；详情下架 / 失败都提示后 1.2 秒退回（普通吐司）；无绑定设备提示中文改小程序原话。新增 l10n `galleryPreparing` / `galleryPreparingCast` / `gallerySaveImage`。
+  - 测试加两条源码核对与新文案；history「补充三」、APP_VS_MINIPROGRAM、AI_CONTEXT 同步。
+- 较复杂、未做（待用户定）：预览长按菜单里微信的「发送给朋友 / 收藏 / 识别图中二维码」——App 分享通道只能发文字，发图片需新增原生分享文件能力；收藏、识别二维码是微信自身功能。
+- 未动（全局组件，改了影响全 App）：贴底按钮 `FigmaPrimaryButton` 竖向渐变 #FF8B3D→#FF641F vs 小程序本页横向 #FF8338→#FF621F；顶栏 `FigmaTopBar` vs `page-nav`。
+- 验证：本机无 Flutter，未运行测试、未 analyze / 编译、未真机；括号配对、l10n 键存在性、源码核对用 Python 模拟通过、git diff --check、信息隔离 grep 通过。
+
+---
+
 ## 2026-12-10 ssh｜相册APP：官方图库详情矮屏也按 70%，与小程序一致（main）
 
 - 需求（用户）：矮屏也按 70%，和小程序保持一致（撤掉上上条的有意差异 ②）。
