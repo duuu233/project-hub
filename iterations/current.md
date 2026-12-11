@@ -1,3 +1,16 @@
+## 2026-12-11 ssh｜相册小程序 / 相册APP：设备详情改版等 12 项界面调整（main）
+
+- 需求（用户，12 项）：① 注册密码 6-20 位，修改 / 忘记密码同步；② 我的设备不分 WiFi版 / 蓝牙版、在线在上；③ 轮播设置太隐秘，首页点设备直接进详情、轮播设置单列；④ 详情一键清空 / 删除设备右侧说明去掉（两版）；⑤ 星宝 LOGO 换 assets/ai/AI-LOGO.png、默认头像换 assets/ai/默认头像.png 并挪到资源目录；⑥ 投屏完成「再次投屏」弹层加官方图库；⑦ 协议页首日期超出内容框；⑧ 首页设备卡直接进详情（两版）；⑨ 固件升级 → 版本升级；⑩ 登录页协议勾选挪到密码框下、Sign in → Log in；⑪ WiFi 投屏页按蓝牙版统一、步骤改两条备注，蓝牙版备注删第 2 条、投屏记录改我的上传；⑫ 蓝牙详情改版（投屏 / 断开分开、连接状态行、显示与播放设置 / 设备信息 / 设备管理三张卡、淡红底删除按钮）。
+- 同步：Hub main、photo-album main（5efbbee，含用户新放的两张图）、flutter main（d6209f4）均干净、已最新，origin 均 GitHub；两仓无 .codegraph。
+- 口径判断：①⑩ 只改 APP（小程序只有手机号快捷登录，bind-email 等三页未注册不可达）；⑫ 按「投屏 / 断开」判定只针对蓝牙版详情，WiFi 详情只做 ④⑨；卡片标题原文「显示于播放设置」按字义取「显示与播放设置」；⑤「默认头像」按全局用户默认头像处理（首页 / 我的 / 个人资料 / 共享成员），星宝 LOGO 替换 AI 对话欢迎区的橙色星星；⑥ 只加在两张结果页（设备列表 / 详情的投屏弹层不加）；⑨ 改所有界面文案（含升级页标题、提醒框、WiFi 消息标题），协议正文与日志不改；② 排序为蓝牙已连接 → WiFi 在线 → 最近绑定 → 接口原序（保留连上排第一的旧规则）。
+- 包体：两张原图 2048²（3.2MB）/ 1792²（1.4MB）放在小程序 assets/ai 会进主包（packOptions 未忽略，主包本已约 1.8MB / 上限 2MB），原样无法上传。用 .codex-tmp 里的纯 Python 缩图脚本缩成 320²（78KB）与 240²（57KB）：小程序 LOGO 放 AI 分包 subpackages/ai/images，默认头像放 assets/images；原图从 assets/ai 删除（Git 5efbbee 可取回），换下的 ai-welcome-star.png、mine-header.jpg 删除，主包净减约 53KB。APP 同样两张进 assets/images。
+- album-miniapp main/`c2b274b`（已推送）：list 去 Tab 一个列表（listOrder 稳定排序，WiFi 状态回来重排）；home 设备卡 goDeviceDetail；detail 改版；两详情去右侧说明；版本升级改名；结果页官方图库选项（home-icon05 + home-icon15，后者移出 parked）；协议 meta 按项换行；wifi-result 改用蓝牙版同名类与尺寸、删步骤卡与 castSteps/setStep；蓝牙备注调整。测试按新口径改写（device-list-wifi-group、wifi-projection、home-entries 放行两张结果页、wifi-ota、firmware-gate、wifi-tf-local-mode、unused-assets）。changes 记录、docs/README、AI_CONTEXT 同步。
+- album-app main/`c9d57fb`（已推送）：密码 {6,20} 三页 + 三语提示；登录页协议行移到密码下、英文 Sign in 全改 Log in；删 MyDevicesTab 一个列表、DevicesPage 排序加 WiFi 在线；首页设备卡 _openDeviceDetail；DeviceDetailsBody 改版（_ActionPill / _SectionCard / _DeleteDeviceButton，devMaxPhotoCount 改照片存储）；删 devClearAllValue / devUnbindDeviceValue；版本升级改名（中英日标题）；ai-logo / default-avatar 换图；CastPhotoPicker.chooseSourceOrGallery + CastSheetChoice；LegalDocumentView 日期两行；WifiCastResultPage 改用 cast_result_common 公共件、删步骤卡；castProgressTip 1~3。测试：my_devices_initial_tab_test 改名 my_devices_single_list_test 并重写、wifi_projection_progress_test 改写、新增 ui_batch_20261211_test、unused_assets 移出 home-icon15。history 记录、AI_CONTEXT 同步。
+- 验证：小程序借用服务器 Node v22 全量 105/110，失败的 debug-log、gallery-connect-before-preview、tap-guard、wifi-share、wifi-tf-local-mode 改动前同样失败、报错相同，wifi-projection 由失败变通过；node --check 改过的 js 通过。APP 无 Flutter：analyze / test / 编译未运行，只做静态自查（引用、导入、括号配平脚本、git diff --check、Python 复核新测试的源码扫描）。两端未真机、未看开发者工具，小程序未核对上传时实际包体。信息隔离 grep 通过。
+- 待用户：APP 本地 `flutter analyze`、`flutter test`；两端看详情页新版式、我的设备排序、WiFi 投屏页、登录页协议行（英文是否整行缩放）、官方图库选项图标大小；确认卡片标题「显示与播放设置」、WiFi 详情是否也要同样改版、失败页排查提示里的「投屏记录」是否也改「我的上传」。
+
+---
+
 ## 2026-12-11 ssh｜相册APP：apk 在鸿蒙上搜得到蓝牙设备、搜不到 WiFi 设备（分析，未改代码）
 
 - 需求（用户）：根据文档只查不修：apk 在鸿蒙系统上能搜到蓝牙设备，搜不到 WiFi 设备，原因是什么，排除设备问题。
