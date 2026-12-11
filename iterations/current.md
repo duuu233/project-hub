@@ -1,3 +1,19 @@
+## 2026-12-11 ssh｜花盆APP：水位校准保存回执没等到时改为确认设备结果（main）
+
+- 需求（用户）：按上一轮建议的改法修水位校准（iPhone 设备成功、App 要求重新开始）。
+- 同步：Hub main、flowerpot main（fd53848）均已最新，origin GitHub。
+- flowerpot main/`8a62292`（已推送）：
+  - `_publishCalibration` 下发前读 SDK 模型 DP160 当基准（`rawDps` → `deviceSnapshot`），推送 10 秒没到再读模型，与基准不同且是本步回执才算。
+  - step4 再 `queryDps` 请设备重报 DP160、多等 10 秒，仍无返回 `save_unconfirmed`；新增 `confirmWaterLevelCalibration` 只查不重发。
+  - 页面：待确认态正文提示看设备屏幕，主按钮「重新确认」，底部「退出」（不发 step5），取消页面 3 分钟看门狗。
+  - iOS `publishDps` 用 watched 实例并在闭包持有（同 publishDpsWithMode）。
+  - 新增 test/state_water_calibration_test.dart 6 例；删去从 10-19 起就不成立的「never 4」旧用例（判据挪入新用例）。
+  - 文档：AI_CONTEXT 修正 DP140（原写 step4 不调用）、history 记录与索引、reports/2026-12-11-花盆APP改动说明、docs/README。
+- 验证：无 Flutter / Xcode，analyze / test 未运行、iOS 未编译、未真机；仅括号配平与 git diff --check、信息隔离 grep。另有既有问题未动：water_level_calibration_dialog_test 引用 10-19 已删的弹窗、device_other_settings_page_test 校准用例按旧弹窗写。
+- 待用户：本地 `flutter analyze`、`flutter test test/state_water_calibration_test.dart`；iPhone 复现时看联调日志 `下发 → {140: step4}` 次数与「推送未到 / 请设备重报」行。
+
+---
+
 ## 2026-12-11 ssh｜花盆APP：iPhone 水位校准设备成功 App 却要重新开始、设备列表杀后台后空白（分析，未改代码）
 
 - 需求（用户）：① iPhone 13 水位传感器校准，设备提示成功，App 又弹重新校准，原因、是不是漏洞；② 设备列表杀后台过一会重进空白（同安卓那次），只需确认设备数据不是本地缓存、都读涂鸦。
