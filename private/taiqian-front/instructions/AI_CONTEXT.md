@@ -1,5 +1,6 @@
 # 泰乾超级当前背景
 
+2026-12-11 ssh dev/b5917b8：额度账本企业维度卡片展开 / 收起改为各自独立——原 key 只有「企业@银行」，同企业同银行多张卡片 key 重复、共用一份状态而联动；`enterpriseOf` key 加授信起始日与序号（同 bankOf）。翻页参数仍无法区分同企业同银行的卡片，待后端确认区分字段。详见 docs/qianrong-quota-ledger-integration.md 末节。
 2026-12-09 ssh dev/666a833：额度账本资金 / 企业维度 Tab 不再贴左——本页 `.qr-list-page > .qr-ledger-tabs` 去掉全局 el-tabs 白卡外框，表头单独一条白卡（左右 20px、去底部灰线、Tab 高 48px），视图卡片直接排在下面；全局 list-page.scss 未动。详见 docs/qianrong-quota-ledger-integration.md 末节。
 2026-12-09 ssh dev/056adf5：资产详情「申请金融产品」改称「可申请金融产品」（列表列名、新增页、融资详情资产页签未改）。H5 同日按字典 asset_financing_status 的 listClass 给资产融资状态着色。详见 docs/qianrong-asset-integration.md 末节。
 2026-12-09 ssh dev/84e5d9c：显示口径「XX日期」只显示年月日、「XX时间」才带时分秒——utils/dateLabel.js，mergePolicyColumns 按接口列名套用（插槽列、字符串 formatter 除外），资产放款日期、融资还款 / 交易日期、预警日期、个人中心创建日期改为只到日，操作日志兜底列名改「操作时间」；资产融资状态 partially_released 一律「部分解质押」（utils/assetFinancingStatus.js，字典没有也补，资产列表 / 详情与融资详情共用）。未运行测试 / 构建。详见 docs/qianrong-date-label-asset-status.md。

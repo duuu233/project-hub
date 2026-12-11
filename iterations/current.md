@@ -1,3 +1,15 @@
+## 2026-12-11 ssh｜泰乾超级-qianrong：额度账本企业卡片展开 / 收起各自独立（dev）
+
+- 需求（用户）：额度账本「企业维度视图」下的企业卡片，有两张时展开 / 收起会一起动，应各自独立。
+- 定位：H5（tq-plus-h5）没有额度账本页，按 context「qianrong = tq-plus 的 apps/qianrong」改 tq-plus；H5 master 已同步但未改动。
+- 同步：Hub main、tq-plus dev（666a833）已最新。
+- 原因：EnterpriseView 的展开状态、明细分页都存在 `state[item.key]`，`enterpriseOf` 的 key 只有「融资企业 ID@银行 ID」（缺 ID 时用名称）；同企业同银行有两张卡片（如不同授信期限）时 key 相同，后一张覆盖前一张，两张卡片共用一份状态而联动。大整数 ID 已有 protectBigInts，不是精度问题。
+- tq-plus dev/`b5917b8`（已推送）：key 加授信起始日与序号（与资金维度 bankOf 一致），一次加载内必然唯一；credit-ledger-model 测试补断言。私人 docs / AI_CONTEXT / logs 同步。
+- 遗留：明细翻页只带 financeOrgId + bankOrgId + projectCode，同企业同银行的两张卡片后端分不清，第 2 页起明细会相同；需后端确认卡片区分字段（如授信 / 额度记录 ID）。
+- 验证：无 Node，测试、构建、浏览器均未运行；无凭据，未看真实接口数据确认两张卡片的 ID 组合；git diff --check、信息隔离 grep 通过。
+
+---
+
 ## 2026-12-10 ssh｜泰乾超级-qianrong H5：资产列表搜索框提示改「搜索资产编号」（master）
 
 - 需求（用户）：根据文档，资产列表顶部搜索输入框的提示词改为「搜索资产编号」，和融资保持一致。

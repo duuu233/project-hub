@@ -1,5 +1,9 @@
 # 泰乾超级实施记录
 
+## 2026-12-11 ssh｜额度账本企业卡片展开 / 收起各自独立（dev）
+
+用户：额度账本企业维度视图下，两张企业卡片的展开 / 收起同步，应各自独立。dev 已最新（666a833）。原因是 `enterpriseOf` key 只有「企业@银行」，同企业同银行多张卡片 key 重复，`state[item.key]` 共用一份状态。只改 credit-ledger/model.js 的 key（加授信起始日与序号，同 bankOf），credit-ledger-model 测试补断言；dev/b5917b8 提交，再 pull 已最新后 push。无 Node，测试未运行、未看浏览器；无凭据，未看真实数据。翻页参数无法区分同企业同银行卡片，待后端确认。详见 docs/qianrong-quota-ledger-integration.md 末节。
+
 ## 2026-12-09 ssh｜额度账本资金 / 企业维度 Tab 不再贴左（dev）
 
 用户：额度账本「资金维度视图 / 企业维度视图」Tab 贴到左侧很难看。dev 已最新。原因是全局 `.qr-list-page > .el-tabs` 把 el-tabs 画成白卡且表头无内边距。只改 credit-ledger/index.vue scoped 样式：el-tabs 透明无边框，表头单独白卡（左右 20px、去底部灰线、Tab 高 48px），credit-ledger-model 测试补断言。dev/666a833 提交，再 pull 已最新后 push。无 Node，测试未运行、未看浏览器。详见 docs/qianrong-quota-ledger-integration.md 末节。

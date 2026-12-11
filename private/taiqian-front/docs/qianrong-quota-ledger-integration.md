@@ -59,3 +59,11 @@
 - 改法（只改本页 scoped 样式，不动全局）：`.qr-list-page > .qr-ledger-tabs` 去边框、圆角、背景；`.el-tabs__header` 单独一条白卡（`--qr-border-card` 边框、`--qr-radius-card`、`--qr-surface`、`--qr-shadow-card`），左右内边距 20px（与上方统计卡片一致），下边距 `--qr-card-gap`；去掉 `.el-tabs__nav-wrap::after` 灰线；Tab 高 48px。
 - 测试：`credit-ledger-model.test.mjs` 补样式断言。
 - 验证：无 Node，测试、构建未运行，未在浏览器看效果；信息隔离 grep 无命中。
+
+## 2026-12-11 企业卡片展开 / 收起各自独立（dev/b5917b8）
+
+- 用户反馈：企业维度视图有两张企业卡片时，点一张的「展开 / 收起」，两张一起展开、一起收起。
+- 原因：卡片的展开状态、明细分页都存在 `state[item.key]`，而 `enterpriseOf` 的 key 只由「融资企业 ID（或名称）@ 银行 ID（或名称）」组成。接口按企业 + 银行出卡片，同一企业在同一银行有两张卡片（如不同授信期限）时 key 相同：后一张覆盖前一张的状态，两张卡片读写同一个对象，展开 / 收起、翻页都会联动，v-for 的 `:key` 也重复。大整数 ID 已由 request 的 protectBigInts 保护，不是精度问题。
+- 改法：key 改为「企业@银行@授信起始日@序号」，与资金维度 `bankOf` 的写法一致，同一次加载内必然唯一；每次加载仍按新列表重建状态（默认展开第一张），不依赖 key 跨次保留。`credit-ledger-model.test.mjs` 补「同企业同银行两张卡片 key 不同」断言。
+- 遗留：明细翻页接口只带 financeOrgId + bankOrgId + projectCode，若同企业同银行确有两张卡片，后端无法区分是哪张，第 2 页起两张卡片的明细会相同；需后端确认卡片还有哪个区分字段（如授信 / 额度记录 ID），再补进翻页参数。
+- 验证：无 Node，测试、构建未运行，未在浏览器看效果；本轮无凭据，未看真实接口数据确认两张卡片的 ID 组合。
