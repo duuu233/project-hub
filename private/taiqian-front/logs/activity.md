@@ -1,5 +1,9 @@
 # 泰乾超级实施记录
 
+## 2026-12-11 ssh｜额度账本冻结释放金额标签改「解冻金额」（dev）
+
+用户：根据文档，额度账本企业维度视图里额度动作类型为「冻结释放」时，「放款金额」改为「解冻金额」。dev 干净，pull 已最新（2d56283）。金额标签原只按融资状态（待还款 → 放款金额）。改 credit-ledger/model.js 的 recordLabels 增加动作类型参数，EnterpriseView 金额标签传入 actionLabel(row)，credit-ledger-model 测试补一条；dev/4c4d7d1 提交，再 pull 已最新后 push。借用服务器只读 Node v22 跑 credit-ledger-model 11/11 通过；未构建、未看浏览器，未看真实字典值。融资已取消 / 已结清下的冻结释放仍为申请金额 / 还款本金。详见 docs/qianrong-quota-ledger-integration.md 末节。
+
 ## 2026-12-11 ssh｜登录页过滤「H5系统」（dev）
 
 用户：根据文档，qianrong 登录页过滤掉「H5系统」。dev 干净，pull 到 fd141c1（同事 test 合入 dev）。匿名 loginSystemList 在 test / dev 都含 H5系统（id 1，test 排第一被默认选中）。只改 Login/identity-model.js 的 normalizeSystems 按名称过滤，login-presentation 测试加一条；dev/2d56283 提交，再 pull 已最新后 push。借用 Node v22 + 临时 vue 桩跑 login-presentation、identity-display 10/10 通过，真实返回核过；未构建、未看浏览器。切换系统身份树未过滤。详见 docs/qianrong-web-login.md 末节。

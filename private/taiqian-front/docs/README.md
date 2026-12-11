@@ -8,7 +8,7 @@
 - [qianrong-asset-integration.md](qianrong-asset-integration.md)末节：2026-12-04 ssh dev/cfbb9b7 申请金融产品授信期限只显示年月日；资产编号不再重复（列表只显示编号，详情标签只用单据类型对应的一个词）。
 - [qianrong-h5-menus.md](qianrong-h5-menus.md)末节：2026-12-03 ssh dev/52e49ac test 环境「企业端H5」补权限标识 XX:XX:XX:H5（26 个）与每个 Tab 的列表占位（2586–2589），脚本支持改 perms。
 - [qianrong-h5-menus.md](qianrong-h5-menus.md)：2026-11-25 ssh dev/9b64539 菜单管理新增「企业端H5」隐藏根目录（menuId 2552–2578）：4 个 Tab + 22 个二级页面，脚本 add-qianrong-h5-menus.mjs 与测试 h5-menu-script.test.mjs。
-- [qianrong-quota-ledger-integration.md](qianrong-quota-ledger-integration.md)：2026-11-20 ssh dev/6de9a29 额度账本对接额度总览统计、资金维度、企业维度及明细分页（额度按万展示、明细按元；字典 mater_status / quota_change_type）；同日 test 合并到 dev（a98015a，页签 / listGrid 冲突处理）。2026-12-09 dev/666a833：资金 / 企业维度 Tab 不再贴左（el-tabs 去外框，表头单独白条左右 20px）。
+- [qianrong-quota-ledger-integration.md](qianrong-quota-ledger-integration.md)：2026-11-20 ssh dev/6de9a29 额度账本对接额度总览统计、资金维度、企业维度及明细分页（额度按万展示、明细按元；字典 mater_status / quota_change_type）；同日 test 合并到 dev（a98015a，页签 / listGrid 冲突处理）。2026-12-09 dev/666a833：资金 / 企业维度 Tab 不再贴左（el-tabs 去外框，表头单独白条左右 20px）。2026-12-11 dev/b5917b8 企业卡片展开 / 收起各自独立；dev/4c4d7d1 冻结释放金额标签「解冻金额」。
 - [qianrong-tab-title.md](qianrong-tab-title.md)：2026-11-20 ssh test/60c062f 浏览器页签固定显示「乾融系统」（index.html、三个 env、dynamicTitle 不再拼页面名），刷新不再先显示「泰乾德邦…」再跳变。
 - [qianrong-list-style.md](qianrong-list-style.md)末节补充：2026-11-19 ssh test/25fc12b 部分列表高度很小：外框计算在左右分栏页形成正反馈缩到 360，改为只算底内边距、边框和表格后面的元素；菜单管理去掉写死的 innerHeight − 280。
 - [qianrong-list-style.md](qianrong-list-style.md)末节补充：2026-11-19 ssh test/79954e4 页面底部留白被裁掉的根因：AppMain 高度沿用若依 50 / 84，实际顶栏 60 + 标签栏 48，已改为 60 / 108（所有页面受益）。

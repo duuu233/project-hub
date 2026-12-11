@@ -1,3 +1,15 @@
+## 2026-12-11 ssh｜泰乾超级-qianrong：额度账本冻结释放金额标签改「解冻金额」（dev）
+
+- 需求（用户）：根据文档，额度账本「企业维度视图」里额度动作类型为「冻结释放」时，「放款金额」改为「解冻金额」。
+- 定位：「qianrong」= tq-plus 的 apps/qianrong（H5 无额度账本页）；原型 F04 V0.1.1 只有冻结释放 + 融资已取消 → 申请金额的示例，无「解冻金额」，按用户口径改。
+- 同步：Hub main、tq-plus dev（2d56283）已最新。
+- 原因：金额标签只按融资当前状态切换，融资进入「待还款」后，它的冻结释放记录也显示「放款金额」。
+- tq-plus dev/`4c4d7d1`（已推送）：`recordLabels` 增加动作类型参数，冻结释放且按状态为「放款金额」时改「解冻金额」；EnterpriseView 传入 actionLabel(row)；credit-ledger-model 测试补一条。私人 docs / README / AI_CONTEXT / logs 同步。
+- 未改：融资已取消 / 已结清下的冻结释放仍为「申请金额 / 还款本金」；如需冻结释放一律显示「解冻金额」待用户确认。
+- 验证：借用服务器只读 Node v22 跑 credit-ledger-model 11/11 通过；未构建、未在浏览器看效果；无凭据，未核对 quota_change_type 字典里冻结释放的显示名称；git diff --check、信息隔离 grep 通过。
+
+---
+
 ## 2026-12-11 ssh｜泰乾超级-qianrong：登录页过滤「H5系统」（dev）
 
 - 需求（用户）：根据文档，qianrong 登录页过滤掉「H5系统」。
