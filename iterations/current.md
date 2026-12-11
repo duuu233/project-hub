@@ -1,3 +1,13 @@
+## 2026-12-11 ssh｜泰乾超级-qianrong H5：资产详情 SKU明细数量列不带单位（master）
+
+- 需求（用户）：根据文档，资产详情-资产明细「SKU明细」表的数量列不要带 KG，数量不用重量单位。
+- 同步：Hub main、tq-plus-h5 master（5a748d7）已最新。
+- 原因：数量单元格把接口 `items[].unit`（KG）拼在数量后；模板 SKU 表数量列只有数字。
+- tq-plus-h5 master/`fafd532`（已推送）：数量列只显示 `H5Format.quantity`（四位小数不变），不带单位；演示数据白虾1 加 `unit: 'KG'`，asset_pages_test 断言展开后无「KG」；h5-foundation 同步。细节见 private/taiqian-h5/logs/activity.md。
+- 验证：无 Flutter，analyze / test 未运行；**build/web 未重建，需用户本机 `tool\build-web.cmd`（或 build-web.sh）构建后提交才能在部署版看到**。
+
+---
+
 ## 2026-12-11 ssh｜泰乾超级-qianrong：额度账本冻结释放金额标签改「解冻金额」（dev）
 
 - 需求（用户）：根据文档，额度账本「企业维度视图」里额度动作类型为「冻结释放」时，「放款金额」改为「解冻金额」。

@@ -1,5 +1,13 @@
 # 泰乾超级-qianrong H5 操作记录
 
+## 2026-12-11 ssh｜资产详情 SKU明细数量列不带单位（master/fafd532）
+
+- 需求（用户）：根据文档，资产详情-资产明细「SKU明细」表的数量列不要带 KG，数量不用重量单位。master 5a748d7 已最新。
+- 核对：模板（`docs/乾融H5.html` Asset SKU table）数量列只写数字（100）；c8adcd1 起 H5 把接口 `items[].unit` 拼在数量后（`150.0000 KG`）。
+- 实现：`asset_detail_page.dart` 数量单元格只留 `H5Format.quantity(sku.quantity)`（四位小数不变）；`AssetSku.unit` 仍解析，不再显示。演示仓库白虾1 加 `unit: 'KG'` 模拟接口，`asset_pages_test` 展开后断言页面无「KG」；h5-foundation 资产详情一节补一句。
+- 未动：融资申请页 SKU明细（本来就不带单位）、还款 / 解押商品行里的「件」等单位。
+- 验证：无 Flutter，analyze / test / build-web 未运行，build/web 未重建；git diff --check、信息隔离 grep 通过。
+
 ## 2026-12-10 ssh｜资产列表搜索框提示改为「搜索资产编号」，与融资列表一致（master/5a748d7）
 
 - 需求（用户）：资产列表顶部搜索输入框的提示词改为「搜索资产编号」，和融资保持一致。master c8adcd1 已最新。
