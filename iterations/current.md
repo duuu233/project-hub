@@ -5,6 +5,7 @@
 - 原因：数量单元格把接口 `items[].unit`（KG）拼在数量后；模板 SKU 表数量列只有数字。
 - tq-plus-h5 master/`fafd532`（已推送）：数量列只显示 `H5Format.quantity`（四位小数不变），不带单位；演示数据白虾1 加 `unit: 'KG'`，asset_pages_test 断言展开后无「KG」；h5-foundation 同步。细节见 private/taiqian-h5/logs/activity.md。
 - 验证：无 Flutter，analyze / test 未运行；**build/web 未重建，需用户本机 `tool\build-web.cmd`（或 build-web.sh）构建后提交才能在部署版看到**。
+- 追问（同日）：用户再次提出同一需求。核对 master `fafd532` 源码已不带单位，资产页面别处也没有拼单位；已提交的 build/web 仍是 12-09（`82645d6`）构建的旧版，Jenkins 直接发布它，所以线上仍显示 KG。本机无 Flutter，没有新改代码；仍需用户本机构建 build/web 并提交推送。
 
 ---
 
