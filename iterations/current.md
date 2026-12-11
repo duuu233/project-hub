@@ -1,3 +1,15 @@
+## 2026-12-11 ssh｜泰乾超级-qianrong：登录页过滤「H5系统」（dev）
+
+- 需求（用户）：根据文档，qianrong 登录页过滤掉「H5系统」。
+- 定位：qianrong = tq-plus 的 apps/qianrong（PC 登录页）；文档里没有「H5系统」的现成口径，按 qianrong-web-login.md 的登录接口 1（匿名 loginSystemList）处理。
+- 同步：Hub main、tq-plus dev（fd141c1，同事 test 合入 dev）已最新。
+- 现状：test / dev 的 loginSystemList 都返回 `H5系统`（id 1），test 排第一、原来被默认选中。
+- tq-plus dev/`2d56283`（已推送）：`normalizeSystems` 按系统名（去首尾空格）精确过滤 `H5系统`，默认选过滤后的首项（test 用户管理系统、dev 运营系统）；login-presentation 测试加一条。私人 docs / AI_CONTEXT / logs 同步。
+- 取舍（未问用户）：按名称过滤，不按 id=1；后台改名需同步改常量。只动登录页，登录后「切换系统」身份树、系统管理等列表仍显示 H5系统。
+- 验证：借用服务器只读 Node v22 + 临时 vue 桩跑 login-presentation、identity-display 10/10 通过；test、dev 真实匿名返回核过过滤结果；未构建、未在浏览器看登录页；git diff --check、信息隔离 grep 通过；临时文件已删。
+
+---
+
 ## 2026-12-11 ssh｜泰乾超级-qianrong：额度账本企业卡片展开 / 收起各自独立（dev）
 
 - 需求（用户）：额度账本「企业维度视图」下的企业卡片，有两张时展开 / 收起会一起动，应各自独立。

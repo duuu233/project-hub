@@ -1,5 +1,6 @@
 # 泰乾超级当前背景
 
+2026-12-11 ssh dev/2d56283：登录页系统下拉过滤「H5系统」——`normalizeSystems` 按系统名精确过滤 `LOGIN_HIDDEN_SYSTEM_NAMES`（test / dev 该系统 id 都是 1，test 原来默认选中它），默认选过滤后的首项；登录后切换系统身份树、系统管理等列表不过滤。详见 docs/qianrong-web-login.md 末节。
 2026-12-11 ssh dev/b5917b8：额度账本企业维度卡片展开 / 收起改为各自独立——原 key 只有「企业@银行」，同企业同银行多张卡片 key 重复、共用一份状态而联动；`enterpriseOf` key 加授信起始日与序号（同 bankOf）。翻页参数仍无法区分同企业同银行的卡片，待后端确认区分字段。详见 docs/qianrong-quota-ledger-integration.md 末节。
 2026-12-09 ssh dev/666a833：额度账本资金 / 企业维度 Tab 不再贴左——本页 `.qr-list-page > .qr-ledger-tabs` 去掉全局 el-tabs 白卡外框，表头单独一条白卡（左右 20px、去底部灰线、Tab 高 48px），视图卡片直接排在下面；全局 list-page.scss 未动。详见 docs/qianrong-quota-ledger-integration.md 末节。
 2026-12-09 ssh dev/056adf5：资产详情「申请金融产品」改称「可申请金融产品」（列表列名、新增页、融资详情资产页签未改）。H5 同日按字典 asset_financing_status 的 listClass 给资产融资状态着色。详见 docs/qianrong-asset-integration.md 末节。

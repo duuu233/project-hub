@@ -83,3 +83,11 @@ deptId可选，本轮不提供任意部门选择，不提交部门字段，由�
 - 同日后续 dev/6cbf64b（用户口径）：「登录不选角色会有一个默认角色，也展示出来」，defaultAuthorize 返回 `data.context` 含 orgName / userGroupName / systemName / roleName / adminLoginAllowed / deptName（用户给的样例 orgId="0"、其余 id 与 roleName 均为 null）。identityDisplay 改为 roleName 有值就显示，不再要求 roleId；contextSummary 原本就存 context.roleName。样例 roleName=null 时不显示，保持原样。
 - 同日后续 dev/698140c（用户）：顶部有角色时角色内容太长展示不完整。原因：el-tag 设 max-width 200px + overflow hidden，el-tag 内层文字没有省略，直接被截断。改为自定义角色标签（「角色」品牌色小标 + 角色名，浅蓝底圆角 28px 高），最宽 min(420px, 32vw)，角色名层 nowrap + ellipsis；外包 el-tooltip 显示完整「系统 / 企业 / 用户组 / 角色」；≤768px 仍隐藏。identity-display 测试同步（Python 核过）。无 Node，未运行、未浏览器目检。
 - 2026-11-11 ssh test/244f3bc（用户口径）：「登录后系统右上角可以展示出来当前登录了哪个系统」——推翻 2e66dd1 的不显示系统名，改为系统、角色两个标签依次显示；缺系统名时也按身份树补。详见 qianrong-industry-optional-system-docx-preview.md。
+
+## 登录页系统下拉过滤「H5系统」（2026-12-11 ssh dev/2d56283，用户明确）
+
+- 需求（用户）：qianrong 登录页过滤掉「H5系统」。
+- 现状：匿名 `loginSystemList` 在 test、dev 都返回 `{"id":"1","systemName":"H5系统"}`（test 排第一，原来登录页默认选中它；dev 排第二）。该系统是企业端 H5 用的，PC 不应选。
+- 改动：`identity-model.js` 的 `normalizeSystems` 先按系统名（去首尾空格）精确过滤 `LOGIN_HIDDEN_SYSTEM_NAMES = ['H5系统']`，再做 ID 归一；只有登录页用这个函数，默认选中改为过滤后的首项（test：用户管理系统；dev：运营系统）。按名称不按 id=1 过滤，与用户口径一致；后台改名会失效，需同步改常量。
+- 未动：登录后「切换系统」身份树（loginIdentityTree）、系统管理 / 用户组 / 角色里的系统列表照常显示 H5系统；只剩 H5系统 时列表为空，按既有空列表语义不传 systemId（后端如何选系统未核实）。
+- 测试：login-presentation 新增一条（混入 H5系统 / 带空格的 H5系统，默认选剩下首项；只有 H5系统 时为空）。借用服务器只读 Node v22 + `.codex-tmp` 临时 vue 桩跑 login-presentation、identity-display 10/10 通过；用 test、dev 真实匿名返回核过过滤结果。未构建、未在浏览器看登录页。临时桩已删。

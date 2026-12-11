@@ -1,5 +1,6 @@
 # 泰乾超级维护文档
 
+- [qianrong-web-login.md](qianrong-web-login.md)末节：2026-12-11 ssh dev/2d56283 登录页系统下拉按名称过滤「H5系统」（normalizeSystems），默认选中过滤后的首项；切换系统身份树未动。
 - [qianrong-asset-integration.md](qianrong-asset-integration.md)末节：2026-12-09 ssh dev/056adf5 资产详情「申请金融产品」改为「可申请金融产品」（只改详情）；H5 master/2286938 资产融资状态颜色跟后台字典 asset_financing_status 的回显样式 listClass。
 - [qianrong-date-label-asset-status.md](qianrong-date-label-asset-status.md)：2026-12-09 ssh dev/84e5d9c 名称为「XX日期」的字段只显示年月日（动态列按接口列名统一处理、资产放款日期、融资还款 / 交易日期、预警日期、个人中心创建日期；操作日志兜底列名改操作时间）；资产融资状态 partially_released 显示「部分解质押」（字典没有也补上，资产列表 / 详情、融资详情共用）。
 - [qianrong-certification-integration.md](qianrong-certification-integration.md)末节：2026-12-04 ssh dev/c88b61e 认证管理权限字符改为 system:orgAuth:list / system:orgAuth:detail（详情按钮、菜单声明脚本与测试）。

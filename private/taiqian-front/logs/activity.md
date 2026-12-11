@@ -1,5 +1,9 @@
 # 泰乾超级实施记录
 
+## 2026-12-11 ssh｜登录页过滤「H5系统」（dev）
+
+用户：根据文档，qianrong 登录页过滤掉「H5系统」。dev 干净，pull 到 fd141c1（同事 test 合入 dev）。匿名 loginSystemList 在 test / dev 都含 H5系统（id 1，test 排第一被默认选中）。只改 Login/identity-model.js 的 normalizeSystems 按名称过滤，login-presentation 测试加一条；dev/2d56283 提交，再 pull 已最新后 push。借用 Node v22 + 临时 vue 桩跑 login-presentation、identity-display 10/10 通过，真实返回核过；未构建、未看浏览器。切换系统身份树未过滤。详见 docs/qianrong-web-login.md 末节。
+
 ## 2026-12-11 ssh｜额度账本企业卡片展开 / 收起各自独立（dev）
 
 用户：额度账本企业维度视图下，两张企业卡片的展开 / 收起同步，应各自独立。dev 已最新（666a833）。原因是 `enterpriseOf` key 只有「企业@银行」，同企业同银行多张卡片 key 重复，`state[item.key]` 共用一份状态。只改 credit-ledger/model.js 的 key（加授信起始日与序号，同 bankOf），credit-ledger-model 测试补断言；dev/b5917b8 提交，再 pull 已最新后 push。无 Node，测试未运行、未看浏览器；无凭据，未看真实数据。翻页参数无法区分同企业同银行卡片，待后端确认。详见 docs/qianrong-quota-ledger-integration.md 末节。
