@@ -1,3 +1,17 @@
+## 2026-12-11 ssh｜相册：后台操作指南多选产品、小程序 / APP 选择WiFi只显示 2.4G、两端功能版本文档（main）
+
+- 需求（用户）：① 相册后台操作指南（常见问题）新增时选择设备可多选，新增仍逐条调原接口，编辑仍单条；② 小程序 / APP WiFi 版搜索 WiFi 只显示 2.4G，其余频段不显示，列表顶部放回原来去掉的 2.4G 提示，文案「选择2.4GHz Wi-Fi网络为设备配网」；③ 小程序 / APP 分别给出正式版、开发 / 体验 / 内测版的功能版本文档（中途补充：文档统一输出到 Hub 一个文件夹，不放业务仓）。
+- 同步：Hub main、web-ui-v2 main（c70cb0d）、photo-album main（deb92dc）、flutter main（d42f302）均干净、同名 pull 已最新，origin 均 GitHub。
+- 用户口径（版本档位）：1 蓝牙版 → 2 蓝牙版&AI&支付版 → 3 蓝牙版&AI&支付版&wifi版。线上：小程序与 iOS 为 2，安卓为 3；开发 / 体验 / 内测指 3。据此推断小程序与 iOS 正式版出自 11-11 WiFi 并入 main 之前的代码（小程序 ≤7f28502、APP ≤cad2bc4），11-11 之后的共有功能调整列为「只在开发 / 内测版」；安卓正式版打包时间无记录，文档里写明以安装包为准。
+- album-admin main/`0b8949d`（已推送）：常见问题新增页「所属产品」改多选（默认「全部」，与具体产品互斥），提交按所选产品逐个串行调 addProductFaq，部分失败时选择框只留失败的可重提；编辑 / 查看仍单选。逻辑 faqProductModel.js + tests/product-faq-multi.test.mjs，history 记录与 AI_CONTEXT、docs/README 同步。
+- album-miniapp main/`0b0a60f`（已推送）：wifi-list 去掉只在 5G 的、去掉「查看更多」，顶部恢复 11-05 删掉的橙色提示条（.wifi-tip，新文案），11-30 灰字「建议优先连接 2.4GHz Wi-Fi」去掉，空列表提示写回 2.4G；两份 wifi 用例按新口径改写（未删判据）；changes 记录、AI_CONTEXT、docs/README 同步。账号密码页未动。
+- album-app main/`d6209f4`（已推送）：同小程序——buildWifiScanList 跳过只在 5G 的，去 folded / _showMore 等与「查看更多」，顶部恢复 WifiTipRow（wifiChoose24G 三语），删 wifiBandHint / wifiShowMore，wifiScanNo24G 写回 2.4G；两份测试改写；history 记录、AI_CONTEXT 同步。
+- Hub：新增 `docs/相册功能版本/`：小程序-正式版功能说明.md、小程序-开发体验版功能说明.md、APP-正式版功能说明.md（iOS / 安卓差异表，WiFi 一节仅安卓）、APP-开发内测版功能说明.md（含 11-11 后共有功能调整、调试功能）。曾先写进 photo-album docs/reports/，按用户补充移到 Hub，业务仓未提交过。
+- 验证：借用服务器 Node v22——后台 product-faq-multi 7/7 通过，其余 4 个 test 文件因无 node_modules 导入失败（改动前同样）；小程序全量 104/110，失败的 debug-log、gallery-connect-before-preview、tap-guard、wifi-projection、wifi-share、wifi-tf-local-mode 在改动前同样失败；后台未 build、未看浏览器；APP 无 Flutter，analyze / test 未运行；两端未真机。文档按源码与项目文档核对（配网步骤名、轮播间隔、AI 图片上限、分享移除权限等已逐项查过）。
+- 待用户：APP 本地跑 analyze / test；三端看效果；版本文档如需写版本号，需提供各端商店 / 后台实际版本号。
+
+---
+
 ## 2026-12-11 ssh｜泰乾超级-qianrong H5：资产详情 SKU明细数量列不带单位（master）
 
 - 需求（用户）：根据文档，资产详情-资产明细「SKU明细」表的数量列不要带 KG，数量不用重量单位。
