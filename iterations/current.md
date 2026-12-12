@@ -1,3 +1,15 @@
+## 2026-12-12 ssh｜相册APP：搜索设备前分层检查同步小程序；小程序第 4 层文案（main）
+
+- 需求（用户）：APP 按小程序四层同步改（APP 有的才改）；第 4 层提示改为「当前手机网络不通，请检查网络环境、关闭VPN」并润色。
+- 同步：Hub main、flutter main（c9d57fb）、photo-album main（a4b4ff8）均已最新，origin GitHub。
+- 对应关系：APP 第 1 层有（蓝牙总开关原来就判；安卓 6~11 定位总开关原来没判，关着时扫描静默空列表）；第 2 层换成系统给 BoltStar 的权限（原来蓝牙 / 附近设备 / 定位混成一句）；没有第 3 层（不在微信里）；没有第 4 层（APP 从不取坐标，安卓 12+ neverForLocation，6~11 只要定位权限和开关）。
+- album-app main/`9ac35ba`（已推送）：安卓原生 buildStatus 加 locationRequiredForScan（SDK<31）/ locationServiceEnabled，新增 openLocationSettings；iOS openLocationSettings 归到 App 设置页；DevicePermissionStatus 加两字段（原生没报时不判，行为同前）与 BleScanBlock / scanBlock（定位开关 → 已授权时才判蓝牙开关 → 系统权限，安卓 6~11 缺定位按定位说）；permission_gate 新增 showBleScanBlockGuide 按层提示（去打开蓝牙 / 定位设置、去设置 App 权限，iOS 蓝牙开关只说明），ensureBleReady、绑定页、BleController.ensurePermission、调试台统一走它；文案 perm* 中英日、繁中补「菜单里」「权限里」，删旧的 bindBt* / permBle* 等 7 个。新增 test/ble_scan_layers_test.dart。history 记录、AI_CONTEXT 同步。
+- album-miniapp main/`dc02dc5`（已推送）：第 4 层 toast 改为「当前手机网络不通，请检查网络连接或关闭 VPN」（照常搜索）；用例与 changes / README / AI_CONTEXT 同步。全量 106/111，失败 5 个与改动前相同。
+- 验证：APP 无 Flutter / Android / Xcode，analyze / test / 编译未运行，只做静态自查（括号配平脚本、git diff --check、引用与导入核对）；两端未真机。
+- 待用户：APP 本地 analyze / test；真机看安卓 11 及以下关定位总开关 / 拒定位、安卓 12+ 拒附近设备、关蓝牙、iOS 关蓝牙权限各自的提示；小程序断网时的新文案。
+
+---
+
 ## 2026-12-12 ssh｜相册小程序：搜索设备前分四层检查与提示（main，取代上午的隐私方案）
 
 - 用户现场复现：「没有权限、授权了还提示」只在 ① 定位总开关没开、② 定位给了但网络不通 两种情况出现；网络不通时安卓 wx.getLocation 直接返回错误码，苹果返回旧坐标，所以只有安卓出问题。要求提示与「能不能搜」分四层：1 系统总开关 / 2 系统给「微信」的权限 / 3 微信给「这个小程序」的授权 / 4 手机网络不通，已授权但无法查询到位置坐标。并说明隐私协议在登录时已强制同意，与本问题无关。
