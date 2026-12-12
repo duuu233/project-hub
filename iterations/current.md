@@ -1,3 +1,14 @@
+## 2026-12-12 ssh｜相册小程序：权限提示紧急修复（main）
+
+- 需求（用户）：按上一轮排查的 4 点改——隐私协议处理、蓝牙误判、定位误导、记录真实报错。
+- 同步：Hub main、photo-album main（c2b274b）已最新，origin GitHub。
+- album-miniapp main/`142a8be`（已推送）：新增 utils/privacy.js（errno 104 / 112 识别，getPrivacySetting + requirePrivacyAuthorize 拉起微信隐私同意弹窗，未同意「去同意」/ 未声明「联系客服」两种引导）与 utils/realtime-log.js（原始 errMsg / errno 写控制台 + 实时日志，不记坐标）；bluetooth.describeAdapterError 最先判隐私，新增 showErrorGuide 统一三类引导；permission.getCurrentLocation 先确认隐私已同意，授权被隐私拦截不进设置页，已授权取位置失败按隐私 / 手机定位没开 / 超时 / 其它提示并自己提示完返回 null；bind、debug 不再叠「请先授权定位」；active-device 连接前取不到位置抛 handled 错误，showConnectError / ensureActiveDeviceConnection 不再重复提示或弹「去首页切换设备」；wifi-list、wifi-provision 被隐私拦截如实提示。拿不到位置仍不往下搜索，行为未放宽（待产品定）。
+- 测试：新增 tests/privacy-permission.test.js（6 组，真实模块 + 全局 wx 桩）；wifi-search 列表页蓝牙桩补 showErrorGuide。全量 106/111，失败 5 个与改动前相同。changes 记录、docs/README、AI_CONTEXT 同步。
+- 未验证：未真机；requirePrivacyAuthorize 在未监听 onNeedPrivacyAuthorization 时由微信弹官方隐私窗口，需真机确认能弹出，不弹则要改自定义隐私弹窗。后台隐私保护指引是否声明「位置信息」「蓝牙」仍待用户在公众平台核对——若是 112，代码只能如实提示，要改后台才能恢复。
+- 待用户：发体验版真机验证（同意 / 拒绝隐私弹窗、关手机定位、正常授权各一遍）后再提审；上线后在实时日志按「权限」「蓝牙」「隐私」查现场报错。
+
+---
+
 ## 2026-12-12 ssh｜相册小程序：陆续反馈「没有位置 / 蓝牙权限，授权了也还是提示」（紧急，分析，未改代码）
 
 - 需求（用户）：查小程序代码，之前正常，这两天陆续反馈提示没有权限，授权后仍提示，位置和蓝牙两种。
