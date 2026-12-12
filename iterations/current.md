@@ -1,3 +1,12 @@
+## 2026-12-12 ssh｜相册小程序：搜索设备前分四层检查与提示（main，取代上午的隐私方案）
+
+- 用户现场复现：「没有权限、授权了还提示」只在 ① 定位总开关没开、② 定位给了但网络不通 两种情况出现；网络不通时安卓 wx.getLocation 直接返回错误码，苹果返回旧坐标，所以只有安卓出问题。要求提示与「能不能搜」分四层：1 系统总开关 / 2 系统给「微信」的权限 / 3 微信给「这个小程序」的授权 / 4 手机网络不通，已授权但无法查询到位置坐标。并说明隐私协议在登录时已强制同意，与本问题无关。
+- album-miniapp main/`a4b4ff8`（已推送）：新增 utils/scan-guide.js（第 1 层 wx.getSystemSetting、第 2 层 wx.getAppAuthorizeSetting、第 3 层 getSetting / authorize，各层独立提示；安卓蓝牙总开关可「去打开」，微信权限「去设置」走 openAppAuthorizeSetting，小程序授权走 openSetting）；permission.ensureScanReady 取代 getCurrentLocation：1~3 层拦下并提示，第 4 层（没网不再取坐标，或有网但取坐标失败且不属 1~3 层）不拦、toast「手机网络不通，已授权但无法查询到位置坐标，可继续搜索设备」；读不到预检状态时按 getLocation 报错兜底分层。bluetooth 开蓝牙失败按层引导（UNAVAILABLE→1、PERMISSION_DENIED→2、MP_BLUETOOTH_DENIED→3），撤掉上午的隐私判断。bind / debug / active-device 改调 ensureScanReady；删 utils/privacy.js；保留 utils/realtime-log.js。
+- 测试：privacy-permission.test.js 改名改写为 scan-permission-layers.test.js（8 组）；search-device-id、wifi-search、ota-connection-safety 桩换成 ensureScanReady。全量 106/111，失败 5 个与改动前相同。changes 新记录 + 上午记录标注已取代，docs/README、AI_CONTEXT 同步。
+- 未验证：未真机。需在安卓 / 苹果分别试：关定位总开关、关蓝牙、系统里关掉微信的定位 / 附近设备、小程序设置里关位置 / 蓝牙、断网。上午 142a8be 的隐私处理已撤，未单独回滚提交，由 a4b4ff8 一并改掉。
+
+---
+
 ## 2026-12-12 ssh｜相册小程序：权限提示紧急修复（main）
 
 - 需求（用户）：按上一轮排查的 4 点改——隐私协议处理、蓝牙误判、定位误导、记录真实报错。
