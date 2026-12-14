@@ -1,3 +1,17 @@
+## 2026-12-14 ssh｜相册小程序 / 相册APP：我的设备排序按产品确认口径（main）
+
+- 需求（用户）：12-11「我的设备不需要区分 WiFi版 / 蓝牙版」的排序已确认——已连接蓝牙 > 在线 WiFi（多台按添加时间）> 未连接蓝牙（按添加时间）> 离线 WiFi（按添加时间）。
+- 同步：Hub main（拉到 6138f5e）、photo-album main（dc02dc5）、flutter main（9ac35ba）均已最新，origin GitHub；两仓无 .codegraph。
+- 添加时间来源：用户端 `getUserProductList` 出参 `ClientUserProductApiOut`（各版 Swagger 快照）没有添加时间；管理端 `UserProductApiOut` 有 `joinTime`（添加时间），用户端没有。改按 `userProductId` 判断先后（每绑定一次新建一条、主键递增，推断，未与后端确认）。
+- 自行决定（可改）：① 「按添加时间排序」取先添加的在前；② WiFi 只有 online 算在线，休眠 / 关机 / 本地模式 / 状态未知 / 查询中都归离线组，状态回来重排；③ 撤掉 12-11 保留的「刚绑定的在前」（新绑的蓝牙连着、WiFi 配网后在线，本来就在前两组）；④ 小程序断开蓝牙后立即重排（原来等下次进页，APP 在 build 里排序本来就即时）；⑤ id 取不到数字的排组末。
+- 风险：APP 旧注释提到「后端复用 userProductId」，若删除后重新绑定复用旧记录，这台会按第一次添加的时间排。
+- album-miniapp main/`4913eb3`（已推送）：list.js sortDevices 改四组 + userProductId 先后 + listOrder 收尾，删 RECENTLY_BOUND 读取，toggleConnection 断开后 sortDevices；bind.js 不再写 recentlyBoundDeviceId。device-list-wifi-group 12-11 组期望顺序按新口径改写并注明，新增 8 台打乱顺序 + 休眠 + 无主键 + 断开重排用例（桩 reconcileConnectionFlags 改按 connectedIds 现算、device-ble 加 disconnect）。changes 新记录、docs/README、AI_CONTEXT、architecture/device-identity-and-connection 同步。
+- album-app main/`ccb4cd6`（已推送）：新增 features/devices/my_devices_order.dart（myDevicesGroup / sortMyDevices，List.sort 不稳定按下标收尾）；DevicesPage._sortedDevices 改调它；删除 device/recently_bound_device.dart 及绑定 remember、解绑 / 登出 / 注销 / 会话失效 4 处 clear；新增 test/my_devices_order_test.dart，my_devices_single_list_test 排序用例改钉接线。history 记录、AI_CONTEXT（22 条加指向、新增 24 条）、PROJECT_STRUCTURE 同步。
+- 验证：小程序借用服务器只读 Node v22 全量 106/111，失败的 debug-log、gallery-connect-before-preview、tap-guard、wifi-share、wifi-tf-local-mode 与之前记录相同；node --check 通过。APP 无 Flutter：analyze / test / 编译未运行，只做括号配平、引用导入核对、git diff --check。两端未真机。信息隔离 grep 通过。
+- 待用户：确认先添加的在前（要新的在前只需把比较反过来）；APP 本地 analyze / test；真机看多台设备的顺序、断开蓝牙 / WiFi 上下线后的重排。
+
+---
+
 ## 2026-12-14 work｜花盆APP：减少设备升级重复处理与结果等待（main）
 
 - 花盆 APP main `a2a76a5` 已推送。合并后台查新，分离升级和设备消息，减少割草机额外蓝牙连接，前台提前核对本机版本，记录分段进度。保留手动现查和涂鸦 SDK 版本。
