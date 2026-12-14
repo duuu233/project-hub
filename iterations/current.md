@@ -1,3 +1,15 @@
+## 2026-12-14 ssh｜相册小程序 / 相册APP：选择投屏方式官方图库箭头改用拍照的、我的设备与设备详情也加官方图库（main）
+
+- 需求（用户）：① 投屏方式里官方图库那一项右边的图标改成和拍照一致（不用现在的 home-icon15）；② 我的设备、设备详情的「选择投屏方式」也加官方图库。
+- 同步：Hub main、photo-album main（4913eb3）、flutter main（ccb4cd6）均已最新，origin GitHub；两仓无 .codegraph。
+- 口径判断：「设备详情」按蓝牙版、WiFi 版两种详情都加（两端的 WiFi 详情也有同一个弹层）；选官方图库后同结果页 / 首页六宫格，去官方图库列表、图库详情的「投屏」自己弹选择设备框不预选（2026-08-13 口径），不带入当前设备；设备页不是流程终点，用 navigateTo / push（返回回本页），结果页保持 redirectTo / pushReplacement。至此五处弹层都是三项。
+- album-miniapp main/`9fbdb66`（已推送）：result / wifi-result 官方图库行箭头换 home-camera-card-right-icon、删 .round-arrow--gallery；list / detail / wifi-detail 弹层加官方图库行（home-icon05 浅橙图卡 + 拍照箭头）、高 706→854rpx、chooseGallery + tap-guard pick 锁。测试：home-entries 放行五页只用 home-icon05 并钉箭头，unused-assets 把 home-icon15 放回 parked，tap-guard 锁表五页加 chooseGallery（该文件在第 57 行既有失败，锁表段跑不到，脚本按同判据核过）。changes 新记录、docs/README、AI_CONTEXT 同步。
+- album-app main/`27f0d76`（已推送）：CastPhotoPicker 官方图库行箭头换拍照那张（59，删 arrowSize / arrowEndInset），弹层固定三项、删 chooseSource / withGallery 与多余 state.dart 导入；DevicesPage / DeviceDetailsPage / startWifiCast 改用 chooseSourceOrGallery，选图库 openOfficialGallery。测试：ui_batch_20261211 官方图库那条按新口径改写（原「设备列表不加」作废），unused_assets 加回 home-icon15。history 记录、AI_CONTEXT（22 条加指向、新增 25 条）同步。
+- 验证：小程序借用服务器只读 Node v22 全量 106/111，失败的 debug-log、gallery-connect-before-preview、tap-guard、wifi-share、wifi-tf-local-mode 与改动前相同；node --check 通过。APP 无 Flutter：analyze / test / 编译未运行，只做括号配平、引用导入核对、git diff --check。两端未真机、未看开发者工具。信息隔离 grep 通过。
+- 待用户：APP 本地 analyze / test；两端看五处弹层三项的高度与箭头观感；确认从设备页进官方图库后投屏仍需再选设备是否可以（要直接投到当前设备需另改图库详情）。
+
+---
+
 ## 2026-12-14 ssh｜相册小程序 / 相册APP：我的设备排序按产品确认口径（main）
 
 - 需求（用户）：12-11「我的设备不需要区分 WiFi版 / 蓝牙版」的排序已确认——已连接蓝牙 > 在线 WiFi（多台按添加时间）> 未连接蓝牙（按添加时间）> 离线 WiFi（按添加时间）。
