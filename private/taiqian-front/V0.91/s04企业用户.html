@@ -277,7 +277,7 @@ body.pg-f05 /* ============ 企业详情页附加样式（§5.3A 单页分区）
       </div>
       <div class="pt-group">
         差异模式<span class="tbc" style="font-size:12px">（§10.8）</span>
-        <div class="pt-switch on" id="diffSwitch" title="迭代原型默认开启：仅高亮 V0.6.0 新增/变更元素，其余标注弱化；关闭回到全量规则视图"></div>
+        <div class="pt-switch on" id="diffSwitch" title="迭代原型默认开启：仅高亮 V0.6.0/V0.6.1 新增/变更元素，其余标注弱化；关闭回到全量规则视图"></div>
       </div>
       <div class="pt-group">
         页面状态切换器
@@ -539,7 +539,7 @@ body.pg-f05 /* ============ 企业详情页附加样式（§5.3A 单页分区）
               <div class="rule r-success" id="r-F06-BR-09"><span class="r-id">BR-09</span>【V0.1.3 新增】：企业类型筛选为<b>多选</b>（标签多选），取值来自 S08 字典；匹配逻辑 = <b>命中任一所选类型即返回（OR）</b>（如选"核心企业+融资企业"则两类企业均返回）【已确认·用户裁决】；未选择企业类型 = 不做类型过滤；企业类型枚举越界返回 400（EX-01 扩展）。</div>
               <div class="rule" id="r-F06-BR-03"><span class="r-id">BR-03</span>：默认排序 = 创建时间倒序（最新创建在前）【已确认·第 3 轮访谈】。</div>
               <div class="rule" id="r-F06-BR-04"><span class="r-id">BR-04</span>：分页参数：页码从 1 开始；默认每页 20 条，可选档位 10/20/50（第 2 轮访谈 Q4 确认）；返回总数；页码越界返回空列表（EX-03）。</div>
-              <div class="rule" id="r-F06-BR-05"><span class="r-id">BR-05</span>：列表脱敏口径与详情一致：法人字段在列表中不展示（BR-08 的 AC-009 验证响应不含个人数据字段）。<br><span class="muted">本页已落实：列表列无法人字段；脱敏在服务端完成（§6.5，禁止前端打码）。</span></div>
+              <div class="rule" id="r-F06-BR-05"><span class="r-id">BR-05</span>：列表脱敏口径与详情一致：法人字段在列表中不展示（BR-08 的 AC-009 验证响应不含个人数据字段）；V0.6.1 新增的法人手机号同为个人数据字段，列表同样不展示。<br><span class="muted">本页已落实：列表列无法人字段；脱敏在服务端完成（§6.5，禁止前端打码）。</span></div>
               <div class="rule" id="r-F06-BR-06"><span class="r-id">BR-06</span>：空值展示 <code class="anch">-</code>；空结果展示固定文案"未查询到符合条件的企业"。</div>
               <div class="rule" id="r-F06-BR-07"><span class="r-id">BR-07</span>：时间统一 Asia/Shanghai。<br><span class="muted">本页已落实：创建时间格式 YYYY-MM-DD HH:mm:ss（§3.5）。</span></div>
               <div class="rule" id="r-F06-BR-08"><span class="r-id">BR-08</span>：操作列入口按状态显隐：编辑恒可点（ACTIVE/DISABLED）；禁用仅 ACTIVE；启用/删除仅 DISABLED（与 L1 §6 一致，前端置灰 + 后端 409 双保险）。</div>
@@ -843,7 +843,7 @@ body.pg-f05 /* ============ 企业详情页附加样式（§5.3A 单页分区）
         </div>
         <div class="pt-group">
           差异模式<span class="tbc" style="font-size:12px">（§10.8）</span>
-          <div class="pt-switch on" id="diffSwitch" title="迭代原型默认开启：仅高亮 V0.6.0 新增/变更元素，其余标注弱化；关闭回到全量规则视图"></div>
+          <div class="pt-switch on" id="diffSwitch" title="迭代原型默认开启：仅高亮 V0.6.0/V0.6.1 新增/变更元素，其余标注弱化；关闭回到全量规则视图"></div>
         </div>
         <div class="pt-group">
           页面状态切换器
@@ -1044,14 +1044,14 @@ body.pg-f05 /* ============ 企业详情页附加样式（§5.3A 单页分区）
           <div class="ent-badge">E: EnterpriseType (N─M Enterprise) · S04 本模块拥有 · 本页创建 · 纯数据不联动状态机（BR-21）</div>
         </div>
 
-        <!-- ========== 法人信息（选填 · V0.5.0 改为选填） ========== -->
-        <div class="card ann" data-ann="F01·BR-03/04" data-c="info" data-rule="r-F01-BR-03"
+        <!-- ========== 法人信息（选填 · V0.5.0 改为选填 · V0.6.1 新增法人手机号） ========== -->
+        <div class="card ann" data-ann="F01·BR-03/04" data-c="info" data-rule="r-F01-BR-03" data-diff="V0.6.1"
           data-tip-head="⑤ 实体/关联 · 法人信息区块（S04-F01 新增企业）"
-          data-tip="字段：法人代表 / 证件类型 / 法人证件号（legalPersonName / legalPersonIdType / legalPersonIdNo，字段标识 legalPersonName 不变）
+          data-tip="字段：法人代表 / 证件类型 / 法人证件号 / 法人手机号（legalPersonName / legalPersonIdType / legalPersonIdNo / legalPersonPhone，字段标识 legalPersonName 不变；法人手机号为 V0.6.1 新增）
 实体归属：S04 本模块拥有；本页读写性 = 可写
-关联与级联：与工商登记「法人代表」同一概念，页面合并为一个字段（BR-19）；附件与法人信息不联动（BR-16）；证件号填写时证件类型必选（BR-03a）
-个人数据：AES 加密存储；证件号前 3 后 4 脱敏（BR-04，服务端完成）
-规则来源：L1 §7 / {F01-BR-03}{F01-BR-04}{F01-BR-19}">
+关联与级联：与工商登记「法人代表」同一概念，页面合并为一个字段（BR-19）；附件与法人信息不联动（BR-16）；证件号填写时证件类型必选（BR-03a）；手机号选填、非空时格式校验（BR-03b）
+个人数据：AES 加密存储；证件号与手机号前 3 后 4 脱敏（BR-04，服务端完成）
+规则来源：L1 §7 / {F01-BR-03}{F01-BR-03b}{F01-BR-04}{F01-BR-19}">
           <div class="card-title">法人信息 <span class="sec-tag">（选填 · V0.5.0 必填改选填）</span></div>
           <div class="form-grid">
             <div class="fi ann" data-ann="F01·BR-03/19" data-c="info" data-rule="r-F01-BR-03"
@@ -1085,6 +1085,19 @@ body.pg-f05 /* ============ 企业详情页附加样式（§5.3A 单页分区）
 规则来源：{F01-BR-03a}{F01-BR-04}">
               <label>法人证件号</label>
               <input id="f_idno" type="text" placeholder="请输入法人证件号">
+              <div class="hint">AES 加密存储；响应中前 3 后 4 脱敏（BR-04）</div>
+            </div>
+            <div class="fi ann" data-ann="F01·BR-03b" data-c="info" data-rule="r-F01-BR-03b" data-diff="V0.6.1"
+              data-tip-head="① 表单字段 · 法人手机号（S04-F01 新增企业）"
+              data-tip="字段：法人手机号（legalPersonPhone: string，V0.6.1 新增）
+必填：否（选填）
+规则：AES 加密存储（与 L0 §8 手机号同一算法组件，BR-04）；格式 = 11 位大陆手机号（1[3-9] 开头，BR-03b）；展示/响应脱敏 = 前 3 后 4（如 138****5678），脱敏在服务端完成（§6.5）
+校验时机：提交
+错误提示：「法人手机号格式不正确」
+规则来源：{F01-BR-03b}{F01-BR-04}">
+              <label>法人手机号</label>
+              <input id="f_lpphone" type="text" maxlength="11" placeholder="请输入法人手机号">
+              <div class="err">法人手机号格式不正确</div>
               <div class="hint">AES 加密存储；响应中前 3 后 4 脱敏（BR-04）</div>
             </div>
           </div>
@@ -1272,9 +1285,10 @@ body.pg-f05 /* ============ 企业详情页附加样式（§5.3A 单页分区）
               <div class="rule" id="r-F01-BR-01"><span class="r-id">BR-01</span>：企业名称全称必填；去除首尾空格后非空；长度上限 100 字符（第 1~2 轮访谈确认）；前后端双重校验。</div>
               <div class="rule" id="r-F01-BR-02"><span class="r-id">BR-02</span>：统一社会信用代码必填；去除首尾空格后非空；格式校验 = GB 32100-2015 标准：18 位，字符集 <code class="anch">0-9A-Z</code>（不含 I、O、S、V、Z），第 18 位为校验位，按加权求和 mod 31 算法验证（第 1 轮访谈 Q1 确认）。</div>
               <div class="rule" id="r-F01-BR-02a"><span class="r-id">BR-02a</span>：统一社会信用代码判重：与库内其他存续企业（去首尾空格后，ACTIVE/DISABLED）完全一致则拦截创建；数据库对该字段建条件唯一索引（过滤 DELETED，与 F02 BR-02a 共用定义）（第 1 轮访谈 Q1"同时需要判重"确认）。</div>
-              <div class="rule" id="r-F01-BR-03"><span class="r-id">BR-03</span>【V0.1.3 重写】：法人信息字段（法人代表、证件类型、法人证件号）<b>选填</b>；三字段内部存在如下约束：填写法人证件号时必须同时填写证件类型（BR-03a）；<b>与工商登记"法人代表"为同一概念</b>，页面合并为一个字段（BR-19）。</div>
+              <div class="rule" id="r-F01-BR-03"><span class="r-id">BR-03</span>【V0.1.3 重写 / V0.6.1 扩展】：法人信息字段（法人代表、证件类型、法人证件号，V0.6.1 新增法人手机号）<b>选填</b>；三字段内部存在如下约束：填写法人证件号时必须同时填写证件类型（BR-03a）；<b>与工商登记"法人代表"为同一概念</b>，页面合并为一个字段（BR-19）；法人手机号独立选填（BR-03b）。</div>
               <div class="rule" id="r-F01-BR-03a"><span class="r-id">BR-03a</span>【V0.1.3 新增】：法人代表、证件类型、法人证件号三个字段独立选填；若填写法人证件号，则证件类型必须填写；法人代表可单独填写，不强制联动证件信息。</div>
-              <div class="rule" id="r-F01-BR-04"><span class="r-id">BR-04</span>：法人代表、法人证件号属个人数据，<b>AES 加密存储</b>（与 L0 §8 手机号同一算法组件）（第 1 轮访谈 Q2 确认；选填后规则保留不变）；展示口径：法人代表<b>不脱敏</b>（仅加密存储）；法人证件号脱敏 = 保留前 3 位与后 4 位，中间以 <code class="anch">*</code> 替代（如 <code class="anch">110***********1234</code>），非数字证件（护照等）按同一前 3 后 4 规则截断。</div>
+              <div class="rule r-success" id="r-F01-BR-03b"><span class="r-id">BR-03b</span>【V0.6.1 新增】：法人信息新增<b>法人手机号</b>（legalPersonPhone）选填字段；格式 = 11 位大陆手机号（1[3-9] 开头），非空时前后端校验；AES 加密存储（与 L0 §8 手机号同一算法组件，BR-04）；展示/响应脱敏 = 前 3 后 4（如 <code class="anch">138****5678</code>），脱敏在服务端完成（§6.5）；与法人代表/证件信息互不强制联动。</div>
+              <div class="rule" id="r-F01-BR-04"><span class="r-id">BR-04</span>【V0.6.1 更新】：法人代表、法人证件号、法人手机号属个人数据，<b>AES 加密存储</b>（与 L0 §8 手机号同一算法组件）（第 1 轮访谈 Q2 确认；选填后规则保留不变）；展示口径：法人代表<b>不脱敏</b>（仅加密存储）；法人证件号脱敏 = 保留前 3 位与后 4 位，中间以 <code class="anch">*</code> 替代（如 <code class="anch">110***********1234</code>），非数字证件（护照等）按同一前 3 后 4 规则截断；法人手机号脱敏 = 前 3 后 4（如 <code class="anch">138****5678</code>，V0.6.1 新增）。</div>
               <div class="rule" id="r-F01-BR-05"><span class="r-id">BR-05</span>：企业所在地区选填；粒度 = 省/市/区三级，取值来自 S08 数据字典（L1 附录 A#8）。</div>
               <div class="rule" id="r-F01-BR-06"><span class="r-id">BR-06</span>：详细地址选填。</div>
               <div class="rule" id="r-F01-BR-07"><span class="r-id">BR-07</span>：银行信息 0..N 条；单条内银行名称、开户行、银行账户三字段全部必填（L1 附录 A#9）；银行名称、开户行取值来自 S08 字典；银行账户格式 = 8~30 位，字符集 <code class="anch">0-9A-Z</code>（含字母，兼容跨境 NRA 等外币账户，后端转大写存储）；条数上限 10 条（第 1 轮访谈 Q5 确认，含跨境修正）。</div>
@@ -1417,7 +1431,7 @@ body.pg-f05 /* ============ 企业详情页附加样式（§5.3A 单页分区）
               <div class="rule r-success" id="r-F01-AC-001"><span class="r-id">AC-S04-F01-001</span>：Given 系统管理员已登录，When 提交全字段合法表单（1 个启用用户组、2 条完整银行信息），Then 返回 200，企业 status=ACTIVE，enterpriseNo 匹配 <code class="anch">^QY\d{8}\d{10}$</code>，source=后台创建，详情页可查到全部字段。</div>
               <div class="rule" id="r-F01-AC-002"><span class="r-id">AC-S04-F01-002</span>：Given 企业名称纯空格或超 100 字符，When 提交，Then 前端拦截；绕过前端直接调接口返回 400（BR-01）。</div>
               <div class="rule" id="r-F01-AC-003"><span class="r-id">AC-S04-F01-003</span>：Given 未填统一社会信用代码，When 提交，Then 前后端均拦截（EX-01）。</div>
-              <div class="rule" id="r-F01-AC-004"><span class="r-id">AC-S04-F01-004</span>【V0.1.3 微调】：Given 法人证件号已填写，When 落库，Then 数据库中证件号与法人代表字段均为 AES 密文（BR-04）；接口响应中证件号呈前 3 后 4 脱敏形态（如 <code class="anch">110***********1234</code>）、法人代表完整展示。</div>
+              <div class="rule" id="r-F01-AC-004"><span class="r-id">AC-S04-F01-004</span>【V0.1.3 微调 / V0.6.1 更新】：Given 法人证件号已填写，When 落库，Then 数据库中证件号、法人代表与法人手机号字段均为 AES 密文（BR-04）；接口响应中证件号呈前 3 后 4 脱敏形态（如 <code class="anch">110***********1234</code>）、手机号呈前 3 后 4 脱敏形态（如 <code class="anch">138****5678</code>）、法人代表完整展示。</div>
               <div class="rule" id="r-F01-AC-005"><span class="r-id">AC-S04-F01-005</span>：Given 银行信息添加 1 行且银行账户为空，When 提交，Then 拦截（EX-03）。</div>
               <div class="rule r-success" id="r-F01-AC-006"><span class="r-id">AC-S04-F01-006</span>：Given 未添加任何银行信息，When 其余字段合法提交，Then 创建成功，银行信息为 0 条（BR-07）。</div>
               <div class="rule" id="r-F01-AC-007"><span class="r-id">AC-S04-F01-007</span>：Given 未选用户组，When 提交，Then 前端与后端均拦截（EX-04）。</div>
@@ -1443,6 +1457,7 @@ body.pg-f05 /* ============ 企业详情页附加样式（§5.3A 单页分区）
               <div class="rule r-success" id="r-F01-AC-027"><span class="r-id">AC-S04-F01-027</span>【V0.1.4 新增】：Given 选择 2 个企业类型（如核心企业+融资企业），When 提交，Then 创建成功，EnterpriseType 关联记录 2 条且与所选一致（BR-20）。</div>
               <div class="rule r-success" id="r-F01-AC-028"><span class="r-id">AC-S04-F01-028</span>【V0.1.4 新增】：Given 创建成功，When 事务完成，Then enterprise.created 事件携带企业类型（BR-13/BR-21）。</div>
               <div class="rule" id="r-F01-AC-029"><span class="r-id">AC-S04-F01-029</span>【V0.1.4 新增】：Given 提交非字典内企业类型值，When 提交，Then 400（BR-20，EX-19 缺失即停口径）。</div>
+              <div class="rule r-success" id="r-F01-AC-030"><span class="r-id">AC-S04-F01-030</span>【V0.6.1 新增】：Given 法人手机号填写非 11 位大陆手机号格式（如 12345），When 提交，Then 前后端均拦截并提示「法人手机号格式不正确」（BR-03b）；Given 法人手机号为空，When 提交，Then 创建成功（选填口径）。</div>
             </div>
           </div>
         </div>
@@ -1494,8 +1509,10 @@ body.pg-f05 /* ============ 企业详情页附加样式（§5.3A 单页分区）
               <tr><td>V0.1.2</td><td>2026-09-10</td><td class="mono">CR-S04-0012（暂编）</td><td>定稿审查修复：复合 AC 拆分（AC-007/013 各拆两条，新增 014/015）、新增 BR-03 法人必填 AC（016）、AC-015 明确小写转大写口径；第 3 轮访谈 3 处 AI 代决转已确认</td></tr>
               <tr><td>V0.1.3</td><td>2026-10-10</td><td class="mono">CR-S04-0014（暂编）</td><td>需求变更（工商信息）：①新增工商信息 5 字段（全选填，BR-14），登记状态纯记录不联动状态机（BR-15）；②新增企业附件 3 类（BR-16~18，新实体 EnterpriseAttachment、新接口 /api/attachments）；③法人信息三字段改选填（BR-03 重写 + BR-03a），"法人姓名"更名"法人代表"（BR-19）；④AC-016 反转、AC-004 微调，新增 EX-12~17、AC-017~025</td></tr>
               <tr><td>V0.1.4</td><td>2026-10-15</td><td class="mono">CR-S04-0020（暂编）</td><td>需求变更（企业类型）：①新增 BR-20 必选 ≥1 多选（S08 字典、条件唯一）、BR-21 纯数据不联动状态机；②新增 EnterpriseType 实体（N─M）；③新增 EX-18~20、AC-026~029；④enterprise.created 事件携带企业类型（BR-13 同步）</td></tr>
+              <tr><td>V0.6.1</td><td>2026-12-04</td><td class="mono">CR-S04-0021（暂编）</td><td>需求变更（法人信息）：法人信息区块新增<b>法人手机号</b>字段（legalPersonPhone，选填，BR-03b 新增）；AES 加密存储、前 3 后 4 脱敏（BR-04 更新）；AC-004 更新、新增 AC-030 手机号格式校验</td></tr>
             </table>
             <div class="rule r-success" style="margin-top:6px"><b>V0.6.0 差异摘要（原型 §10.8）：</b>新增"企业类型"必选多选区块（BR-20，标签多选 + 实体徽章）；提交校验与异常 EX-18~20；创建事务与 enterprise.created 事件携带企业类型（BR-13/BR-21）。</div>
+            <div class="rule r-success" style="margin-top:6px"><b>V0.6.1 差异摘要（原型 §10.8）：</b>法人信息区块新增"法人手机号"字段（legalPersonPhone，选填，BR-03b）；AES 加密存储、前 3 后 4 脱敏（BR-04）；提交时格式校验（AC-030）；F02 编辑回显脱敏值、F05 详情脱敏展示同步。</div>
           </div>
           <p class="muted" style="margin-top:4px">实现锚点（§14）：<code class="anch">// [S04-F01 BR-09] 企业编号生成</code> / <code class="anch">// [S04-F01 BR-02] GB32100 校验</code> / <code class="anch">// [S04-F01 BR-16] 附件 PDF/10M/每类1份</code>。</p>
         </div>
@@ -1511,7 +1528,7 @@ body.pg-f05 /* ============ 企业详情页附加样式（§5.3A 单页分区）
         </div>
         <div class="pt-group">
           差异模式<span class="tbc" style="font-size:12px">（§10.8）</span>
-          <div class="pt-switch on" id="diffSwitch" title="迭代原型默认开启：仅高亮 V0.6.0 新增/变更元素，其余标注弱化；关闭回到全量规则视图"></div>
+          <div class="pt-switch on" id="diffSwitch" title="迭代原型默认开启：仅高亮 V0.6.0/V0.6.1 新增/变更元素，其余标注弱化；关闭回到全量规则视图"></div>
         </div>
         <div class="pt-group">
           页面状态切换器
@@ -1728,11 +1745,11 @@ version：乐观锁字段，每次编辑 +1（BR-07），随提交携带校验
           <div class="ent-badge">E: EnterpriseType (N─M Enterprise) · S04 本模块拥有 · 本页可写（整体替换式，BR-11）</div>
         </div>
 
-        <!-- ========== 法人信息 ========== -->
-        <div class="card ann" data-ann="F01·BR-03/04" data-c="info" data-rule="r-F02-BR-02"
+        <!-- ========== 法人信息（V0.6.1 新增法人手机号） ========== -->
+        <div class="card ann" data-ann="F01·BR-03/04" data-c="info" data-rule="r-F02-BR-02" data-diff="V0.6.1"
           data-tip-head="⑤ 实体/关联 · 法人信息区块（S04-F02 编辑企业）"
-          data-tip="字段：legalPersonName / legalPersonIdType / legalPersonIdNo（可编辑，选填口径同 F01 BR-03/03a，BR-02）
-口径：三字段可清空（AC-S04-F02-016）；填写证件号时证件类型必选（BR-03a）；AES 加密 + 前 3 后 4 脱敏（BR-04）
+          data-tip="字段：legalPersonName / legalPersonIdType / legalPersonIdNo / legalPersonPhone（可编辑，选填口径同 F01 BR-03/03a/03b，BR-02；法人手机号为 V0.6.1 新增）
+口径：四字段可清空（AC-S04-F02-016）；填写证件号时证件类型必选（BR-03a）；手机号非空时格式校验（BR-03b）；AES 加密 + 前 3 后 4 脱敏（BR-04）
 规则来源：{F02-BR-02}{F02-AC-016}">
           <div class="card-title">法人信息 <span class="sec-tag">（选填）</span></div>
           <div class="form-grid">
@@ -1766,6 +1783,19 @@ version：乐观锁字段，每次编辑 +1（BR-07），随提交携带校验
 规则来源：{F01-BR-04}">
               <label>法人证件号</label>
               <input id="f_idno" type="text" value="110***********1234">
+              <div class="hint">脱敏展示（BR-04）；提交时按原始值传输，服务端加密存储</div>
+            </div>
+            <div class="fi ann" data-ann="F01·BR-03b" data-c="info" data-rule="r-F02-BR-02" data-diff="V0.6.1"
+              data-tip-head="① 表单字段 · 法人手机号（S04-F02 编辑企业）"
+              data-tip="字段：法人手机号（legalPersonPhone，V0.6.1 新增）
+必填：否（选填；可编辑，BR-02）
+规则：AES 加密存储；格式 = 11 位大陆手机号（1[3-9] 开头，BR-03b）；响应/展示脱敏 = 前 3 后 4（BR-04）
+编辑态：回填展示脱敏值，提交时按原始值传输，服务端加密存储（§3.5 格式化时机）
+错误提示：「法人手机号格式不正确」
+规则来源：{F02-BR-02}{F01-BR-03b}{F01-BR-04}">
+              <label>法人手机号</label>
+              <input id="f_lpphone" type="text" maxlength="11" value="138****5678">
+              <div class="err">法人手机号格式不正确</div>
               <div class="hint">脱敏展示（BR-04）；提交时按原始值传输，服务端加密存储</div>
             </div>
           </div>
@@ -1930,7 +1960,7 @@ version：乐观锁字段，每次编辑 +1（BR-07），随提交携带校验
             <div class="g-h"><span>S04-F02 编辑企业</span><span class="arr">▾</span></div>
             <div class="g-b">
               <div class="rule" id="r-F02-BR-01"><span class="r-id">BR-01</span>：可编辑对象 = 状态为 ACTIVE 或 DISABLED 的企业；DELETED 不可编辑（终态，L1 §6）。</div>
-              <div class="rule r-warn" id="r-F02-BR-02"><span class="r-id">BR-02</span>：可编辑字段 = 企业名称、地区/地址、法人信息（法人代表/证件类型/法人证件号，选填口径同 SPEC-S04-F01 BR-03/BR-03a）、工商信息（登记状态/成立日期/注册资本/实际控制人/经营范围，选填口径同 F01 BR-14）、企业附件（F01 BR-16~18）、银行信息、<b>企业类型（V0.1.5 新增，口径同 F01 BR-20）</b>、用户组组合；字段规则与新增一致（复用 SPEC-S04-F01 相应 BR 口径：必填、格式、字典、用户组 ≥1 且启用状态，含 BR-07 账号格式）。<b>统一社会信用代码创建后锁定不可改</b>（V0.1.3 裁决）；编辑时企业编号、来源、创建人、创建时间同样不可改；请求体中若携带与库中不同的 uscc，后端必须忽略该字段并保留原值<span class="tbc">【AI代决：理由——忽略并保留原值可兼容旧版前端、不打断编辑流，拒绝（400）会把锁定字段变成编辑流程的易错点；评审会需确认】</span>。</div>
+              <div class="rule r-warn" id="r-F02-BR-02"><span class="r-id">BR-02</span>【V0.6.1 更新】：可编辑字段 = 企业名称、地区/地址、法人信息（法人代表/证件类型/法人证件号/<b>法人手机号（V0.6.1 新增）</b>，选填口径同 SPEC-S04-F01 BR-03/BR-03a/BR-03b）、工商信息（登记状态/成立日期/注册资本/实际控制人/经营范围，选填口径同 F01 BR-14）、企业附件（F01 BR-16~18）、银行信息、<b>企业类型（V0.1.5 新增，口径同 F01 BR-20）</b>、用户组组合；字段规则与新增一致（复用 SPEC-S04-F01 相应 BR 口径：必填、格式、字典、用户组 ≥1 且启用状态，含 BR-07 账号格式）。<b>统一社会信用代码创建后锁定不可改</b>（V0.1.3 裁决）；编辑时企业编号、来源、创建人、创建时间同样不可改；请求体中若携带与库中不同的 uscc，后端必须忽略该字段并保留原值<span class="tbc">【AI代决：理由——忽略并保留原值可兼容旧版前端、不打断编辑流，拒绝（400）会把锁定字段变成编辑流程的易错点；评审会需确认】</span>。</div>
               <div class="rule" id="r-F02-BR-02a"><span class="r-id">BR-02a</span>：编辑判重（第 2 轮访谈 Q1 确认，V0.1.3 收窄为仅名称）：修改后名称与<b>其他存续企业</b>（ACTIVE/DISABLED，不含 DELETED）冲突时返回 409 且不落库；条件唯一索引（过滤删除标记）定义见 SPEC-S04-F01 §6，本功能共用、不重复定义；已 DELETED 企业的名称可被存续企业复用（企业编号仍不复用，L1 §6）。统一社会信用代码因锁定不可改，无编辑判重场景。</div>
               <div class="rule r-danger" id="r-F02-BR-03"><span class="r-id">BR-03</span>：银行信息<b>整体替换式</b>提交：前端提交全量银行列表，后端按"未出现在列表中的既有记录删除、新增记录插入、保留记录更新"执行。</div>
               <div class="rule" id="r-F02-BR-04"><span class="r-id">BR-04</span>：用户组组合变更<b>即时生效</b>（L1 附录 A#6），生效方式【本轮更新】：本功能只完成企业-用户组关联关系的落库（事务内完成、无延迟任务、无同步队列）；<b>菜单权限不在本功能计算</b>——用户登录时由登录链路携带该企业最新关联的用户组，按 S03 的用户组-菜单规则计算权限。因此"即时生效"= 下一次登录即反映最新关联，不存在等待批处理的窗口。</div>
@@ -2063,10 +2093,11 @@ version：乐观锁字段，每次编辑 +1（BR-07），随提交携带校验
               <div class="rule r-success" id="r-F02-AC-013"><span class="r-id">AC-S04-F02-013</span>【V0.1.4 新增】：Given 企业 A 已有工商信息，When 修改登记状态与注册资本并提交，Then 200，工商字段更新，enterprise.updated 事件变更摘要含工商信息（BR-02/BR-06）。</div>
               <div class="rule" id="r-F02-AC-014"><span class="r-id">AC-S04-F02-014</span>【V0.1.4 新增】：Given 企业 A 已有营业执照 1 份，When 替换为新的 PDF 并提交，Then 新记录 1 条有效、旧记录逻辑删除标记，审计日志记录替换动作（BR-09/BR-10）。</div>
               <div class="rule r-warn" id="r-F02-AC-015"><span class="r-id">AC-S04-F02-015</span>【V0.1.4 新增】：Given 企业 A 已有法人证件照正面，When 删除该附件并提交，Then 该记录逻辑删除、查询不再返回，审计日志记录删除动作（BR-18/BR-10）。</div>
-              <div class="rule r-success" id="r-F02-AC-016"><span class="r-id">AC-S04-F02-016</span>【V0.1.4 新增】：Given 企业 A 法人信息已填写，When 清空法人三字段并提交，Then 200 且法人字段为空（选填口径，BR-02）。</div>
+              <div class="rule r-success" id="r-F02-AC-016"><span class="r-id">AC-S04-F02-016</span>【V0.1.4 新增 / V0.6.1 更新】：Given 企业 A 法人信息已填写，When 清空法人四字段（含法人手机号）并提交，Then 200 且法人字段为空（选填口径，BR-02）。</div>
               <div class="rule" id="r-F02-AC-017"><span class="r-id">AC-S04-F02-017</span>【V0.1.4 新增】：Given 替换附件时新文件上传失败，When 提交编辑，Then 附件保持旧记录有效、其余字段正常更新（EX-08）。</div>
               <div class="rule r-success" id="r-F02-AC-018"><span class="r-id">AC-S04-F02-018</span>【V0.1.5 新增】：Given 企业 A 已有企业类型（核心企业+监管仓库），When 变更为（核心企业+融资企业）并提交，Then 200，EnterpriseType 关联更新为 2 条与所选一致，旧"监管仓库"关联逻辑删除保留（BR-11）。</div>
               <div class="rule" id="r-F02-AC-019"><span class="r-id">AC-S04-F02-019</span>【V0.1.5 新增】：Given 清空企业类型（0 个）并提交，Then 后端拒绝 400（BR-11，EX-10）。</div>
+              <div class="rule r-success" id="r-F02-AC-020"><span class="r-id">AC-S04-F02-020</span>【V0.6.1 新增】：Given 企业 A 法人手机号已填写，When 修改为非法格式（如 12345）并提交，Then 前后端均拦截并提示「法人手机号格式不正确」（BR-02 复用 F01 BR-03b 口径）。</div>
             </div>
           </div>
         </div>
@@ -2116,8 +2147,10 @@ version：乐观锁字段，每次编辑 +1（BR-07），随提交携带校验
               <tr><td>V0.1.3</td><td>2026-09-10</td><td class="mono">CR-S04-0013（暂编）</td><td>用户裁决修订：①统一社会信用代码创建后锁定不可改（BR-02 重写，忽略式处理带【AI代决】）、BR-02a 判重收窄为仅名称；②菜单权限计算移出本功能——BR-04 明确"只维护关联关系、登录时按 S03 计算"；mermaid/§7/AC-003/AC-008 同步</td></tr>
               <tr><td>V0.1.4</td><td>2026-10-10</td><td class="mono">CR-S04-0015（暂编）</td><td>需求变更（工商信息）同步：①BR-02 可编辑字段扩展工商信息与企业附件，法人字段改选填口径；②新增 BR-09 附件单类型独立增删替换、BR-10 附件变更审计与事件摘要；③BR-06 事件摘要纳入工商/附件变更；④新增 EX-08/09、AC-013~017</td></tr>
               <tr><td>V0.1.5</td><td>2026-10-15</td><td class="mono">CR-S04-0021（暂编）</td><td>需求变更（企业类型）同步：①BR-02 可编辑字段扩展企业类型；②新增 BR-11 全量替换式提交（删除=逻辑删除保留，同 F03 BR-10）、EX-10 清空被拒；③BR-06 事件摘要纳入企业类型变更；④新增 AC-018/019（CR-S04-0019）</td></tr>
+              <tr><td>V0.6.1</td><td>2026-12-04</td><td class="mono">CR-S04-0022（暂编）</td><td>需求变更（法人信息）同步：BR-02 可编辑字段扩展法人手机号（legalPersonPhone，V0.6.1 新增，选填口径同 F01 BR-03b）；AC-016 清空口径扩为四字段、新增 AC-020 手机号格式校验</td></tr>
             </table>
             <div class="rule r-success" style="margin-top:6px"><b>V0.6.0 差异摘要（原型 §10.8）：</b>新增"企业类型"区块（回填当前值 + 全量替换式提交 BR-11）；提交校验清空拒绝（EX-10）；事件摘要纳入企业类型（BR-06）。</div>
+            <div class="rule r-success" style="margin-top:6px"><b>V0.6.1 差异摘要（原型 §10.8）：</b>法人信息区块新增"法人手机号"字段（回显脱敏值 138****5678，提交按原始值传输）；提交校验含手机号格式（AC-020）。</div>
           </div>
           <p class="muted" style="margin-top:4px">实现锚点（§14）：<code class="anch">// [S04-F02 BR-04] 用户组变更即时生效</code> / <code class="anch">// [S04-F02 BR-09] 附件单类型替换逻辑删除</code>。</p>
         </div>
@@ -2133,7 +2166,7 @@ version：乐观锁字段，每次编辑 +1（BR-07），随提交携带校验
         </div>
         <div class="pt-group">
           差异模式<span class="tbc" style="font-size:12px">（§10.8）</span>
-          <div class="pt-switch on" id="diffSwitch" title="迭代原型默认开启：仅高亮 V0.6.0 新增/变更元素，其余标注弱化；关闭回到全量规则视图"></div>
+          <div class="pt-switch on" id="diffSwitch" title="迭代原型默认开启：仅高亮 V0.6.0/V0.6.1 新增/变更元素，其余标注弱化；关闭回到全量规则视图"></div>
         </div>
         <div class="pt-group">
           页面状态切换器
@@ -2260,10 +2293,10 @@ version：乐观锁字段，每次编辑 +1（BR-07），随提交携带校验
         </div>
 
         <!-- 法人信息（脱敏） -->
-        <div class="card ann" data-ann="F05·BR-02" data-c="info" data-rule="r-F05-BR-02"
+        <div class="card ann" data-ann="F05·BR-02" data-c="info" data-rule="r-F05-BR-02" data-diff="V0.6.1"
           data-tip-head="⑤ 实体/关联 · 法人信息区块（S04-F05 企业详情）"
-          data-tip="字段：legalPersonName / legalPersonIdType / legalPersonIdNo（Enterprise，L1 §7）
-脱敏口径（BR-02）：法人代表完整展示（仅 AES 加密存储）；法人证件号 = 前 3 后 4 脱敏（如 110***********1234），脱敏在服务端完成（§6.5，禁止前端打码）
+          data-tip="字段：legalPersonName / legalPersonIdType / legalPersonIdNo / legalPersonPhone（Enterprise，L1 §7；法人手机号为 V0.6.1 新增）
+脱敏口径（BR-02）：法人代表完整展示（仅 AES 加密存储）；法人证件号 = 前 3 后 4 脱敏（如 110***********1234）；法人手机号 = 前 3 后 4 脱敏（如 138****5678），脱敏在服务端完成（§6.5，禁止前端打码）
 交互：脱敏字段默认不允许悬浮显示原文；查看原文需鉴权 + 审计日志（§6.5）
 规则来源：L1 §7 / {F05-BR-02}{F05-AC-001}">
           <div class="card-title">法人信息 <span class="sec-tag">（选填 · 脱敏展示）</span></div>
@@ -2276,6 +2309,12 @@ version：乐观锁字段，每次编辑 +1（BR-07），随提交携带校验
 脱敏规则：保留前 3 位与后 4 位，中间 * 替代（BR-04 同口径，BR-02）
 后端兜底：脱敏发生在服务端，前端不持有明文（§6.5）；查看原文 = 鉴权 + 审计日志 + 短时展示后恢复掩码"
               style="outline-color:var(--info)"><div class="k">法人证件号</div><div class="v mono">110***********1234</div></div>
+            <div class="kv-item ann" data-ann="F05·BR-02·脱敏" data-c="info" data-rule="r-F05-BR-02" data-diff="V0.6.1"
+              data-tip-head="③ 只读/锁定字段 · 法人手机号（S04-F05 企业详情）"
+              data-tip="字段：法人手机号（legalPersonPhone，V0.6.1 新增）：只读展示（服务端脱敏后输出）
+脱敏规则：保留前 3 位与后 4 位，中间 **** 替代（如 138****5678；BR-04 同口径，BR-02）
+后端兜底：脱敏发生在服务端，前端不持有明文（§6.5）；查看原文 = 鉴权 + 审计日志 + 短时展示后恢复掩码"
+              style="outline-color:var(--info)"><div class="k">法人手机号</div><div class="v mono">138****5678</div></div>
           </div>
           <p class="hint" style="font-size:12px;color:var(--text-3);margin-top:8px">该字段按权限脱敏（§6.5）：脱敏在服务端完成，默认不允许悬浮显示原文。</p>
         </div>
@@ -2407,7 +2446,7 @@ version：乐观锁字段，每次编辑 +1（BR-07），随提交携带校验
             <div class="g-h"><span>S04-F05 企业详情</span><span class="arr">▾</span></div>
             <div class="g-b">
               <div class="rule" id="r-F05-BR-01"><b>BR-01</b>：<b>可查范围</b>——ACTIVE 与 DISABLED 企业均可进入详情页查看；DELETED 企业不可查看（见 EX-01 404）。</div>
-              <div class="rule" id="r-F05-BR-02"><b>BR-02</b>：<b>法人信息脱敏</b>——法人代表完整展示（仅 AES 加密存储）；法人证件号默认脱敏展示（如 110***********1234）；脱敏在服务端完成，前端不得持有明文（§6.5）。</div>
+              <div class="rule" id="r-F05-BR-02"><b>BR-02</b>【V0.6.1 更新】：<b>法人信息脱敏</b>——法人代表完整展示（仅 AES 加密存储）；法人证件号默认脱敏展示（如 110***********1234）；<b>法人手机号默认脱敏展示（如 138****5678，V0.6.1 新增字段，前 3 后 4）</b>；脱敏在服务端完成，前端不得持有明文（§6.5）。</div>
               <div class="rule" id="r-F05-BR-03"><b>BR-03</b>：<b>银行信息展示</b>——展示该企业已关联的全部有效银行账号列表，按添加顺序升序展示；允许展示账户状态（可扩展字段）。</div>
               <div class="rule" id="r-F05-BR-04"><b>BR-04</b>：<b>状态历史排序</b>——状态变更记录按操作时间倒序展示（最新在前），展示操作人、变更前后状态、操作时间。</div>
               <div class="rule" id="r-F05-BR-05"><b>BR-05</b>：<b>空值展示</b>——未填写字段统一显示为 -，不显示 null/undefined/空白（§3.5）。</div>
@@ -2559,7 +2598,9 @@ version：乐观锁字段，每次编辑 +1（BR-07），随提交携带校验
             <tr><td>V0.1.2</td><td>2026-09-10</td><td class="mono">CR-S04-0012（暂编）</td><td>定稿审查修复：BR-06 模糊表述定稿、补 EX-06（id 非法 400）、补 BR-06 时区格式 AC（007）、补 C05 只读豁免声明</td></tr>
             <tr><td>V0.1.3</td><td>2026-10-10</td><td class="mono">CR-S04-0016（暂编）</td><td>需求变更（工商信息）同步：①"法人姓名"更名"法人代表"（BR-02）；②新增工商信息展示规则（BR-08）；③新增企业附件展示与敏感影像预览规则（BR-09/BR-10，证件照预览权限+水印）；④DetailView/页面新增工商与附件区块；⑤新增预览接口、EX-07/08、AC-008~011</td></tr>
             <tr><td>V0.1.4</td><td>2026-10-15</td><td class="mono">CR-S04-0023（暂编）</td><td>需求变更（企业类型）同步：①新增 BR-11 企业类型标签展示规则；②DetailView 出参/基础信息区块增加企业类型；③新增 AC-012（CR-S04-0019）</td></tr>
+            <tr><td>V0.6.1</td><td>2026-12-04</td><td class="mono">CR-S04-0024（暂编）</td><td>需求变更（法人信息）同步：①DetailView 出参/法人信息区块新增法人手机号（legalPersonPhone，V0.6.1 新增）；②BR-02 脱敏口径扩展法人手机号 = 前 3 后 4（如 138****5678），服务端脱敏</td></tr>
           </table>
+          <div class="rule r-success" style="margin-top:6px"><b>V0.6.1 差异摘要（原型 §10.8）：</b>法人信息区块新增"法人手机号"只读展示项（脱敏值 138****5678，BR-02）；查看原文仍需鉴权 + 审计日志（§6.5）。</div>
           <p class="muted" style="margin-top:4px">实现锚点（§14）：<code class="anch">// [S04-F05 BR-02] 法人信息脱敏</code> / <code class="anch">// [S04-F05 BR-09] 附件预览权限与水印</code> / <code class="anch">// [S04-F05 BR-11] 企业类型标签展示</code>。</p>
         </div>
       </div>
@@ -2640,7 +2681,7 @@ function makeDiffBadges(root){
     b.className='diff-badge';
     b.textContent='新 '+el.dataset.diff;
     b.dataset.host=1;
-    b.title='V0.6.0 新增/变更元素（差异模式 §10.8）';
+    b.title='新增/变更元素（差异模式 §10.8）：V0.6.0 企业类型 / V0.6.1 法人手机号';
     el.appendChild(b);
   });
 }
@@ -2887,6 +2928,9 @@ document.getElementById('entForm').addEventListener('submit',function(e){
   var idtype=document.getElementById('f_idtype').value;
   document.getElementById('f_idtype').closest('.fi').classList.toggle('has-err',!!idno&&!idtype);
   if(!!idno&&!idtype) ok=false;
+  /* 法人手机号格式校验（BR-03b，V0.6.1 新增：选填，非空时 11 位大陆手机号） */
+  var lpp=document.getElementById('f_lpphone').value.trim();
+  ok=setErr('f_lpphone',!!lpp&&!/^1[3-9]\d{9}$/.test(lpp))&&ok;
   /* 银行行校验 */
   bankList.querySelectorAll('.bank-item').forEach(function(row){
     var n=row.querySelector('.b-name').value, br=row.querySelector('.b-branch').value, ac=row.querySelector('.b-acct').value.trim().toUpperCase();
@@ -3004,6 +3048,9 @@ document.getElementById('entForm').addEventListener('submit',function(e){
   var idno=document.getElementById('f_idno').value.trim();
   var idtype=document.getElementById('f_idtype').value;
   document.getElementById('f_idtype').closest('.fi').classList.toggle('has-err',!!idno&&!idtype&&!/^\d{6}\*{8,}\d{4}$/.test(idno));
+  /* 法人手机号格式校验（BR-03b，V0.6.1 新增：选填；编辑态回显为脱敏值，同口径放行） */
+  var lpp=document.getElementById('f_lpphone').value.trim();
+  ok=setErr('f_lpphone',!!lpp&&!/^1[3-9]\d{9}$/.test(lpp)&&!/^\d{3}\*{4}\d{4}$/.test(lpp))&&ok;
   if(selectedUGs()<1){ document.getElementById('ugWrap').classList.add('has-err'); document.getElementById('ugErr').textContent='请至少选择一个用户组（EX-06）'; ok=false; }
   if(document.querySelectorAll('#typeList .tm-item.on').length<1){ document.getElementById('typeWrap').classList.add('has-err'); document.getElementById('typeErr').textContent='请至少选择一个企业类型（BR-11 / EX-10）'; ok=false; }
   bankList.querySelectorAll('.bank-item').forEach(function(row){
