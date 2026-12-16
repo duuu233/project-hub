@@ -1,0 +1,1760 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>乾融 · O03 库存管理（入库）高保真原型（标注版）</title>
+<style>
+/* ===== Design Token（§3.1 严格取值） ===== */
+:root{
+  --bg:#F5F7FA; --card:#FFFFFF; --primary:#1668DC;
+  --nav-bg:#0F1B2D; --nav-bg2:#132238; --nav-tx:#DCE6F2; --nav-tx2:#8FA3BC;
+  --nav-hover:#1A2D47; --nav-active:#1D3A5F; --nav-hl:#3B82F6;
+  --t1:#1F2937; --t2:#6B7280; --t3:#9CA3AF;
+  --ok:#10B981; --warn:#F59E0B; --danger:#EF4444; --info:#3B82F6;
+  --line:#E5E7EB; --disabled:#D1D5DB;
+  --shadow:0 1px 3px rgba(0,0,0,0.08);
+  --mono:"SF Mono","JetBrains Mono","Roboto Mono",Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Noto Sans SC","Source Han Sans SC","PingFang SC","Microsoft YaHei",Inter,Arial,sans-serif;font-size:14px;line-height:22px;color:var(--t2);background:var(--bg);overflow:hidden}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.2px}
+a{color:var(--primary);text-decoration:none;cursor:pointer}
+a:hover{text-decoration:underline}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#C9CED6;border-radius:4px}::-webkit-scrollbar-track{background:transparent}
+
+/* ===== 布局骨架 ===== */
+.app{display:flex;height:100vh}
+.nav{width:224px;flex:none;background:var(--nav-bg);color:var(--nav-tx);display:flex;flex-direction:column;overflow-y:auto}
+.nav-logo{height:auto;padding:12px 16px 16px;display:flex;align-items:center;gap:8px;font-size:16px;color:#FFF;font-weight:600;letter-spacing:2px}
+.nav-logo .mark{width:24px;height:24px;border-radius:4px;background:linear-gradient(0deg,#1668DC,#1668DC);display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.nav-group{padding:8px 0}
+.nav-gtitle{padding:6px 20px;font-size:12px;color:var(--nav-tx2);letter-spacing:1px}
+.nav-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:0 20px;height:38px;font-size:14px;color:var(--nav-tx);cursor:pointer;position:relative}
+.nav-item:hover{background:var(--nav-hover)}
+.nav-item.active{background:var(--nav-active);color:#FFF;font-weight:600}
+.nav-item.group{height:auto}
+.nav-item.group>.gtx{display:flex;align-items:center;justify-content:space-between;height:38px;flex-basis:100%}
+.nav-item.active::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--nav-hl)}
+.nav-sub{background:var(--nav-bg2);flex-basis:100%;min-width:0}
+.nav-sub .nav-item{padding-left:36px;font-size:13px;height:34px;color:var(--nav-tx2)}
+.nav-sub .nav-item.active{color:#FFF}
+.nav-sub .nav-item.leaf{padding-left:52px;font-size:12.5px}
+.nav-sub .nav-sub .nav-item{padding-left:48px;font-size:12.5px}
+.nav-item .arr{font-size:10px;color:var(--nav-tx2);flex:none}
+.nav-item>span.nt{white-space:nowrap;flex:none}
+.nav-item>.arr{margin-left:auto}
+
+.nav-item.disabled{opacity:.45;cursor:not-allowed}
+/* ---- 菜单层级（三层） ---- */
+.nav-item.lv1{height:42px;font-size:14.5px;font-weight:600;background:var(--nav-bg2);border-bottom:1px solid rgba(255,255,255,.06)}
+.nav-item.lv1>.gtx{height:42px}
+.nav-item.lv1 .arr{transform:rotate(0)}
+.nav-sub .nav-item.lv2{height:36px;padding-left:22px;font-size:13.5px;color:var(--nav-tx);font-weight:500}
+.nav-sub .nav-item.lv2 .nt{display:flex;align-items:center;gap:8px}
+.nav-item .dot{width:6px;height:6px;border-radius:2px;background:currentColor;opacity:.55;flex:none}
+.nav-item.lv2 .arr{font-size:9px;opacity:.7}
+.nav-sub .nav-sub{position:relative;margin-left:30px;border-left:1px solid rgba(255,255,255,.16)}
+.nav-sub .nav-sub .nav-item.lv3{height:32px;padding-left:22px;font-size:12.5px;color:var(--nav-tx2)}
+.nav-sub .nav-sub .nav-item.lv3::before{content:"";position:absolute;left:-4px;top:50%;width:7px;height:1px;background:rgba(255,255,255,.28)}
+.nav-sub .nav-item.lv3.active{color:#FFF}
+.nav-item.lv2.active{color:#FFF}
+.nav-item.lv2.parent-on{color:#FFF;background:rgba(255,255,255,.05)}
+.nav-item.lv2.parent-on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--nav-hl);opacity:.6}
+
+/* 主区 */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.cr-Row{flex:1;display:flex;min-height:0}
+.biz-wrap{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:52px;flex:none;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.crumb{font-size:12px;color:var(--t3)}
+.crumb b{color:var(--t1);font-weight:600;font-size:13px}
+.topbar-right{display:flex;align-items:center;gap:16px;font-size:12px;color:var(--t3)}
+.avatar{width:26px;height:26px;border-radius:50%;background:#E1EBFB;color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:12px}
+.biz{flex:1;overflow:auto;padding:24px}
+
+/* ===== 原型工具条（标注层，§10.1） ===== */
+.ptool{flex:none;background:#FBFDFF;border-bottom:1px dashed var(--info);display:flex;align-items:center;gap:16px;padding:6px 24px;font-size:12px;color:var(--t2);flex-wrap:wrap}
+.ptool .pl{font-weight:600;color:var(--info);letter-spacing:1px}
+.ptool .sw{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.ptool .sw input{accent-color:var(--info)}
+.ptool .seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.ptool .seg span{padding:3px 10px;cursor:pointer;background:#fff}
+.ptool .seg span+span{border-left:1px solid var(--line)}
+.ptool .seg span.on{background:var(--info);color:#fff}
+.ptool .hint{color:var(--t3)}
+body.anno-off .anno,body.anno-off .entb,body.anno-off .anno-frame{display:none!important}
+body.anno-off #tooltip{display:none!important}
+
+/* ===== 右侧需求说明面板（§10.4） ===== */
+.panel{width:360px;flex:none;background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.panel.fold{width:40px}
+.panel .phead{flex:none;padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.panel .phead b{font-size:13px;color:var(--t1)}
+.panel .phead .foldbtn{cursor:pointer;color:var(--t3);font-size:12px;padding:2px 6px;border:1px solid var(--line);border-radius:4px}
+.panel .pbody{flex:1;overflow-y:auto;padding:0 0 24px}
+.panel.fold .phead b,.panel.fold .pbody{display:none}
+.panel.fold .phead{flex-direction:column;justify-content:flex-start;gap:8px;padding:12px 4px}
+.psec{border-bottom:1px solid var(--line)}
+.psec .shead{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;cursor:pointer;user-select:none}
+.psec .shead:hover{background:#FAFBFC}
+.psec .shead b{font-size:14px;color:var(--t1)}
+.psec .shead .cnt{font-size:11px;color:var(--t3);font-family:var(--mono)}
+.psec .sbody{padding:0 16px 10px;font-size:12px;color:var(--t2);line-height:18px}
+.psec.open .sbody{display:block}.psec .sbody{display:none}
+.pi{padding:8px;border-radius:4px;margin-bottom:6px;background:#F9FAFB;border:1px solid transparent}
+.pi:hover{border-color:var(--line)}
+.pi .pkey{font-family:var(--mono);font-size:11px;color:var(--info);font-weight:600}
+.pi.hl{background:#E8F1FD;border-color:var(--info);transition:background .4s}
+.pi .tc{color:var(--warn);font-weight:600}
+.pi table{width:100%;border-collapse:collapse;margin:4px 0}
+.pi td,.pi th{border:1px solid var(--line);padding:3px 6px;font-size:11px;text-align:left;vertical-align:top}
+.flow-node{display:inline-block;margin:2px 4px 2px 0;padding:3px 8px;border:1px solid var(--line);border-radius:4px;background:#fff;font-size:11px}
+.flow-node.cur{border-color:var(--ok);color:var(--ok);font-weight:600;background:#F0FDF7}
+.acase{font-family:var(--mono);font-size:10.5px;color:var(--t3)}
+.acase b{color:var(--info)}
+.pmiss{color:var(--t3);font-style:italic}
+
+/* ===== 业务组件（§4） ===== */
+.card{background:var(--card);border-radius:6px;box-shadow:var(--shadow);margin-bottom:16px}
+.card-h{padding:14px 24px 0;display:flex;align-items:center;justify-content:flex-start;gap:12px}
+.card-h h3{font-size:16px;color:var(--t1);font-weight:600}
+.card-b{padding:16px 24px 24px}
+.ptitle{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.ptitle h2{font-size:20px;color:var(--t1);line-height:28px;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 16px;border-radius:4px;border:1px solid transparent;font-size:13px;cursor:pointer;background:#fff;transition:.15s}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.primary:hover{background:#3D7FE3}
+.btn.outline{border-color:var(--primary);color:var(--primary);background:#fff}
+.btn.outline:hover{background:#F0F6FE}
+.btn.plain{border-color:var(--line);color:var(--t2)}
+.btn.plain:hover{border-color:var(--t3)}
+.btn.link{height:auto;padding:0;color:var(--primary);font-size:13px;background:none}
+.btn.link:hover{text-decoration:underline}
+.btn.lg{height:36px;padding:0 24px;font-size:14px}
+.btn .ic{font-style:normal;font-size:12px}
+
+/* 筛选区（单行紧凑） */
+.filters{display:flex;flex-wrap:wrap;gap:12px 16px;padding:16px 24px;align-items:center}
+.filters .input{min-width:120px;width:120px}
+.filters .select{min-width:100px;width:100px}
+.filters .fitem label{width:52px;white-space:nowrap;text-align:justify;text-align-last:justify}
+.filters .btn{padding:0 12px}
+.fitem{display:flex;align-items:center;gap:8px}
+.fitem label{font-size:13px;color:var(--t2);flex:none}
+.input,.select{height:32px;border:1px solid var(--line);border-radius:4px;padding:0 10px;font-size:13px;color:var(--t1);background:#fff;outline:none;min-width:180px;font-family:inherit}
+.input:focus,.select:focus{border-color:var(--primary)}
+.filters .btn{height:32px}
+
+/* 表格 */
+.tblwrap{overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse;white-space:nowrap}
+.tbl th{background:#F8FAFC;color:var(--t2);font-weight:600;font-size:12.5px;height:40px;padding:0 12px;border-bottom:1px solid var(--line);text-align:left}
+.tbl td{height:44px;padding:0 12px;border-bottom:1px solid var(--line);color:var(--t2);font-size:13px}
+.tbl tr:hover td{background:#FAFBFD}
+.tbl tr:last-child td{border-bottom:none}
+.tbl td.r,.tbl th.r{text-align:right}
+.tbl td.l,.tbl th.l{text-align:left}
+.cellnum{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:4px;font-size:12px;line-height:1}
+.tag.warn{background:#FEF3E2;color:#B45309}
+.tag.info{background:#E8F1FD;color:#1D5DBE}
+.tag.ok{background:#E7F8F1;color:#047857}
+.tag.danger{background:#FDECEC;color:#B91C1C}
+.tag.gray{background:#F3F4F6;color:#6B7280}
+.optbar{display:flex;gap:12px;padding:12px 24px}
+.empty-row td{text-align:center;color:var(--t3);height:80px}
+.pager{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;border-top:1px solid var(--line)}
+.pager .lft{font-size:12px;color:var(--t3)}
+.pager .pages{display:flex;gap:4px;align-items:center}
+.pgbtn{min-width:26px;height:26px;border:1px solid var(--line);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;background:#fff;color:var(--t2);padding:0 6px}
+.pgbtn.cur{background:var(--primary);color:#fff;border-color:var(--primary)}
+.pgbtn:hover:not(.cur):not(:disabled){border-color:var(--primary);color:var(--primary)}
+.pgbtn:disabled{color:var(--disabled);cursor:not-allowed;background:#FAFAFA}
+
+/* 表单 */
+.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 32px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:13px;color:var(--t1)}
+.fld label .req{color:var(--danger);margin-right:2px}
+.fld .desc{font-size:12px;color:var(--t3)}
+.fld .err{font-size:12px;color:var(--danger);display:none}
+.fld.invalid .err{display:block}
+.fld.invalid .input,.fld.invalid .select{border-color:var(--danger)}
+.input[readonly],.select[disabled]{background:#F3F4F6;color:var(--t3);cursor:not-allowed;border-color:var(--line)}
+.half{display:flex;gap:12px;align-items:center}
+.form-actions{display:flex;justify-content:space-between;padding:8px 24px 24px;border-top:1px solid var(--line)}
+.kv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 32px}
+.kv{display:flex;flex-direction:column;gap:4px}
+.kv .k{font-size:12px;color:var(--t3)}
+.kv .v{font-size:13.5px;color:var(--t1)}
+.kv .v.num{font-family:var(--mono)}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);padding:0 24px}
+.tab{height:44px;display:inline-flex;align-items:center;font-size:14px;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent;position:relative}
+.tab.active{color:var(--primary);font-weight:600;border-bottom-color:var(--primary)}
+.sec-title{font-size:14px;font-weight:600;color:var(--t1);margin:20px 0 12px;display:flex;align-items:center;gap:8px}
+.sec-title::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--primary)}
+.detail-head{display:flex;align-items:center;gap:16px;margin-bottom:4px}
+#toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:999;display:none;min-width:280px;max-width:480px;padding:10px 20px;border-radius:4px;box-shadow:var(--shadow);font-size:13px;color:#fff}
+#toast.show{display:block;animation:tin .2s}
+#toast.ok{background:#047857}#toast.err{background:#B91C1C}#toast.info{background:#1D5DBE}
+@keyframes tin{from{opacity:0;transform:translateX(-50%) translateY(-8px)}to{opacity:1;transform:translateX(-50%)}}
+.statepage{display:none;flex-direction:column;align-items:center;justify-content:center;padding:80px 0;gap:12px}
+.statepage.show{display:flex}
+.statepage .big{font-size:42px;font-weight:700;color:var(--t3);font-family:var(--mono)}
+.statepage .txt{color:var(--t2)}
+.statepage .sub{color:var(--t3);font-size:12px}
+.skel td{height:44px}
+.skl{display:inline-block;height:14px;border-radius:3px;background:linear-gradient(90deg,#EEF0F3 25%,#F7F8FA 45%,#EEF0F3 65%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{from{background-position:120% 0}to{background-position:-40% 0}}
+
+.upbox{width:96px;height:96px;border:1px dashed #C9CED6;border-radius:6px;background:#FAFBFC;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--primary);cursor:pointer}
+/* ---- 库存台账 ---- */
+.lg-tbl th.fz{position:sticky;z-index:3;box-shadow:1px 0 0 var(--line)}
+.lg-tbl td.fz{position:sticky;z-index:2;background:#FFF;box-shadow:1px 0 0 var(--line)}
+.lg-tbl .fz1{min-width:110px;left:0}.lg-tbl .fz2{min-width:110px;left:110px}.lg-tbl .fz3{min-width:90px;left:220px}.lg-tbl .fz4{min-width:120px;left:310px}
+.lg-tbl th.c-in{background:#5CC5F0;color:#0B3B52}.lg-tbl th.c-out{background:#FFC98A;color:#5A3300}
+.lg-tbl th.c-pl{background:#FFE36E;color:#5A4400}.lg-tbl th.c-avail{background:#C4A6FF;color:#2B1157}
+.lg-tbl td.c-avail{font-weight:600;color:#5B2BD6}
+.lg-tbl td.num0{color:#C9CED6}
+.lg-tbl .info{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;margin-left:4px;border-radius:50%;border:1px solid currentColor;font-size:10px;font-weight:700;cursor:help;vertical-align:1px}
+.l-note{padding:10px 24px 0;font-size:12.5px;color:var(--t3);text-align:center}
+.pg-right{display:flex;align-items:center;gap:6px}
+/* ===== 标注层（§10.2/10.3/10.9） ===== */
+
+
+.anno{position:absolute;top:-9px;right:-6px;z-index:30;font-family:var(--mono);font-size:11px;font-weight:600;line-height:1;padding:3px 5px;border-radius:4px;border:1px dashed currentColor;background:#fff;cursor:pointer;user-select:none}
+.anno.b{color:var(--info)} .anno.w{color:var(--warn)} .anno.r{color:var(--danger)} .anno.g{color:var(--ok)}
+.at{position:relative;outline:1px dashed rgba(59,130,246,.5);outline-offset:2px}
+.at.w{outline-color:rgba(245,158,11,.6)}
+.at.r{outline-color:rgba(239,68,68,.6)}
+.at.g{outline-color:rgba(16,185,129,.6)}
+td.at{outline-offset:-2px}
+.anno-frame{position:relative}
+.entb{position:absolute;bottom:-9px;left:8px;z-index:30;font-family:var(--mono);font-size:10.5px;line-height:1;padding:3px 6px;border-radius:4px;border:1px dashed var(--warn);color:var(--warn);background:#FFFEFA;user-select:none}
+.entb.own{color:var(--info);border-color:var(--info);background:#FBFDFF}
+.entb.new{color:var(--ok);border-color:var(--ok);background:#F6FEFA}
+#tooltip{position:fixed;z-index:1000;display:none;max-width:360px;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);padding:12px;font-size:12px;line-height:18px;color:var(--t2)}
+#tooltip.pinned{border-color:var(--info)}
+#tooltip .tt-h{font-weight:600;color:var(--t1);margin-bottom:6px;padding-right:18px}
+#tooltip .tt-x{position:absolute;top:6px;right:8px;cursor:pointer;color:var(--t3);font-size:14px;line-height:1}
+#tooltip .ln{margin:2px 0}
+#tooltip .ln b{color:var(--t1);font-weight:600}
+#tooltip .refs{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line)}
+#tooltip .refs a{font-family:var(--mono);font-size:11px;margin-right:8px}
+#tooltip .tcm{color:var(--warn);font-weight:600}
+.cf{display:inline-flex;align-items:center;height:18px;padding:0 6px;margin-left:6px;border:1px dashed var(--warn);border-radius:4px;color:var(--warn);font-size:10.5px;font-family:var(--mono);vertical-align:1px}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ============ 左侧导航 ============ -->
+  <aside class="nav">
+    <div class="nav-logo"><span class="mark">乾</span><div style="min-width:0"><div style="font-size:15px;white-space:nowrap">乾融金融中台</div><div style="font-size:10.5px;color:var(--nav-tx2);white-space:nowrap;margin-top:2px">多产业可配置供应链金融平台</div></div></div>
+        <div class="nav-item group lv1"><div class="gtx">库存管理 <span class="arr">▾</span></div>
+      <div class="nav-sub">
+        <div class="nav-item leaf lv2" data-nav="planin"><span class="nt"><span class="dot"></span>计划入库列表</span><span class="arr">▾</span></div>
+        <div class="nav-sub">
+          <div class="nav-item leaf lv3" data-nav="planinnew">新增计划入库</div>
+        </div>
+        <div class="nav-item leaf lv2" data-nav="list"><span class="nt"><span class="dot"></span>实际入库列表</span><span class="arr">▾</span></div>
+        <div class="nav-sub">
+          <div class="nav-item leaf lv3" data-nav="new">新增实际入库</div>
+          <div class="nav-item leaf lv3" data-nav="detail">入库详情</div>
+        </div>
+        <div class="nav-item leaf lv2" data-nav="planout"><span class="nt"><span class="dot"></span>计划出库列表</span><span class="arr">▾</span></div>
+        <div class="nav-sub">
+          <div class="nav-item leaf lv3" data-nav="planoutnew">新增计划出库</div>
+        </div>
+        <div class="nav-item leaf lv2" data-nav="outlist"><span class="nt"><span class="dot"></span>实际出库列表</span><span class="arr">▾</span></div>
+        <div class="nav-sub">
+          <div class="nav-item leaf lv3" data-nav="outnew">新增实际出库</div>
+          <div class="nav-item leaf lv3" data-nav="outdetail">出库详情</div>
+        </div>
+        <div class="nav-item leaf lv2" data-nav="h5pick"><span class="nt"><span class="dot"></span>H5提货列表</span><span class="arr">▾</span></div>
+        <div class="nav-sub">
+          <div class="nav-item leaf lv3" data-nav="h5pickdetail">H5提货详情</div>
+        </div>
+        <div class="nav-item leaf lv2" data-nav="ledger"><span class="nt"><span class="dot"></span>出入库台账</span></div>
+        <div class="nav-item leaf lv2" data-nav="relledger"><span class="nt"><span class="dot"></span>解质押台账</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ 主内容区 ============ -->
+  <div class="main">
+    <div class="ptool">
+      <span class="pl">原型工具条</span>
+      <label class="sw"><input type="checkbox" id="annoSwitch" checked>标注总开关</label>
+      <span style="color:var(--t3)">|</span>
+      <span>页面状态切换器：</span>
+      <div class="seg" id="stateSeg">
+        <span data-st="normal" class="on">正常</span><span data-st="loading">加载中</span><span data-st="error">查询失败</span><span data-st="e403">403</span><span data-st="e404">404</span>
+      </div>
+      <span class="hint">标注层组件，与业务筛选无关 · 规范 §10.5</span>
+      <span style="margin-left:auto" class="hint">乾融 O03 库存管理 · 入库/出库依据 L2 Spec（2026-12-07）· 计划层（列表+新增）依据 L2 Spec（2026-12-10）· 库存台账暂无 PRD · UI 规范 V1.4</span>
+    </div>
+
+    <div class="cr-Row">
+      <div class="biz-wrap">
+        <div class="topbar">
+          <div class="crumb" id="crumb">库存管理 / <b>实际入库列表</b></div>
+          <div class="topbar-right"><span>当前角色：平台运营人员</span><span class="avatar">运</span><span>欢迎你，运营演示账号</span></div>
+        </div>
+        <div class="biz" id="biz">
+
+          <!-- ==================== 页面1：入库列表（O03-F01） ==================== -->
+          <div class="page" id="page-list">
+            <div class="ptitle"><h2>库存管理-实际入库列表</h2></div>
+            <div class="card">
+              <div class="filters anno-frame" id="filterBox" style="position:relative">
+                <span class="entb">View: StockInListItem（查询投影）</span>
+                <div class="fitem at" data-tip="f_no"><label style="width:auto">实际入库单号:</label><input class="input" id="q_no"></div>
+                <div class="fitem at" data-tip="f_ent"><label style="width:auto">企业名称:</label><input class="input" id="q_ent"></div>
+                <div class="fitem at" data-tip="f_asset"><label style="width:auto">资产编号:</label><input class="input" id="q_asset"></div>
+                                <div style="display:flex;gap:12px;margin-left:8px">
+                  <button class="btn primary at" data-tip="b_search" id="btnSearch">搜索</button>
+                  <button class="btn primary at" data-tip="b_reset" id="btnReset" style="background:#1668DC">重置</button>
+                </div>
+              </div>
+              <div style="padding:4px 24px 16px;position:relative"><button class="btn primary at" data-tip="b_new" id="btnNew">＋新增实际入库</button></div>
+              <div class="tblwrap" style="position:relative" id="listWrap">
+                <table class="tbl">
+                  <thead><tr>
+                    <th>序号</th><th class="at" data-tip="c_no">实际入库单号</th><th>企业名称</th><th>核心企业</th><th>产业项目</th>
+                    <th>计划入库单号</th><th>资产编号<br>(标识)</th><th class="at" data-tip="c_type">入库类型</th><th>货权人</th><th class="at" data-tip="c_op">入库人</th>
+                    <th>监管仓库</th><th class="at" data-tip="c_time">入库时间</th><th style="text-align:right">操作</th>
+                  </tr></thead>
+                  <tbody id="listBody"></tbody>
+                </table>
+              </div>
+              <div class="pager at" data-tip="b_pager" id="pager">
+                <div class="lft" id="pgInfo"></div>
+                <div class="pages" id="pgBtns"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== 页面2：新增入库（O03-F02） ==================== -->
+          <div class="page" id="page-form" style="display:none">
+            <div class="ptitle"><h2>新增实际入库</h2></div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb">E: AssetFlow（O01 乾链系统 · 跨模块只读引用）</span>
+              <div class="card-h"><h3>乾链系统信息</h3></div>
+              <div class="form-grid" style="padding:16px 24px 24px">
+                <div class="fld"><label><span class="req">*</span>计划入库单号</label>
+                  <select class="select" id="f_plan" onchange="onPlanSel()"></select><span class="err">请选择计划入库单号</span><span class="desc">人工选择 · 数据源=计划入库列表（O03-F07）· 选中后带出效果同选乾链资产流水号（2026-12-14 裁决）</span></div>
+                <div class="fld at" data-tip="f_type" style="position:relative"><label>入库类型</label>
+                  <select class="select" id="f_type"><option value="">请选择</option><option>采购入库</option><option>移库入库</option></select><span class="err">请选择入库类型</span>
+                  <span class="desc">说明：入库类型：字典</span></div>
+                <div class="fld"><label><span class="req">*</span>乾链推送时间</label>
+                  <input class="input num" id="f_push" readonly placeholder="—" style="background:#F3F4F6"></div>
+                <div id="fd_flow" class="fld at" data-tip="f_flow" style="position:relative"><label>乾链资产流水号</label>
+                  <select class="select" id="f_flow" disabled style="background:#F3F4F6"></select>
+                  </div>
+                <div class="fld"><label><span class="req">*</span>产业项目</label>
+                  <select class="select" id="f_proj" disabled><option>联冻乾行</option></select></div>
+              </div>
+            </div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb own">E: StockInOrder（本模块拥有 · 本页可写）</span>
+              <div class="card-h"><h3>入库基本信息</h3></div>
+              <div class="form-grid" style="padding:16px 24px 24px">
+                <div class="fld at" data-tip="f_asset" style="position:relative"><label><span class="req">*</span>资产编号</label>
+                  <input class="input" id="f_asset" readonly placeholder="—" style="background:#F3F4F6"><span class="desc">说明：根据乾链流水号带出 · 只读</span></div>
+                <div class="fld"><label>企业名称</label><input class="input" id="f_ent" readonly placeholder="—" style="background:#F3F4F6"><span class="desc">随货主带出 · 只读</span></div>
+                <div class="fld at" data-tip="f_core" style="position:relative"><label><span class="req">*</span>核心企业</label>
+                  <select class="select" id="f_core" disabled><option value="">—</option></select>
+                  <span class="desc">说明：根据乾链流水号带出 · 只读</span></div>
+                <div class="fld at" data-tip="f_op" style="position:relative"><label>入库人</label>
+                  <input class="input" id="f_op" readonly placeholder="—" style="background:#F3F4F6"><span class="desc">原型示例为企业名称（L1 §13-6 待确认）</span></div>
+                <div class="fld at" data-tip="f_owner" style="position:relative"><label><span class="req">*</span>货主</label>
+                  <select class="select" id="f_owner" disabled style="background:#F3F4F6"><option value="">请选择</option></select>
+                  <span class="desc">说明：数据源：企业用户</span></div>
+                <div class="fld at" data-tip="f_wh" style="position:relative"><label>监管仓库</label>
+                  <select class="select" id="f_wh" disabled style="background:#F3F4F6"><option value="">请选择</option></select></div>
+                <div class="fld"><label>监管方</label><input class="input" id="f_sup" readonly placeholder="—" style="background:#F3F4F6"><span class="desc">随监管仓库带出 · 只读</span></div>
+              </div>
+            </div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb new">E: StockInItem（本模块拥有 · 本页可写 · 1─N）</span>
+              <div class="card-h"><h3>入库明细信息</h3><span style="font-size:12px;color:var(--t3)">SKU 随计划单带出 · 数量默认取计划数量、允许编辑 · 批次号/库位入库时补录</span></div>
+              <div class="tblwrap" style="padding:16px 24px 0">
+                <table class="tbl" id="itemTbl" style="border:1px solid var(--line)">
+                  <thead><tr><th class="at" data-tip="i_sku">*SKU编号</th><th>*SKU名称</th><th class="at" data-tip="i_cat">*品类</th><th class="r at" data-tip="i_qty">入库数量(计量)*</th><th>*计量单位</th><th class="at" data-tip="i_batch">批次号</th><th class="at" data-tip="i_loc">库位</th></tr></thead>
+                  <tbody id="itemBody"></tbody>
+                  <tfoot><tr class="at" data-tip="i_total" style="position:relative"><td colspan="3" style="text-align:center;font-weight:600;color:var(--t1);background:#F8FAFC">合计</td><td class="num" id="itemTotal" colspan="4" style="text-align:center;font-weight:600;color:var(--t1);background:#F8FAFC">—</td></tr></tfoot>
+                </table>
+              </div>
+                          </div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb new">E: StockInAttachment（本模块拥有 · 本页可写 · 1─N）</span>
+              <div class="card-h"><h3>入库附件</h3></div>
+              <div style="padding:16px 24px 24px">
+                <div class="fld at" data-tip="f_file" style="position:relative;gap:4px"><label style="color:var(--primary)">上传</label>
+                  <input type="file" id="f_file" multiple style="font-size:12px;color:var(--t3)"><span class="err">附件不符合限制</span>
+                  <span class="desc">pdf/jpg/jpeg/png/xlsx/doc/docx，单个 ≤20MB，最多 10 个</span></div>
+                <div id="fileList" style="margin-top:8px;font-size:12px;color:var(--t2)"></div>
+              </div>
+            </div>
+            <div class="form-actions" style="border-top:none;justify-content:center;gap:48px">
+              <button class="btn plain" id="btnCancel" style="min-width:120px">取消</button>
+              <button class="btn primary lg at r" data-tip="b_submit" id="btnSubmit" style="position:relative;min-width:120px">确定</button>
+            </div>
+          </div>
+
+          <!-- ==================== 页面3：入库详情（O03-F03） ==================== -->
+          <div class="page" id="page-detail" style="display:none">
+            <div class="ptitle"><h2>入库详情</h2></div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb own">E: StockInOrder（本模块拥有 · 本页只读）</span>
+              <div class="card-h"><h3>乾链系统信息</h3></div>
+              <div class="kv-grid" style="padding:16px 24px 24px">
+                <div class="kv at" data-tip="dt_plan" style="position:relative"><span class="k">*关联入库单号</span><span class="v num" id="dv_plan"></span></div>
+                <div class="kv"><span class="k">实际入库单号</span><span class="v num" id="dv_no"></span></div>
+                <div class="kv at" data-tip="dt_type" style="position:relative"><span class="k">入库类型</span><span class="v" id="dv_type"></span></div>
+                <div class="kv at" data-tip="dt_push" style="position:relative"><span class="k">*乾链推送时间</span><span class="v num" id="dv_push"></span></div>
+                <div class="kv"><span class="k">*乾链资产流水号</span><span class="v num" id="dv_flow"></span></div>
+                <div class="kv"><span class="k">*产业项目</span><span class="v" id="dv_proj"></span></div>
+              </div>
+            </div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb own">E: StockInOrder（本模块拥有 · 本页只读）</span>
+              <div class="card-h"><h3>入库基本信息</h3></div>
+              <div class="kv-grid" style="padding:16px 24px 24px">
+                <div class="kv"><span class="k">*资产编号</span><span class="v" id="dv_asset"></span></div>
+                <div class="kv"><span class="k">企业名称</span><span class="v" id="dv_ent"></span></div>
+                <div class="kv"><span class="k">*核心企业</span><span class="v" id="dv_core"></span></div>
+                <div class="kv"><span class="k">入库人</span><span class="v" id="dv_op"></span></div>
+                <div class="kv"><span class="k">*货主</span><span class="v" id="dv_owner"></span></div>
+                <div class="kv at" data-tip="dt_wh" style="position:relative"><span class="k">监管仓库</span><span class="v" id="dv_wh"></span></div>
+                <div class="kv"><span class="k">监管方</span><span class="v" id="dv_sup"></span></div>
+              </div>
+            </div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb new">E: StockInItem（本模块拥有 · 只读）</span>
+              <div class="card-h"><h3>入库明细信息</h3></div>
+              <div class="tblwrap" style="padding:16px 24px 0">
+                <table class="tbl" style="border:1px solid var(--line)">
+                  <thead><tr><th>*SKU编号</th><th>*SKU名称</th><th>*品类</th><th class="r">入库数量(计量)*</th><th>*计量单位</th><th>批次号</th><th>库位</th></tr></thead>
+                  <tbody id="dv_items"></tbody>
+                  <tfoot><tr><td colspan="3" style="text-align:center;font-weight:600;color:var(--t1);background:#F8FAFC">合计</td><td class="num" id="dv_total" colspan="4" style="text-align:center;font-weight:600;color:var(--t1);background:#F8FAFC"></td></tr></tfoot>
+                </table>
+              </div>
+            </div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb new">E: StockInAttachment（本模块拥有 · 只读）</span>
+              <div class="card-h"><h3>入库附件</h3></div>
+              <div style="padding:16px 24px 24px" id="dv_files"></div>
+            </div>
+          </div>
+
+          <!-- ==================== 页面4：出库列表（O03-F04） ==================== -->
+          <div class="page" id="page-outlist" style="display:none">
+            <div class="ptitle"><h2>库存管理-实际出库列表</h2></div>
+            <div class="card">
+              <div class="filters anno-frame" id="outFilterBox" style="position:relative">
+                <span class="entb">View: StockOutListItem（查询投影）</span>
+                <div class="fitem at" data-tip="oq_no"><label style="width:auto">实际出库单号:</label><input class="input" id="oq_no"></div>
+                <div class="fitem at" data-tip="oq_ent"><label style="width:auto">企业名称:</label><input class="input" id="oq_ent"></div>
+                <div class="fitem at" data-tip="oq_asset"><label style="width:auto">资产编号:</label><input class="input" id="oq_asset"></div>
+                                <div style="display:flex;gap:12px;margin-left:8px">
+                  <button class="btn primary at" data-tip="ob_search" id="obtnSearch">搜索</button>
+                  <button class="btn primary at" data-tip="ob_reset" id="obtnReset" style="background:#1668DC">重置</button>
+                </div>
+              </div>
+              <div style="padding:4px 24px 16px;position:relative"><button class="btn primary at" data-tip="ob_new" id="obtnNew">＋新增实际出库</button></div>
+              <div class="tblwrap" style="margin-top:8px;position:relative" id="outListWrap">
+                <table class="tbl">
+                  <thead><tr>
+                    <th>序号</th><th class="at" data-tip="oc_no">实际出库单号</th><th>企业名称</th><th>核心企业</th><th>产业项目</th>
+                    <th>计划出库单号</th><th>资产编号<br>(标识)</th><th class="at" data-tip="oc_type">出库类型</th><th>监管仓库</th><th class="at" data-tip="oc_time">出库时间</th><th style="text-align:right">操作</th>
+                  </tr></thead>
+                  <tbody id="outBody"></tbody>
+                </table>
+              </div>
+              <div class="pager at" data-tip="ob_pager" id="outPager">
+                <div class="lft" id="opgInfo"></div>
+                <div class="pages" id="opgBtns"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== 页面5：出库详情（O03-F05） ==================== -->
+          <div class="page" id="page-outdetail" style="display:none">
+            <div class="ptitle"><h2>出库详情</h2></div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb">E: AssetFlow（O01 乾链系统 · 跨模块只读引用）</span>
+              <div class="card-h"><h3>乾链系统信息</h3></div>
+              <div class="kv-grid" style="padding:16px 24px 24px">
+                <div class="kv at" data-tip="od_plan" style="position:relative"><span class="k">*关联计划出库单号</span><span class="v num" id="ov_plan"></span></div>
+                <div class="kv"><span class="k">实际出库单号</span><span class="v num" id="ov_no"></span></div>
+                <div class="kv at" data-tip="od_type" style="position:relative"><span class="k">出库类型</span><span class="v" id="ov_type"></span></div>
+                <div class="kv at" data-tip="od_push" style="position:relative"><span class="k">*乾链推送时间</span><span class="v num" id="ov_push"></span></div>
+                <div class="kv"><span class="k">*H5申请提货流水号</span><span class="v num" id="ov_flow"></span></div>
+                <div class="kv"><span class="k">*产业项目</span><span class="v" id="ov_proj"></span></div>
+              </div>
+            </div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb own">E: StockOutOrder（本模块拥有 · 本页只读）</span>
+              <div class="card-h"><h3>出库基本信息</h3></div>
+              <div class="kv-grid" style="padding:16px 24px 24px">
+                <div class="kv"><span class="k">*资产编号</span><span class="v" id="ov_asset"></span></div>
+                <div class="kv at" data-tip="od_wh" style="position:relative"><span class="k">监管仓库</span><span class="v" id="ov_wh"></span></div>
+                <div class="kv"><span class="k">企业名称</span><span class="v" id="ov_ent"></span></div>
+                <div class="kv"><span class="k">监管方</span><span class="v" id="ov_sup"></span></div>
+                <div class="kv"><span class="k">*核心企业</span><span class="v" id="ov_core"></span></div>
+              </div>
+            </div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb new">E: StockOutItem（本模块拥有 · 只读）</span>
+              <div class="card-h"><h3>出库明细信息</h3></div>
+              <div class="tblwrap" style="padding:16px 24px 0">
+                <table class="tbl" style="border:1px solid var(--line)">
+                  <thead><tr><th>*SKU编号</th><th>*SKU名称</th><th>*品类</th><th class="r at" data-tip="od_qty" style="position:relative">出库数量(计量)*</th><th>*计量单位</th><th>批次号</th><th>库位</th></tr></thead>
+                  <tbody id="ov_items"></tbody>
+                  <tfoot><tr class="at" data-tip="od_total" style="position:relative"><td colspan="3" style="text-align:center;font-weight:600;color:var(--t1);background:#F8FAFC">合计</td><td class="num" id="ov_total" colspan="4" style="text-align:center;font-weight:600;color:var(--t1);background:#F8FAFC"></td></tr></tfoot>
+                </table>
+              </div>
+            </div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb new">E: StockOutAttachment（本模块拥有 · 只读）</span>
+              <div class="card-h at" data-tip="od_files" style="position:relative"><h3>出库附件</h3></div>
+              <div style="padding:16px 24px 24px;display:flex;gap:16px" id="ov_files"></div>
+            </div>
+          </div>
+
+          <!-- ==================== 页面6：库存台账（O03-F06 暂定） ==================== -->
+          <div class="page" id="page-h5pick" style="display:none">
+            <div class="ptitle"><h2>库存管理-H5提货列表</h2></div>
+            <div class="card">
+              <div class="filters anno-frame" id="h5PickFilterBox" style="position:relative">
+                <span class="entb">View: H5PickupListItem（查询投影 · 数据源 H01 融资端 H5 提货申请）</span>
+                <div class="fitem at" data-tip="hp_no"><label style="width:auto">提货流水号:</label><input class="input" id="hp_no"></div>
+                <div class="fitem at" data-tip="hp_ent"><label style="width:auto">企业名称:</label><input class="input" id="hp_ent"></div>
+                <div class="fitem at" data-tip="hp_stat"><label style="width:auto">提货状态:</label>
+                  <select class="select" id="hp_status" style="width:120px"><option value="">全部</option><option>未出库</option><option>已出库</option></select>
+                </div>
+                <div style="display:flex;gap:12px;margin-left:8px">
+                  <button class="btn primary at" data-tip="hp_search" id="hpbtnSearch">搜索</button>
+                  <button class="btn primary at" data-tip="hp_reset" id="hpbtnReset" style="background:#1668DC">重置</button>
+                </div>
+              </div>
+              <div class="l-note at" data-tip="hp_note" style="position:relative">H5提货申请由融资企业在融资端 H5（H01）发起并推送至平台，本列表只读承接，状态跟踪提货是否完成出库：新增计划出库（O03-F10）承接时仅回写关联计划出库单号，状态仍=未出库；实际出库完成（O03-F05 推送 / O03-F11 手工新增）后状态自动变为"已出库"（2026-12-14 裁决，待评审）</div>
+              <div class="tblwrap" style="margin-top:8px;position:relative" id="h5PickWrap">
+                <table class="tbl">
+                  <thead><tr>
+                    <th>序号</th><th class="at" data-tip="hp_no">提货流水号</th><th>企业名称</th><th>产业项目</th>
+                    <th>资产编号<br>(标识)</th><th>核心企业</th><th class="at" data-tip="hp_time">申请时间</th>
+                    <th class="at" data-tip="hp_stat">提货状态</th><th>操作</th>
+                  </tr></thead>
+                  <tbody id="h5PickBody"></tbody>
+                </table>
+              </div>
+              <div class="pgr">
+                <span id="hppgInfo">共 0 条记录　每页显示 10 条</span>
+                <div class="pgbtns" id="hppgBtns"></div>
+              </div>
+            </div>
+          </div>
+          <div class="page" id="page-h5pickdetail" style="display:none">
+            <div class="ptitle"><h2>库存管理-H5提货详情</h2></div>
+            <div class="card">
+              <div class="tblwrap" style="position:relative" id="h5PickDtlWrap">
+                <table class="tbl kv-tbl">
+                  <thead><tr><th colspan="2">系统信息</th></tr></thead>
+                  <tbody>
+                    <tr><td class="kv"><span class="k">*提货流水号</span></td><td class="v num" id="hd_no"></td></tr>
+                    <tr><td class="kv"><span class="k">*申请时间</span></td><td class="v num" id="hd_time"></td></tr>
+                    <tr><td class="kv"><span class="k">*产业项目</span></td><td class="v" id="hd_proj"></td></tr>
+                    <tr><td class="kv"><span class="k">*资产编号(标识)</span></td><td class="v num" id="hd_asset"></td></tr>
+                    <tr><td class="kv"><span class="k">*核心企业</span></td><td class="v" id="hd_core"></td></tr>
+                  </tbody>
+                  <thead><tr><th colspan="2">提货基本信息</th></tr></thead>
+                  <tbody>
+                    <tr><td class="kv"><span class="k">*企业名称</span></td><td class="v" id="hd_ent"></td></tr>
+                    <tr><td class="kv"><span class="k">*监管仓库</span></td><td class="v" id="hd_wh"></td></tr>
+                    <tr><td class="kv"><span class="k">*提货状态</span></td><td class="v" id="hd_status"></td></tr>
+                    <tr><td class="kv"><span class="k">关联计划出库单号</span></td><td class="v num" id="hd_plan"></td></tr>
+                  </tbody>
+                </table>
+                <table class="tbl" style="margin-top:12px">
+                  <thead><tr><th>序号</th><th>SKU编号</th><th>SKU名称</th><th>批次号</th><th>品类</th><th>申请提货数量(计量)</th><th>计量单位</th></tr></thead>
+                  <tbody id="h5PickDtlBody"></tbody>
+                </table>
+                <div style="margin-top:16px"><button class="btn" onclick="show('h5pick');renderH5Pick()">返回列表</button></div>
+              </div>
+            </div>
+          </div>
+          <div class="page" id="page-ledger" style="display:none">
+            <div class="ptitle"><h2>库存管理-出入库台账</h2></div>
+            <div class="card">
+              <div class="filters anno-frame" id="ledgerFilterBox" style="position:relative">
+                <span class="entb">View: StockLedgerItem（查询投影 · 实时汇总）</span>
+                <div class="fitem at" data-tip="lq_ent"><label style="width:auto">融资企业：</label><input class="input" id="lq_ent" style="width:110px"></div>
+                <div class="fitem at" data-tip="lq_asset"><label style="width:auto">资产编号：</label><input class="input" id="lq_asset" style="width:110px"></div>
+                <div style="display:flex;gap:12px;margin-left:auto">
+                  <button class="btn primary at" data-tip="lb_search" id="lbtnSearch">搜索</button>
+                  <button class="btn primary at" data-tip="lb_reset" id="lbtnReset" style="background:#1668DC">重置</button>
+                </div>
+              </div>
+              <div class="l-note at" data-tip="l_note" style="position:relative">质押数量、已解押、在押、解押可用、可提库存 5 列已隐藏（2026-12-14 裁决，质押/解押口径见「解质押台账」页）</div>
+              <div class="tblwrap" id="ledgerWrap" style="position:relative">
+                <table class="tbl lg-tbl">
+                  <thead><tr>
+                    <th class="fz fz1">融资企业</th><th class="fz fz2">资产编号</th><th>仓库名称</th><th>库位</th><th class="fz fz3">SKU编号</th><th class="fz fz4">SKU名称</th><th>批次号</th><th>计量<br>单位</th><th class="r c-in at" data-tip="lc_total" style="position:relative">资产总数量<span class="info" title="资产总数量 = 已入库 + 未入库">?</span></th>
+                    <th class="r c-in at" data-tip="lc_in" style="position:relative">已入库</th><th class="r c-in at" data-tip="lc_notin" style="position:relative">未入库<span class="info" title="未入库 = 资产总数量 − 已入库">?</span></th><th class="r c-in at" data-tip="lc_inavail" style="position:relative">入库可用<span class="info" title="入库可用 = 已入库 − 已出库 − 出库在途">?</span></th>
+                    <th class="r c-out at" data-tip="lc_transit" style="position:relative">出库在途</th><th class="r c-out at" data-tip="lc_out" style="position:relative">已出库<span class="info" title="已出库 = 已生成出库单的明细数量合计">?</span></th>
+                    
+                  </tr></thead>
+                  <tbody id="ledgerBody"></tbody>
+                </table>
+              </div>
+              <div class="pager at" data-tip="l_pager">
+                <div class="lft" id="lpgInfo">共 1页/6条数据</div>
+                <div class="pages" id="lpgBtns"></div>
+                <div class="pg-right">
+                  <span style="color:var(--t3);font-size:12px">每页</span>
+                  <select class="select at" data-tip="l_psize" id="lpageSize" style="width:70px;height:28px"><option>10</option><option>20</option><option>50</option><option>100</option></select>
+                  <span style="color:var(--t3);font-size:12px">条</span>
+                  <span style="color:var(--t3);font-size:12px;margin-left:12px">跳至</span>
+                  <input class="input at" data-tip="l_jump" id="ljump" style="width:46px;height:28px;text-align:center" value="1">
+                  <span style="color:var(--t3);font-size:12px">页</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="page" id="page-relledger" style="display:none">
+            <div class="ptitle"><h2>库存管理-解质押台账</h2></div>
+            <div class="card">
+              <div class="filters anno-frame" id="relLedgerFilterBox" style="position:relative">
+                <span class="entb">View: PledgeLedgerItem（查询投影 · 实时汇总）</span>
+                <div class="fitem at" data-tip="lq_ent"><label style="width:auto">融资企业：</label><input class="input" id="lq2_ent" style="width:110px"></div>
+                <div class="fitem at" data-tip="lq_asset"><label style="width:auto">资产编号：</label><input class="input" id="lq2_asset" style="width:110px"></div>
+                <div style="display:flex;gap:12px;margin-left:auto">
+                  <button class="btn primary at" data-tip="lb_search" id="lbtn2Search">搜索</button>
+                  <button class="btn primary at" data-tip="lb_reset" id="lbtn2Reset" style="background:#1668DC">重置</button>
+                </div>
+              </div>
+              <div class="l-note at" data-tip="l_note" style="position:relative">融资企业、资产编号、SKU编号、SKU名称支持冻结列</div>
+              <div class="tblwrap" id="relLedgerWrap" style="position:relative">
+                <table class="tbl lg-tbl">
+                  <thead><tr>
+                    <th class="fz fz1">融资企业</th><th class="fz fz2">资产编号</th><th class="fz fz3">SKU编号</th><th class="fz fz4">SKU名称</th><th>计量<br>单位</th><th class="r c-in at" data-tip="lc_total" style="position:relative">资产总数量<span class="info" title="资产总数量 = 已入库 + 未入库">?</span></th>
+                    
+                    
+                    <th class="r c-pl at" data-tip="lc_pledge" style="position:relative">质押数量</th><th class="r c-pl at" data-tip="lc_released" style="position:relative">已解押</th><th class="r c-pl at" data-tip="lc_holding" style="position:relative">在押<span class="info" title="在押 = 质押数量 − 已解押">?</span></th><th class="r c-pl at" data-tip="lc_relavail" style="position:relative">解押可用<span class="info" title="解押可用 = 已解押 − 已出库 − 出库在途">?</span></th>
+                  </tr></thead>
+                  <tbody id="relLedgerBody"></tbody>
+                </table>
+              </div>
+              <div class="pager at" data-tip="l_pager">
+                <div class="lft" id="lpg2Info">共 1页/6条数据</div>
+                <div class="pages" id="lpg2Btns"></div>
+                <div class="pg-right">
+                  <span style="color:var(--t3);font-size:12px">每页</span>
+                  <select class="select at" data-tip="l_psize" id="lpageSize2" style="width:70px;height:28px"><option>10</option><option>20</option><option>50</option><option>100</option></select>
+                  <span style="color:var(--t3);font-size:12px">条</span>
+                  <span style="color:var(--t3);font-size:12px;margin-left:12px">跳至</span>
+                  <input class="input at" data-tip="l_jump" id="ljump2" style="width:46px;height:28px;text-align:center" value="1">
+                  <span style="color:var(--t3);font-size:12px">页</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          
+<!-- ==================== 页面7：计划入库列表（O03-F07 · 2026-12-10 新增） ==================== -->
+          <div class="page" id="page-planin" style="display:none">
+            <div class="ptitle"><h2>库存管理-计划入库列表</h2></div>
+            <div class="card">
+              <div class="filters anno-frame" id="planInFilterBox" style="position:relative">
+                <span class="entb">View: PlanStockInListItem（查询投影 · 字段同构 StockInOrder）</span>
+                <div class="fitem at" data-tip="pq_no"><label style="width:auto">计划入库单号:</label><input class="input" id="pq_no"></div>
+                <div class="fitem at" data-tip="pq_ent"><label style="width:auto">企业名称:</label><input class="input" id="pq_ent"></div>
+                <div class="fitem at" data-tip="pq_asset"><label style="width:auto">资产编号:</label><input class="input" id="pq_asset"></div>
+                <div class="fitem at" data-tip="pq_status"><label style="width:auto">计划入库状态:</label>
+                  <select class="select" id="pq_status" style="width:100px"><option value="">全部</option><option>待入库</option><option>已入库</option></select>
+                </div>
+                <div style="display:flex;gap:12px;margin-left:8px">
+                  <button class="btn primary at" data-tip="pb_search" id="pbtnSearch">搜索</button>
+                  <button class="btn primary at" data-tip="pb_reset" id="pbtnReset" style="background:#1668DC">重置</button>
+                </div>
+              </div>
+              <div style="padding:4px 24px 16px;position:relative"><button class="btn primary at" data-tip="pb_new" id="pbtnNew">＋新增计划入库</button></div>
+              <div class="l-note at" data-tip="p_note" style="position:relative">计划入库单由乾链推送或平台手工补录生成（新增后状态=待入库），实际入库单承接成功后自动回写为已入库并关联实际单</div>
+              <div class="tblwrap" style="margin-top:8px;position:relative" id="planInWrap">
+                <table class="tbl">
+                  <thead><tr>
+                    <th>序号</th><th class="at" data-tip="pc_no">计划入库单号</th><th>企业名称</th><th>核心企业</th><th>产业项目</th>
+                    <th>资产编号<br>(标识)</th><th class="at" data-tip="pc_type">入库类型</th><th>货权人</th><th>入库人</th><th>监管仓库</th>
+                    <th class="at" data-tip="pc_status">计划入库状态</th><th class="at" data-tip="pc_time">计划入库时间</th><th style="text-align:right" class="at" data-tip="pc_act">操作</th>
+                  </tr></thead>
+                  <tbody id="planInBody"></tbody>
+                </table>
+              </div>
+              <div class="pager at" data-tip="pb_pager" id="planInPager">
+                <div class="lft" id="ppgInfo"></div>
+                <div class="pages" id="ppgBtns"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== 页面8：计划出库列表（O03-F08 · 2026-12-10 新增） ==================== -->
+          <div class="page" id="page-planout" style="display:none">
+            <div class="ptitle"><h2>库存管理-计划出库列表</h2></div>
+            <div class="card">
+              <div class="filters anno-frame" id="planOutFilterBox" style="position:relative">
+                <span class="entb">View: PlanStockOutListItem（查询投影 · 字段同构 StockOutOrder）</span>
+                <div class="fitem at" data-tip="pn_no"><label style="width:auto">计划出库单号:</label><input class="input" id="pn_no"></div>
+                <div class="fitem at" data-tip="pn_ent"><label style="width:auto">企业名称:</label><input class="input" id="pn_ent"></div>
+                <div class="fitem at" data-tip="pn_asset"><label style="width:auto">资产编号:</label><input class="input" id="pn_asset"></div>
+                <div class="fitem at" data-tip="pn_status"><label style="width:auto">计划出库状态:</label>
+                  <select class="select" id="pn_status" style="width:100px"><option value="">全部</option><option>待出库</option><option>已出库</option></select>
+                </div>
+                <div style="display:flex;gap:12px;margin-left:8px">
+                  <button class="btn primary at" data-tip="pnb_search" id="pnbtnSearch">搜索</button>
+                  <button class="btn primary at" data-tip="pnb_reset" id="pnbtnReset" style="background:#1668DC">重置</button>
+                </div>
+              </div>
+              <div style="padding:4px 24px 16px;position:relative"><button class="btn primary at" data-tip="pnb_new" id="pnbtnNew">＋新增计划出库</button></div>
+              <div class="l-note at" data-tip="pn_note" style="position:relative">计划出库单由乾链推送（含 H5 提货触发）或平台手工补录生成（新增后状态=待出库），实际出库单承接成功后自动回写为已出库并关联实际单</div>
+              <div class="tblwrap" style="margin-top:8px;position:relative" id="planOutWrap">
+                <table class="tbl">
+                  <thead><tr>
+                    <th>序号</th><th class="at" data-tip="pc_no2">计划出库单号</th><th>企业名称</th><th>核心企业</th><th>产业项目</th>
+                    <th>资产编号<br>(标识)</th><th class="at" data-tip="pc_type2">出库类型</th><th>监管仓库</th>
+                    <th class="at" data-tip="pc_status2">计划出库状态</th><th class="at" data-tip="pc_time2">计划出库时间</th><th style="text-align:right" class="at" data-tip="pc_act2">操作</th>
+                  </tr></thead>
+                  <tbody id="planOutBody"></tbody>
+                </table>
+              </div>
+              <div class="pager at" data-tip="pnb_pager" id="planOutPager">
+                <div class="lft" id="pnpgInfo"></div>
+                <div class="pages" id="pnpgBtns"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== 页面9：新增计划入库（O03-F09 · 2026-12-10 新增） ==================== -->
+          <div class="page" id="page-planinnew" style="display:none">
+            <div class="ptitle"><h2>新增计划入库</h2></div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb">E: AssetFlow（O01 乾链系统 · 跨模块只读引用）</span>
+              <div class="card-h"><h3>乾链系统信息</h3></div>
+              <div class="form-grid" style="padding:16px 24px 24px">
+                <div id="fd_pi_plan" class="fld at" data-tip="pi_plan" style="position:relative"><label>计划入库单号</label>
+                  <input class="input num" id="pi_plan" readonly placeholder="—" style="background:#F3F4F6"><span class="desc">提交后由系统自动生成（前缀 JHRK 暂定）· 只读</span>
+                  <span class="desc">必填 · 计划单维度唯一（含实际入库单占用，L1 §13-30）</span></div>
+                <div id="fd_pi_type" class="fld at" data-tip="f_type" style="position:relative"><label>入库类型</label>
+                  <select class="select" id="pi_type"><option value="">请选择</option><option>采购入库</option><option>移库入库</option></select><span class="err">请选择入库类型</span>
+                  <span class="desc">说明：入库类型：字典</span></div>
+                <div id="fd_pi_push" class="fld"><label><span class="req">*</span>计划入库日期</label>
+                  <input class="input num" id="pi_push" placeholder="请输入，如 2019.01.06"><span class="err">请输入计划入库日期</span></div>
+                <div id="fd_pi_flow" class="fld at" data-tip="f_flow" style="position:relative"><label>乾链资产流水号</label>
+                  <select class="select" id="pi_flow"></select><span class="err">请选择乾链资产流水号</span>
+                  <span class="desc">说明：下拉，支持搜索，数据源——资产模块，选中带出要素与明细</span></div>
+                <div class="fld"><label><span class="req">*</span>产业项目</label>
+                  <select class="select" id="pi_proj" disabled><option value="">—</option></select><span class="desc">随流水号带出 · 只读</span></div>
+              </div>
+            </div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb own">E: PlanStockInOrder（乾链生成 · 平台补录可写）</span>
+              <div class="card-h"><h3>计划基本信息</h3></div>
+              <div class="form-grid" style="padding:16px 24px 24px">
+                <div id="fd_pi_asset" class="fld at" data-tip="f_asset" style="position:relative"><label><span class="req">*</span>资产编号</label>
+                  <input class="input" id="pi_asset" readonly placeholder="—" style="background:#F3F4F6"><span class="desc">说明：根据乾链流水号带出 · 只读</span></div>
+                <div class="fld"><label>企业名称</label><input class="input" id="pi_ent" readonly placeholder="—" style="background:#F3F4F6"><span class="desc">随乾链流水号/货主带出 · 只读</span></div>
+                <div id="fd_pi_core" class="fld at" data-tip="f_core" style="position:relative"><label><span class="req">*</span>核心企业</label>
+                  <select class="select" id="pi_core" disabled><option value="">—</option></select>
+                  <span class="desc">说明：根据乾链流水号带出 · 只读</span></div>
+                <div id="fd_pi_op" class="fld at" data-tip="f_op" style="position:relative"><label>入库人</label>
+                  <input class="input" id="pi_op" placeholder="请输入"><span class="err">请输入入库人</span><span class="desc">默认当前登录人，可修改（L1 §13-6）</span></div>
+                <div id="fd_pi_owner" class="fld at" data-tip="f_owner" style="position:relative"><label><span class="req">*</span>货主</label>
+                  <select class="select" id="pi_owner"><option value="">请选择</option></select><span class="err">请选择货主</span>
+                  <span class="desc">说明：数据源：企业用户（企业类型=核心企业或融资企业）</span></div>
+                <div class="fld at" data-tip="f_wh" style="position:relative"><label>监管仓库</label>
+                  <select class="select" id="pi_wh"><option value="">请选择</option></select></div>
+                <div class="fld"><label>监管方</label><input class="input" id="pi_sup" readonly placeholder="—" style="background:#F3F4F6"><span class="desc">随监管仓库带出 · 只读</span></div>
+              </div>
+            </div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb new">E: PlanStockInItem（同构 StockInItem · 随流水号带出只读）</span>
+              <div class="card-h"><h3>计划明细信息</h3><span style="font-size:12px;color:var(--t3)">根据乾链流水号带出 · 入库数量可修改（多次计划之和≤资产数量）</span></div>
+              <div class="tblwrap" style="padding:16px 24px 0">
+                <table class="tbl" style="border:1px solid var(--line)">
+                  <thead><tr><th class="at" data-tip="i_sku">*SKU编号</th><th>*SKU名称</th><th class="at" data-tip="i_cat">*品类</th><th class="r at" data-tip="i_qty">入库数量(计量)*</th><th>*计量单位</th></tr></thead>
+                  <tbody id="pi_items"></tbody>
+                  <tfoot><tr class="at" data-tip="i_total" style="position:relative"><td colspan="3" style="text-align:center;font-weight:600;color:var(--t1);background:#F8FAFC">合计</td><td class="num" id="pi_total" colspan="2" style="text-align:center;font-weight:600;color:var(--t1);background:#F8FAFC">—</td></tr></tfoot>
+                </table>
+              </div>
+            </div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb new">E: PlanStockInAttachment（同构 StockInAttachment · 本页可写）</span>
+              <div class="card-h"><h3>计划附件</h3></div>
+              <div style="padding:16px 24px 24px">
+                <div id="fd_pi_file" class="fld at" data-tip="f_file" style="position:relative;gap:4px"><label style="color:var(--primary)">上传</label>
+                  <input type="file" id="pi_file" multiple style="font-size:12px;color:var(--t3)"><span class="err">附件不符合限制</span>
+                  <span class="desc">pdf/jpg/jpeg/png/xlsx/doc/docx，单个 ≤20MB，最多 10 个</span></div>
+                <div id="pi_fileList" style="margin-top:8px;font-size:12px;color:var(--t2)"></div>
+              </div>
+            </div>
+            <div class="form-actions" style="border-top:none;justify-content:center;gap:48px">
+              <button class="btn plain" id="piCancel" style="min-width:120px">取消</button>
+              <button class="btn primary lg at r" data-tip="pi_submit" id="piSubmit" style="position:relative;min-width:120px">确定</button>
+            </div>
+          </div>
+
+          <!-- ==================== 页面10：新增计划出库（O03-F10 · 2026-12-10 新增） ==================== -->
+          <div class="page" id="page-planoutnew" style="display:none">
+            <div class="ptitle"><h2>新增计划出库</h2></div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb">E: AssetFlow（O01 乾链系统 · 跨模块只读引用）</span>
+              <div class="card-h"><h3>乾链系统信息</h3></div>
+              <div class="form-grid" style="padding:16px 24px 24px">
+                <div id="fd_po_plan" class="fld at" data-tip="po_plan" style="position:relative"><label>计划出库单号</label>
+                  <input class="input num" id="po_plan" readonly placeholder="—" style="background:#F3F4F6"><span class="desc">提交后由系统自动生成（前缀 JHCK 暂定）· 只读</span>
+                  <span class="desc">必填 · 计划单维度唯一（含实际出库单占用，L1 §13-30）</span></div>
+                <div id="fd_po_type" class="fld at" data-tip="po_type" style="position:relative"><label>出库类型</label>
+                  <select class="select" id="po_type"><option value="">请选择</option><option>正常出库</option><option>移库出库</option></select><span class="err">请选择出库类型</span>
+                  <span class="desc">说明：出库类型：字典</span></div>
+                <div id="fd_po_push" class="fld"><label><span class="req">*</span>计划出库日期</label>
+                  <input class="input num" id="po_push" readonly placeholder="—" style="background:#F3F4F6"><span class="err">请选择H5申请提货流水号带出计划出库日期</span><span class="desc">随 H5申请提货流水号带出 · 只读</span></div>
+                <div id="fd_po_flow" class="fld at" data-tip="po_flow" style="position:relative"><label>H5申请提货流水号</label>
+                  <select class="select" id="po_flow"></select><span class="err">请选择H5申请提货流水号</span>
+                  <span class="desc">说明：下拉，支持搜索，数据源——资产模块，选中带出要素与明细</span></div>
+                <div class="fld"><label><span class="req">*</span>产业项目</label>
+                  <select class="select" id="po_proj" disabled><option value="">—</option></select><span class="desc">随流水号带出 · 只读</span></div>
+              </div>
+            </div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb own">E: PlanStockOutOrder（乾链生成 · 平台补录可写）</span>
+              <div class="card-h"><h3>计划出库基本信息</h3></div>
+              <div class="form-grid" style="padding:16px 24px 24px">
+                <div id="fd_po_asset" class="fld at" data-tip="f_asset" style="position:relative"><label><span class="req">*</span>资产编号</label>
+                  <input class="input" id="po_asset" readonly placeholder="—" style="background:#F3F4F6"><span class="desc">说明：根据乾链流水号带出 · 只读</span></div>
+                <div id="fd_po_owner" class="fld at" data-tip="po_owner" style="position:relative"><label><span class="req">*</span>货主</label>
+                  <input class="input" id="po_owner" readonly placeholder="—" style="background:#F3F4F6"><span class="err">请选择H5申请提货流水号带出货主</span>
+                  <span class="desc">随 H5申请提货流水号带出（融资企业）· 只读</span></div>
+                <div class="fld"><label>企业名称</label><input class="input" id="po_ent" readonly placeholder="—" style="background:#F3F4F6"><span class="desc">随 H5申请提货流水号带出（融资企业）· 只读</span></div>
+                <div id="fd_po_core" class="fld at" data-tip="f_core" style="position:relative"><label><span class="req">*</span>核心企业</label>
+                  <select class="select" id="po_core" disabled><option value="">—</option></select>
+                  <span class="desc">说明：根据乾链流水号带出 · 只读</span></div>
+                <div class="fld at" data-tip="f_wh" style="position:relative"><label>监管仓库</label>
+                  <input class="input" id="po_wh" readonly placeholder="—" style="background:#F3F4F6"><span class="desc">说明：根据 H5提货流水号自动带出 · 只读（2026-12-14 裁决）</span></div>
+                <div class="fld"><label>监管方</label><input class="input" id="po_sup" readonly placeholder="—" style="background:#F3F4F6"><span class="desc">随监管仓库带出 · 只读</span></div>
+              </div>
+            </div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb new">E: PlanStockOutItem（同构 StockOutItem · 随 H5提货流水号带出只读）</span>
+              <div class="card-h"><h3>计划明细信息</h3><span style="font-size:12px;color:var(--t3)">根据 H5提货流水号带出 · 只读</span></div>
+              <div class="tblwrap" style="padding:16px 24px 0">
+                <table class="tbl" style="border:1px solid var(--line)">
+                  <thead><tr><th class="at" data-tip="i_sku">*SKU编号</th><th>*SKU名称</th><th class="at" data-tip="i_cat">*品类</th><th class="r at" data-tip="od_qty">出库数量(计量)*</th><th>*计量单位</th></tr></thead>
+                  <tbody id="po_items"></tbody>
+                  <tfoot><tr class="at" data-tip="od_total" style="position:relative"><td colspan="3" style="text-align:center;font-weight:600;color:var(--t1);background:#F8FAFC">合计</td><td class="num" id="po_total" colspan="2" style="text-align:center;font-weight:600;color:var(--t1);background:#F8FAFC">—</td></tr></tfoot>
+                </table>
+              </div>
+            </div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb new">E: PlanStockOutAttachment（同构 StockOutAttachment · 本页可写）</span>
+              <div class="card-h"><h3>计划附件</h3></div>
+              <div style="padding:16px 24px 24px">
+                <div id="fd_po_file" class="fld at" data-tip="f_file" style="position:relative;gap:4px"><label style="color:var(--primary)">上传</label>
+                  <input type="file" id="po_file" multiple style="font-size:12px;color:var(--t3)"><span class="err">附件不符合限制</span>
+                  <span class="desc">pdf/jpg/jpeg/png/xlsx/doc/docx，单个 ≤20MB，最多 10 个</span></div>
+                <div id="po_fileList" style="margin-top:8px;font-size:12px;color:var(--t2)"></div>
+              </div>
+            </div>
+            <div class="form-actions" style="border-top:none;justify-content:center;gap:48px">
+              <button class="btn plain" id="poCancel" style="min-width:120px">取消</button>
+              <button class="btn primary lg at r" data-tip="po_submit" id="poSubmit" style="position:relative;min-width:120px">确定</button>
+            </div>
+          </div>
+
+          <!-- ==================== 页面11：新增实际出库（O03-F11 · 2026-12-11 新增） ==================== -->
+          <div class="page" id="page-outnew" style="display:none">
+            <div class="ptitle"><h2>新增实际出库</h2></div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb">E: AssetFlow（O01 乾链系统 · 跨模块只读引用）</span>
+              <div class="card-h"><h3>乾链系统信息</h3></div>
+              <div class="form-grid" style="padding:16px 24px 24px">
+                <div id="fd_on_plan" class="fld at" data-tip="on_plan" style="position:relative"><label><span class="req">*</span>关联计划出库单号</label>
+                  <select class="select" id="on_plan"></select><span class="err">请选择关联计划出库单号</span>
+                  <span class="desc">说明：下拉，数据源——计划出库列表（O03-F08）；选中后带出效果同 H5申请提货流水号（2026-12-14 裁决，原只读带出作废）</span></div>
+                <div id="fd_on_type" class="fld at" data-tip="po_type" style="position:relative"><label><span class="req">*</span>出库类型</label>
+                  <select class="select" id="on_type"><option value="">请选择</option><option>正常出库</option><option>移库出库</option></select><span class="err">请选择出库类型</span>
+                  <span class="desc">说明：出库类型：字典</span></div>
+                <div id="fd_on_push" class="fld"><label><span class="req">*</span>乾链推送时间</label>
+                  <input class="input num" id="on_push" readonly placeholder="—" style="background:#F3F4F6"><span class="desc">随 H5申请提货流水号带出 · 只读</span></div>
+                <div id="fd_on_flow" class="fld" style="position:relative"><label>H5申请提货流水号</label>
+                  <input class="input num" id="on_flow" readonly placeholder="—" style="background:#F3F4F6">
+                  <span class="desc">说明：随关联计划出库单号自动带出 · 只读（2026-12-14 裁决，原下拉选择作废）</span></div>
+                <div class="fld"><label><span class="req">*</span>产业项目</label>
+                  <select class="select" id="on_proj" disabled><option value="">—</option></select><span class="desc">随流水号带出 · 只读</span></div>
+              </div>
+            </div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb own">E: StockOutOrder（本模块拥有 · 本页可写）</span>
+              <div class="card-h"><h3>出库基本信息</h3></div>
+              <div class="form-grid" style="padding:16px 24px 24px">
+                <div id="fd_on_asset" class="fld at" data-tip="f_asset" style="position:relative"><label><span class="req">*</span>资产编号</label>
+                  <input class="input" id="on_asset" readonly placeholder="—" style="background:#F3F4F6"><span class="desc">说明：根据乾链流水号带出 · 只读</span></div>
+                <div class="fld at" data-tip="po_owner" style="position:relative"><label><span class="req">*</span>货主</label>
+                  <input class="input" id="on_owner" readonly placeholder="—" style="background:#F3F4F6"><span class="desc">随 H5申请提货流水号带出（融资企业）· 只读</span></div>
+                <div class="fld"><label>企业名称</label><input class="input" id="on_ent" readonly placeholder="—" style="background:#F3F4F6"><span class="desc">随 H5申请提货流水号带出（融资企业）· 只读</span></div>
+                <div id="fd_on_core" class="fld at" data-tip="f_core" style="position:relative"><label><span class="req">*</span>核心企业</label>
+                  <select class="select" id="on_core" disabled><option value="">—</option></select>
+                  <span class="desc">说明：根据乾链流水号带出 · 只读</span></div>
+                <div id="fd_on_op" class="fld at" data-tip="o_op" style="position:relative"><label>出库人</label>
+                  <input class="input num" id="on_op" readonly style="background:#F3F4F6"></div>
+                <div class="fld at" data-tip="f_wh" style="position:relative"><label>监管仓库</label>
+                  <input class="input num" id="on_wh" readonly placeholder="—" style="background:#F3F4F6"><span class="desc">说明：随关联计划出库单号自动带出 · 只读（2026-12-14 裁决，原下拉选择作废）</span></div>
+                <div class="fld"><label>监管方</label><input class="input" id="on_sup" readonly placeholder="—" style="background:#F3F4F6"><span class="desc">随监管仓库带出 · 只读</span></div>
+              </div>
+            </div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb new">E: StockOutItem（本模块拥有 · 本页可写 · 1─N）</span>
+              <div class="card-h"><h3>出库明细信息</h3><span style="font-size:12px;color:var(--t3)">批次号由系统按批次创建时间自动顺序拆分 · 库位出库时补录</span></div>
+              <div class="tblwrap" style="padding:16px 24px 0">
+                <table class="tbl" style="border:1px solid var(--line)">
+                  <thead><tr><th class="at" data-tip="i_sku">*SKU编号</th><th>*SKU名称</th><th class="at" data-tip="i_cat">*品类</th><th class="r at" data-tip="od_qty">出库数量(计量)*</th><th>*计量单位</th><th class="at" data-tip="i_batch">批次号<span class="info" title="按批次创建时间先后，由系统自动顺序拆分出库批次（先入先出）">?</span></th><th class="at" data-tip="i_loc">库位</th></tr></thead>
+                  <tbody id="on_items"></tbody>
+                  <tfoot><tr class="at" data-tip="od_total" style="position:relative"><td colspan="3" style="text-align:center;font-weight:600;color:var(--t1);background:#F8FAFC">合计</td><td class="num" id="on_total" colspan="4" style="text-align:center;font-weight:600;color:var(--t1);background:#F8FAFC">—</td></tr></tfoot>
+                </table>
+              </div>
+            </div>
+            <div class="card anno-frame" style="position:relative">
+              <span class="entb new">E: StockOutAttachment（本模块拥有 · 本页可写 · 1─N）</span>
+              <div class="card-h"><h3>出库附件</h3></div>
+              <div style="padding:16px 24px 24px">
+                <div id="fd_on_file" class="fld at" data-tip="f_file" style="position:relative;gap:4px"><label style="color:var(--primary)">上传</label>
+                  <input type="file" id="on_file" multiple style="font-size:12px;color:var(--t3)"><span class="err">附件不符合限制</span>
+                  <span class="desc">pdf/jpg/jpeg/png/xlsx/doc/docx，单个 ≤20MB，最多 10 个</span></div>
+                <div id="on_fileList" style="margin-top:8px;font-size:12px;color:var(--t2)"></div>
+              </div>
+            </div>
+            <div class="form-actions" style="border-top:none;justify-content:center;gap:48px">
+              <button class="btn plain" id="onCancel" style="min-width:120px">取消</button>
+              <button class="btn primary lg at r" data-tip="on_submit" id="onSubmit" style="position:relative;min-width:120px">确定</button>
+            </div>
+          </div>
+
+          <!-- 状态页（§10.5） -->
+          <div class="statepage" id="st-error"><span style="font-size:28px">⚠️</span><div class="txt">查询失败，请稍后重试</div><div class="sub">触发条件：服务异常 · 记录错误日志</div><button class="btn outline" onclick="location.reload()">重试</button></div>
+          <div class="statepage" id="st-403"><div class="big">403</div><div class="txt" id="tx403">您没有权限查看该入库单</div><div class="sub">越权访问：403 + 审计日志（L1 §3 全局红线） · 对应 AC-0808 / AC-0825 / AC-0831</div></div>
+          <div class="statepage" id="st-404"><div class="big">404</div><div class="txt" id="tx404">入库单不存在</div><div class="sub">触发条件：实际入库单号查无记录 · 对应 F03 EX（入库单不存在）</div></div>
+        </div>
+      </div>
+
+      <!-- ============ 右侧需求说明面板（§10.4） ============ -->
+      <aside class="panel" id="panel">
+        <div class="phead"><b>需求说明面板</b><span class="foldbtn" id="panelFold">收起 ›</span></div>
+        <div class="pbody" id="panelBody"></div>
+      </aside>
+    </div>
+  </div>
+</div>
+<div id="tooltip"></div>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const dash='—';
+/* ================= 演示数据（原型示例，非生产数据） ================= */
+const PROJECTS=['联冻乾行','铬钛嘉乾','铬钛正乾'];
+const CORE=['全联集采供应链管理（广东）股份有限公司'];
+const OWNERS=['全联集采供应链管理（广东）股份有限公司'];
+const WAREHOUSES={'天津中牧':'天津中牧冷链有限公司','深圳泰乾仓':'深圳泰乾数字科技有限公司','浙江仓':'杭州吴农贸易有限公司'};
+const CATEGORIES=['虾','鱼','贝类','蟹'];
+const OP='深圳泰乾数字科技有限公司';
+/* AssetFlow 乾链资产流水（O01 拥有，只读引用） */
+const FLOWS=[
+  {no:'zr20121212121',plan:'JHRK20121212121',ent:'湛江智峰水产贸易有限公司',proj:'联冻乾行',push:'2019.01.06 18:30:32',asset:'货柜号0001',core:"全联集采水产品（广东）股份有限公司",skus:[{sku:'SKU001',name:'印度去头虾30-40',batchNo:'PC20261205-01',cat:'虾',qty:'500',unit:'PCS'},{sku:'SKU001',name:'印度去头虾30-40',batchNo:'PC20261205-02',cat:'虾',qty:'500',unit:'PCS'}],type:'采购入库'},
+  {no:'zr20121212122',plan:'JHRK20121212122',ent:'河南大海水产有限公司',proj:'联冻乾行',push:'2019.01.05 18:30:32',asset:'货柜号0002',core:"全联集采水产品（广东）股份有限公司",skus:[{sku:'SKU001',name:'印度去头虾30-40',batchNo:'PC20261205-01',cat:'虾',qty:'500',unit:'PCS'},{sku:'SKU001',name:'印度去头虾30-40',batchNo:'PC20261205-02',cat:'虾',qty:'500',unit:'PCS'},{sku:'SKU002',name:'印度去头虾40-50',cat:'虾',qty:'2000',unit:'PCS'}],type:'移库入库'},
+  {no:'zr20121212123',plan:'JHRK20121212123',ent:'杭州吴农贸易有限公司',proj:'铬钛嘉乾',push:'2019.01.06 18:30:32',asset:'业务合同号',core:"广东德邦股份有限公司",skus:[{sku:'SKU003',name:'冻虾仁 26/30',batchNo:'PC20261204-01',cat:'虾',qty:'200',unit:'箱'},{sku:'SKU003',name:'冻虾仁 26/30',batchNo:'PC20261204-02',cat:'虾',qty:'300',unit:'箱'},{sku:'SKU006',name:'冻带鱼 200-300g',batchNo:'PC20261204-03',cat:'鱼',qty:'120',unit:'箱'}],type:'采购入库'},
+  {no:'zr20121212124',plan:'JHRK20121212124',ent:'金地新材料有限公司',proj:'铬钛正乾',push:'2019.01.06 18:30:32',asset:'提单号',core:"正矿(广东)供应链有限公司",skus:[{sku:'SKU004',name:'铬钛矿粉',batchNo:'PC20261210-01',cat:'矿产品',qty:'6',unit:'吨'},{sku:'SKU004',name:'铬钛矿粉',batchNo:'PC20261210-02',cat:'矿产品',qty:'6',unit:'吨'}],type:'移库入库'},
+  {no:'zr20121212200',plan:'JHRK20121212200',ent:'河南大海水产有限公司',proj:'联冻乾行',push:'2026.12.07 10:20:00',asset:'货柜号0005',core:"全联集采水产品（广东）股份有限公司",skus:[{sku:'SKU007',name:'印度去头虾50-60',batchNo:'PC20261206-01',cat:'虾',qty:'300',unit:'PCS'},{sku:'SKU007',name:'印度去头虾50-60',batchNo:'PC20261206-02',cat:'虾',qty:'500',unit:'PCS'},{sku:'SKU008',name:'冻扇贝肉',batchNo:'PC20261206-03',cat:'贝类',qty:'300',unit:'箱'}],type:'采购入库'},
+  {no:'zr20121212125',plan:'JHCK20121212135',ent:'金地新材料有限公司',proj:'铬钛正乾',push:'2026.12.10 10:12:00',asset:'提单号',core:'正矿(广东)供应链有限公司',skus:[{sku:'SKU004',name:'冷冻巴沙鱼片',batchNo:'PC20261210-3',cat:'鱼类',qty:'450',unit:'箱'},{sku:'SKU004',name:'冷冻巴沙鱼片',batchNo:'PC20261210-4',cat:'鱼类',qty:'450',unit:'箱'}],type:'移库出库'}];
+/* H5Pickup 提货申请（数据源 H01 融资端 H5 推送；O03 只读承接。实体定义归 O03-F12 §6） */
+let H5PICKS=[
+  {no:'TH20190107006',flow:'zr20121212125',ent:'金地新材料有限公司',owner:'金地新材料有限公司',proj:'铬钛正乾',asset:'提单号',core:'正矿(广东)供应链有限公司',time:'2026.12.10 10:15:00',wh:'深圳泰乾仓',status:'未出库',plan:'JHCK20121212135',skus:[{sku:'SKU004',name:'冷冻巴沙鱼片',cat:'鱼类',batch:'PC20261210-1',qty:'450',unit:'箱'},{sku:'SKU004',name:'冷冻巴沙鱼片',cat:'鱼类',batch:'PC20261210-2',qty:'450',unit:'箱'}]},
+  {no:'TH20190106001',flow:'zr20121212200',ent:'河南大海水产有限公司',owner:'河南大海水产有限公司',proj:'联冻乾行',asset:'货柜号0005',core:'全联集采水产品（广东）股份有限公司',time:'2019.01.06 14:22:35',wh:'深圳泰乾仓',status:'未出库',plan:'JHCK20121212131',skus:[{sku:'SKU007',name:'印度去头虾50-60',cat:'虾',batch:'PC20190106-1',qty:'150',unit:'PCS'},{sku:'SKU007',name:'印度去头虾50-60',cat:'虾',batch:'PC20190106-2',qty:'150',unit:'PCS'},{sku:'SKU008',name:'冻扇贝肉',cat:'贝类',batch:'PC20190106-3',qty:'100',unit:'箱'}]},
+  {no:'TH20190105002',flow:'zr20121212123',ent:'杭州吴农贸易有限公司',owner:'杭州吴农贸易有限公司',proj:'铬钛嘉乾',asset:'业务合同号',core:'广东德邦股份有限公司',time:'2019.01.05 09:40:12',wh:'浙江仓',status:'未出库',plan:'',skus:[{sku:'SKU006',name:'冻带鱼 200-300g',cat:'鱼',batch:'PC20190105-1',qty:'60',unit:'箱'}]},
+  {no:'TH20190104003',flow:'zr20121212124',ent:'金地新材料有限公司',owner:'金地新材料有限公司',proj:'铬钛正乾',asset:'提单号',core:'正矿(广东)供应链有限公司',time:'2019.01.04 16:05:47',wh:'天津中牧',status:'已出库',plan:'JHCK20121212132',skus:[{sku:'SKU004',name:'铬钛矿粉',cat:'矿产品',batch:'PC20190104-1',qty:'5',unit:'吨'}]},
+  {no:'TH20190103004',flow:'zr20121212122',ent:'河南大海水产有限公司',owner:'河南大海水产有限公司',proj:'联冻乾行',asset:'货柜号0002',core:'全联集采水产品（广东）股份有限公司',time:'2019.01.03 11:18:20',wh:'浙江仓',status:'未出库',plan:'',skus:[{sku:'SKU001',name:'印度去头虾30-40',cat:'虾',batch:'PC20190103-1',qty:'200',unit:'PCS'}]},
+  {no:'TH20190102005',flow:'zr20121212121',ent:'湛江智峰水产贸易有限公司',owner:'湛江智峰水产贸易有限公司',proj:'联冻乾行',asset:'货柜号0001',core:'全联集采水产品（广东）股份有限公司',time:'2019.01.02 10:02:08',wh:'深圳泰乾仓',status:'已出库',plan:'JHCK20121212133',skus:[{sku:'SKU001',name:'印度去头虾30-40',cat:'虾',batch:'PC20190102-1',qty:'500',unit:'PCS'}]}];
+/* StockInOrder 入库单 + StockInItem（实体定义归 O03-F02 §6；示例数据取自原型截图） */
+let RECORDS=[
+  {no:'zr20121212121',ent:'湛江智峰水产贸易有限公司',core:'全联集采水产品（广东）股份有限公司',proj:'联冻乾行',plan:'JHRK20121212121',asset:'货柜号0001',type:'采购入库',owner:'全联集采水产品（广东）股份有限公司',op:OP,wh:'天津中牧',sup:'天津中牧冷链有限公司',status:'已入库',time:'2019.01.05 18:30',src:'QIANLIAN',files:['入库单扫描件.pdf'],
+   items:[{sku:'SKU001',name:'印度去头虾30-40',cat:'虾',qty:1000,unit:'PCS'}]},
+  {no:'zr20121212122',ent:'河南大海水产有限公司',core:'全联集采水产品（广东）股份有限公司',proj:'联冻乾行',plan:'JHRK20121212122',asset:'货柜号0002',type:'移库入库',owner:'全联集采水产品（广东）股份有限公司',op:OP,wh:'天津中牧',sup:'天津中牧冷链有限公司',status:'已入库',time:'2019.01.05 18:30',src:'MANUAL',files:['入库凭证.jpg','质检报告.pdf'],
+   items:[{sku:'SKU001',name:'印度去头虾30-40',cat:'虾',qty:1000,unit:'PCS'},{sku:'SKU002',name:'印度去头虾40-50',cat:'虾',qty:2000,unit:'PCS'}]},
+  {no:'zr20121212123',ent:'杭州吴农贸易有限公司',core:'广东德邦股份有限公司',proj:'铬钛嘉乾',plan:'JHRK20121212123',asset:'业务合同号',type:'采购入库',owner:'杭州吴农贸易有限公司',op:OP,wh:'浙江仓',sup:'杭州吴农贸易有限公司',status:'已入库',time:'2019.01.05 18:30',src:'QIANLIAN',files:[],
+   items:[{sku:'SKU003',name:'冻虾仁 26/30',cat:'虾',qty:500.5,unit:'箱'}]},
+  {no:'zr20121212124',ent:'金地新材料有限公司',core:'正矿(广东)供应链有限公司',proj:'铬钛正乾',plan:'JHRK20121212124',asset:'提单号',type:'移库入库',owner:'正矿(广东)供应链有限公司',op:OP,wh:'深圳泰乾仓',sup:'深圳泰乾数字科技有限公司',status:'已入库',time:'2019.01.05 18:30',src:'QIANLIAN',files:[],
+   items:[{sku:'SKU004',name:'铬钛矿粉',cat:'矿产品',qty:12.3456,unit:'吨'}]}];
+function fmtQ(q){return q.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:4})}
+function totals(items){const m={};items.forEach(i=>{m[i.unit]=(m[i.unit]||0)+Number(i.qty)});const ks=Object.keys(m);return ks.length?ks.map(k=>k+' '+fmtQ(m[k])).join('　'):'—'}
+function fmtTime(d){const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
+
+/* ================= 需求说明面板数据（L2 Spec 原文） ================= */
+const SM=[['STOCKED','已入库','货物已确认入库，明细数量计入库存','不可流转（终态；作废/冲正见 L1 §13-3）','乾链推送生成；O03-F02 提交成功']];
+const SM_RULES=['非法迁移统一返回 409 + INVALID_STATE_TRANSITION；','入库单提交成功后不可编辑、不可删除（原型无入口；冲正方式 L1 §13-3）；','入库单的新增及后续任何状态流转写 S09 操作日志。'];
+const TC={list:['BR-03','BR-04'],form:['BR-01','BR-04','BR-07','BR-11','BR-12','BR-14'],detail:['BR-06','BR-08']};
+const BR_LIST=[['BR-01','列表数据 = 当前用户数据范围内的全部入库单（手工补录与乾链自动生成不做区分展示）。'],['BR-02','列表默认排序 = 入库时间倒序；同时间按实际入库单号倒序。'],['BR-03','筛选条件之间为 AND 关系；实际入库单号、企业名称、资产编号均为模糊匹配。入库状态筛选与列已移除（2026-12-14 裁决：入库状态仅"已入库"单一终态，无筛选意义）。'],['BR-04','入库状态列已移除（2026-12-14 裁决），状态仍落库（详情页可见）。'],['BR-05','入库时间展示格式 yyyy.MM.dd HH:mm（如 2019.01.05 18:30）。'],['BR-06','操作列恒显示"详情"，跳转 O03-F03；不提供编辑、删除（L1 §6 全局规则）。'],['BR-07','分页默认每页 10 条，可选 10/20/50/100；翻页保持筛选条件。'],['BR-08','列表不展示入库数量；明细数量只在详情页查看。']];
+const EX_LIST=[['查询失败','服务异常','记录错误日志','toast"查询失败，请稍后重试"'],['筛选无结果','条件不匹配','返回空列表','表格区"暂无数据"'],['筛选串含特殊字符','输入 % _ 等','作为字面量匹配','—'],['越权访问新增','企业用户直接调用新增页/接口','403 + 审计日志','"您没有权限执行该操作"'],['推送在途','乾链推送已发未落库（≤5min 窗口）','列表按已落库数据返回','刷新后出现（不提示差异）']];
+const IF_LIST=[['入库单分页查询','前端→本模块','组合筛选+分页','后端按 companyId 过滤；4 个筛选字段 AND'],['入库单详情读取','本模块→内部','组装列表投影','企业/项目/仓库取自引用模块只读数据']];
+const AC_LIST=['AC-0801｜Given 存在入库单 S1（入库时间 2026-12-06 10:00）与 S2（2026-12-07 09:00），When 打开列表，Then S2 排在 S1 之前。','AC-0802｜Given 存在计划入库单号 JHRK1 的入库单（实际入库单号 zr1），When 实际入库单号输入"zr1"并搜索，Then 仅返回该入库单且回到第 1 页。','AC-0803｜Given 存在采购入库与移库入库记录各 1 条，When 企业名称输入"大海"并搜索，Then 仅返回企业名称含"大海"的记录（两种类型均在）。','AC-0804｜Given 筛选后结果为 0 条，When 查看列表，Then 表格区显示"暂无数据"。','AC-0805｜Given 已输入筛选条件，When 点击重置，Then 筛选字段清空并重新查询（2026-12-14：状态筛选已移除）。','AC-0806｜Given 入库单 S1 入库时间为 2019-01-05 18:30:00，When 查看列表行，Then 入库时间显示"2019.01.05 18:30"（BR-05）。','AC-0807｜Given 入库单 S1，When 查看操作列，Then 仅显示"详情"，点击进入 O03-F03 详情页（BR-06）。','AC-0808｜Given 企业用户 U 所属企业为货主 A，系统另有货主 B 的入库单，When U 打开列表，Then 仅见货主 A 的入库单，且不显示"+ 新增入库"按钮；直接调用新增接口 → 403 + 审计日志。','AC-0809｜Given 乾链于 10:00 推送入库数据并落库，When 10:01 平台用户刷新列表，Then 新入库单出现在列表首位（状态=已入库）。','AC-0810｜Given 列表查询请求 P95 ≤ 500ms（10 万级入库单，压测），When 执行性能验收，Then 通过（L1 §10）。'];
+const BR_FORM=[['BR-01','计划入库单号唯一——提交时若已存在相同计划入库单号的入库单（任意数据来源、任意状态），拒绝提交。'],['BR-02','计划入库单号人工选择（2026-12-14 裁决，原只读带出作废）；选中后带出效果与选乾链资产流水号一致：产业项目、乾链推送时间、资产编号、核心企业、商品明细均只读带出（资产编号、核心企业只读为 2026-12-07 评审裁决）。'],['BR-03','计划入库单号下拉数据源=计划入库列表（O03-F07）；乾链资产流水号只读展示、随计划入库单号联动（2026-12-14 裁决，不再独立选择；手工补录计划单无对应流水号时显示为空）。'],['BR-04','入库类型取值来自 S08 字典（暂见：采购入库 / 移库入库），带出后可修改（L1 §13-10）。'],['BR-05','货主只读（2026-12-14 裁决，原可选下拉作废）：随计划入库单带出（=计划单货主）；企业名称随货主带出。核心企业由计划单带出（BR-02），不再手工选择。'],['BR-06','监管仓库只读（2026-12-14 裁决，原可选下拉作废）：随计划入库单带出；监管方随仓库带出（数据源 S15）。'],['BR-07','入库人只读（2026-12-14 裁决，原可修改作废）：随计划入库单带出（计划单入库人；无值时取当前登录人）。'],['BR-08','入库明细随计划入库单带出：SKU 编号、名称、品类、计量单位只读；入库数量默认取计划数量、允许编辑（2026-12-14 裁决，原全只读作废）；批次号/库位行级补录（选填）；不支持手工增删行；无商品明细时不允许提交。'],['BR-09','入库数量为正数，最多 4 位小数（>0，≤ 999,999,999.9999）。'],['BR-10','同一入库单内 SKU 编号不得重复。'],['BR-11','合计行按计量单位分组汇总入库数量，千分位展示，保留 4 位小数（去掉末尾多余的 0）（L1 §13-11 暂定）。'],['BR-12','附件可选；单个 ≤20MB，格式限 pdf/jpg/jpeg/png/xlsx/doc/docx，最多 10 个（L1 §13-12 暂定）。'],['BR-14','一个资产允许多次入库：同一乾链资产流水号可被多张入库单引用，每次入库生成新的实际入库单号并各自记录入库时间；累计入库数量上限/超额校验待确认。'],
+  ['BR-13','提交成功后入库单状态=已入库，且不可编辑、不可删除（L1 §6 全局规则）。']];
+const EX_FORM=[['EX-01','必填字段为空','前端拦截 + 后端 400','对应字段红字提示'],['EX-02','计划入库单号已存在（含并发）','拦截，409 + PLAN_NO_DUPLICATED','"该计划入库单号已入库（实际入库单号：xxx）"'],['EX-03','乾链下发明细数量 ≤0 或超过 4 位小数','服务端校验拒绝','"入库明细数量不合法，请联系资产模块核对"'],['EX-04','资产流水号下无商品明细（明细 0 行）','拦截','"该资产流水号无商品明细，无法入库"'],['EX-05','乾链下发明细中 SKU 编号重复','服务端校验拒绝','"入库明细 SKU 编号重复，请联系资产模块核对"'],['EX-06','附件超限','拦截','"附件不超过 10 个，单个不超过 20MB，格式限 …"'],['EX-07','资产流水号不在下拉范围内（伪造请求）','后端拒绝，400','"资产流水号无效"'],['EX-08','无权限调用','403 + 审计日志','"您没有权限执行该操作"'],['EX-09','数据库写入失败','整体回滚，无半截数据','"保存失败，请稍后重试"']];
+const IF_FORM=[['/api/stock-in','POST','新增入库','同一计划入库单号重复提交返回 409；服务端唯一校验（BR-01）；事务；后端鉴权'],['资产流水号搜索','GET（O01）','按关键字搜索流水号及带出字段','只读'],['附件上传','POST（文件服务）','上传附件返回 fileUrl','BR-12 服务端校验大小/格式']];
+const AC_FORM=['AC-0811｜Given 平台用户已登录，When 选择资产流水号 zr20121212121，Then 计划入库单号下拉自动选中 JHRK20121212121、产业项目=联冻乾行、乾链推送时间、资产编号、核心企业自动带出且全部只读（BR-02）。','AC-0930｜Given 平台用户，When 在计划入库单号下拉选择 JHRK20121212121，Then 乾链资产流水号联动选中 zr20121212121，产业项目/推送时间/资产编号/核心企业/明细只读带出（效果同选流水号，BR-02，2026-12-14 裁决）','AC-0812｜Given 已选计划入库单与货主，When 重新选择另一计划入库单导致带出失败，Then toast"资产信息获取失败"，货主等已填字段保留。','AC-0813｜Given 计划入库单 JHRK20121212121（货主/仓库已定），When 选择该计划单，Then 货主、监管仓库只读展示，企业名称、监管方只读带出（BR-05、BR-06）；入库类型带入采购入库可改选（BR-04）。','AC-0814｜Given 选择计划入库单，When 查看入库人，Then 只读显示计划单入库人（无值取当前登录人）（BR-07，2026-12-14 裁决）。','AC-0814a｜Given 伪造请求提交不在资产模块中的流水号 zr999，When 请求到达后端，Then 返回 400"资产流水号无效"（BR-03、EX-07）。','AC-0815｜Given 明细 2 行：SKU001 1,000 PCS、SKU002 2,000 箱，When 查看合计行，Then 显示"PCS 1,000"与"箱 2,000"分组汇总（BR-11）。','AC-0816｜Given 流水号 zr20121212122 下有 2 条商品明细，When 选择该流水号，Then 明细表显示这 2 行（SKU/名称/品类/单位只读，数量默认取计划数量、可编辑）；页面无新增/删除明细入口。','AC-0817｜Given 乾链下发的明细中 SKU 编号重复，When 带出并提交，Then 服务端按 BR-10 校验拒绝并记录接口异常日志。','AC-0818｜Given 乾链下发的明细数量 ≤0，When 带出并提交，Then 服务端按 BR-09 校验拒绝。','AC-0819｜Given 乾链下发的明细数量超过 4 位小数，When 带出并提交，Then 服务端按 BR-09 校验拒绝。','AC-0820｜Given 系统已存在计划入库单号 JHRK20121212121 的入库单（zr20121212121），When 以同一计划入库单号提交，Then 返回 409 并提示含实际入库单号，数据库无新增记录（BR-01、EX-02）。','AC-0821｜Given 两个用户同时提交相同计划入库单号，When 并发到达，Then 仅生成 1 张入库单，后到请求返回 409。','AC-0822｜Given 资产流水号下无商品明细，When 提交（含伪造请求明细为空），Then 前端/后端均拦截并提示"该资产流水号无商品明细，无法入库"（EX-04）。','AC-0823｜Given 上传 25MB 文件或 .exe 文件，When 上传，Then 拦截并提示格式/大小限制（BR-12、EX-06）。','AC-0824｜Given 合法表单（明细 1 行 1,000 PCS、附件 1 个），When 点击确定，Then 返回 200；入库单状态=已入库、入库时间=提交时间、dataSource=MANUAL，列表与详情可见该记录及明细、附件，S09 有新增日志（BR-13）。','AC-0825｜Given 企业用户（暂无新增权限），When 直接调用 POST /api/stock-in，Then 403 + 审计日志（EX-08）。','AC-0826｜Given 已填部分内容，When 点击取消，Then 弹出二次确认；确认放弃后返回列表且无数据落库。'];
+const BR_DT=[['BR-01','详情内容与新增页字段一一对应（O03-F02 §6），全部只读，不提供任何编辑、删除、作废按钮。'],['BR-02','页面分区与顺序固定为：乾链系统信息 → 入库基本信息 → 入库明细信息 → 入库附件。'],['BR-03','乾链推送时间展示格式 yyyy.MM.dd HH:mm:ss；入库时间不在详情页重复展示。'],['BR-04','空值统一显示"—"（如监管仓库、监管方未填）。'],['BR-05','明细表格列顺序：SKU 编号、SKU 名称、品类、入库数量(计量)、计量单位；数量千分位展示并保留实际录入精度（最多 4 位小数）。'],['BR-06','明细底部显示合计行，口径与 O03-F02 BR-11 一致（按计量单位分组汇总）。'],['BR-07','附件区列出文件名，点击可下载/预览；无附件时显示"—"。'],['BR-08','入库状态不在详情页内展示（原型无此字段），状态以列表为准；如需展示待 L1 §13-3 一并裁决。']];
+const EX_DT=[['入库单不存在','单号错误/已不存在','404','"入库单不存在" + 返回列表'],['越权访问','入库单不在数据范围','403 + 审计日志','"您没有权限查看该入库单"'],['引用数据已变更','仓库/企业改名','显示入库单落库时的名称快照','—'],['附件缺失','文件服务无此文件','记录错误日志','toast"附件不存在或已被移除"'],['明细较多','明细 >100 行','明细表格内滚动','—']];
+const IF_DT=[['入库单详情查询','前端→本模块','按实际入库单号返回入库单+明细+附件+引用名称','后端按 companyId 鉴权；不存在返回 404'],['附件下载','前端→文件服务','按 fileUrl 下载','下载同样校验数据范围']];
+const AC_DT=['AC-0827｜Given 入库单 S1（计划入库单号 JHRK20121212121、入库类型采购入库、货主河南大海水产有限公司、监管仓库天津中牧），When 打开详情，Then 依次显示四个分区，字段与 O03-F02 §6 落库值一致且无编辑/删除按钮（BR-01/02）。','AC-0828｜Given S1 乾链推送时间为 2019-01-06 18:30:32，When 查看详情，Then 显示"2019.01.06 18:30:32"（BR-03）。','AC-0829｜Given S1 监管仓库未填，When 查看详情，Then 监管仓库显示"—"，监管方显示"—"（BR-04）。','AC-0830｜Given S1 明细为 2 行（SKU001 1,000 PCS、SKU002 1,000 PCS），When 查看明细区，Then 两行按序显示且数量显示"1,000"，合计行显示"PCS 2,000"（BR-05/06）。','AC-0831｜Given 企业用户 U 所属企业非 S1 货主，When 直接访问 S1 详情 URL，Then 403 + 审计日志。','AC-0832｜Given S1 附件 1 个，When 点击附件名，Then 新窗口下载/预览成功；Given 无附件的入库单，When 查看附件区，Then 显示"—"（BR-07）。'];
+
+/* ================= Tooltip 登记（§10.2 模板①-⑤） ================= */
+/* ================= 出库（O03-F04 / F05） ================= */
+/* StockOutOrder + StockOutItem（实体定义归 O03-F05 §6；示例数据取自原型截图） */
+let OUTRECORDS=[
+  {no:'zr20121212121',ent:'河南大海水产有限公司',core:'全联集采供应链管理（广东）股份有限公司',proj:'联冻乾行',plan:'JHRK20121212121',asset:'货柜号0001',type:'正常出库',wh:'天津中牧',sup:'天津中牧冷链有限公司',status:'已出库',time:'2019.01.05 18:30:30',push:'2019.01.06 18:30:32',pick:'TH99000445',files:2,
+   items:[{sku:'SKU001',name:'印度去头虾30-40',cat:'虾',qty:1000,unit:'PCS'},{sku:'SKU002',name:'印度去头虾40-50',cat:'虾',qty:1000,unit:'PCS'}]},
+  {no:'zr20121212122',ent:'河南大海水产有限公司',core:'全联集采供应链管理（广东）股份有限公司',proj:'联冻乾行',plan:'JHRK20121212122',asset:'货柜号0002',type:'移库出库',wh:'天津中牧',sup:'天津中牧冷链有限公司',status:'已出库',time:'2019.01.05 18:30:30',push:'2019.01.06 18:30:32',pick:'',files:0,
+   items:[{sku:'SKU002',name:'印度去头虾40-50',cat:'虾',qty:500,unit:'PCS'}]},
+  {no:'zr20121212123',ent:'杭州吴农贸易有限公司',core:'广东德邦股份有限公司',proj:'铬钛嘉乾',plan:'JHRK20121212123',asset:'业务合同号',type:'正常出库',wh:'浙江仓',sup:'杭州吴农贸易有限公司',status:'已出库',time:'2019.01.05 18:30:30',push:'2019.01.06 18:30:32',pick:'TH99000446',files:1,
+   items:[{sku:'SKU003',name:'冻虾仁 26/30',cat:'虾',qty:200.5,unit:'箱'}]},
+  {no:'zr20121212124',ent:'金地新材料有限公司',core:'正矿(广东)供应链有限公司',proj:'铬钛正乾',plan:'JHRK20121212124',asset:'提单号',type:'移库出库',wh:'深圳泰乾仓',sup:'深圳泰乾数字科技有限公司',status:'已出库',time:'2019.01.05 18:30:30',push:'2019.01.06 18:30:32',pick:'',files:0,
+   items:[{sku:'SKU004',name:'铬钛矿粉',cat:'矿产品',qty:5,unit:'吨'}]}];
+const SM_OUT=[['OUTBOUND','已出库','货物已确认出库，明细数量自库存扣减','不可流转（终态；作废/冲正、退货回库见 L1 §13-16）','乾链推送生成出库单']];
+const SM_H5PICK=[['PENDING','待处理','H5 提货申请已落库，尚未被计划出库承接','已生成计划出库（承接成功）','H5 推送落库'],['PLANNED','已生成计划出库','已被新增计划出库（O03-F10）承接，关联计划出库单号有值','不可流转（终态；后续进度见计划/实际出库列表）','O03-F10 提交成功且流水号匹配，同事务回写']];
+const TC_OUT={outlist:['BR-04'],outdetail:['BR-05','BR-08']};
+const BR_OUTLIST=[['BR-01','列表数据 = 当前用户数据范围内的全部出库单。'],['BR-02','列表默认排序 = 出库时间倒序；同时间按实际出库单号倒序。'],['BR-03','筛选条件之间为 AND 关系；实际出库单号、企业名称、资产编号均为模糊匹配。出库状态筛选与列已移除（2026-12-14 裁决：出库状态仅"已出库"单一终态，无筛选意义）。'],['BR-04','出库状态列已移除（2026-12-14 裁决），状态仍落库（详情页可见）。'],['BR-05','出库时间展示格式 yyyy.MM.dd HH:mm:ss。'],['BR-06','出库类型列展示 S08 字典文本（截图暂见：正常出库 / 移库出库）。'],['BR-07','操作列恒显示"详情"，跳转 O03-F05；不提供编辑、删除、作废（新增实际出库走操作区按钮，O03-F11，2026-12-11 开放）。'],['BR-08','分页默认每页 10 条，可选 10/20/50/100；翻页保持筛选条件。'],['BR-09','列表不展示出库数量与 H5 提货流水号；明细与提货流水号只在详情页查看。']];
+const EX_OUTLIST=[['查询失败','服务异常','记录错误日志','toast"查询失败，请稍后重试"'],['筛选无结果','条件不匹配','返回空列表','表格区"暂无数据"'],['筛选串含特殊字符','输入 % _ 等','作为字面量匹配','—'],['越权访问','出库单不在数据范围','403 + 审计日志','"您没有权限执行该操作"']];
+const IF_OUTLIST=[['出库单分页查询','前端→本模块','组合筛选+分页','后端按数据范围过滤；4 个筛选字段 AND']];
+const AC_OUTLIST=['AC-0834｜Given 出库单 S1（2026-12-06 10:00）与 S2（2026-12-07 09:00），When 打开列表，Then S2 排在 S1 之前。','AC-0835｜Given 存在实际出库单号 zr20121212122 的出库单，When 实际出库单号输入"20121212122"并搜索，Then 仅返回该出库单且回到第 1 页。','AC-0836｜Given 存在正常出库与移库出库记录，When 企业名称输入"大海"并搜索，Then 仅返回企业名称含"大海"的记录。','AC-0837｜Given 筛选后结果为 0 条，When 查看列表，Then 表格区显示"暂无数据"。','AC-0838｜Given 已输入筛选条件，When 点击重置，Then 筛选字段清空并重新查询（2026-12-14：状态筛选已移除）。','AC-0839｜Given 出库时间为 2019-01-05 18:30:30，When 查看列表行，Then 显示"2019.01.05 18:30:30"。','AC-0840｜Given 出库单 S1，When 查看操作列，Then 仅显示"详情"，点击进入 O03-F05。','AC-0841｜Given 任意角色打开页面，When 查看页面按钮区，Then 不存在"新增出库"入口。','AC-0842｜Given 企业用户 U 所属企业为货主 A，When U 打开列表，Then 仅见货主 A 的出库单（口径按 L1 §13-19 裁决后回归）。','AC-0843｜Given 出库单超 10 条，When 翻到第 2 页，Then 筛选条件保持、序号连续。','AC-0844｜（2026-12-14 裁决作废：出库状态列与筛选已移除，状态仅详情页可见）'];
+const BR_OUTDT=[['BR-01','详情内容与出库单落库字段一一对应（O03-F05 §6），全部只读，不提供编辑、删除、作废、打印、导出。'],['BR-02','页面分区与顺序固定为：乾链系统信息 → 出库基本信息 → 出库明细信息 → 出库附件。'],['BR-03','乾链推送时间展示格式 yyyy.MM.dd HH:mm:ss；出库时间不在详情页重复展示。'],['BR-04','字段名前的"*"沿用原型样式，仅表示该字段在乾链侧为必填，详情页无校验意义。'],['BR-05','H5申请提货流水号：H5 提货触发的出库展示提货申请流水号（原 h5PickupNo），非 H5 来源展示原乾链资产流水号（原 assetFlowNo）；两字段展示合并为同一字段（2026-12-10 裁决，落库字段不变）。'],['BR-06','空值统一显示"—"。'],['BR-07','出库明细列顺序：SKU 编号、SKU 名称、品类、出库数量(计量)、计量单位；数量千分位展示，最多 4 位小数。'],['BR-08','明细底部显示合计行，合计口径与入库详情保持一致（L1 §13-11 待裁决）。'],['BR-09','附件区展示附件，点击可预览或下载；无附件时显示"—"。'],['BR-10','出库状态不在详情页内展示（原型无此字段），状态以列表为准。'],['BR-11','出库数量不得超过对应资产在库可出库数量，该校验在出库单生成环节完成（L1 §13-22），详情页仅展示结果。']];
+const EX_OUTDT=[['出库单不存在','单号错误/已不存在','404','"出库单不存在" + 返回列表'],['越权访问','出库单不在数据范围','403 + 审计日志','"您没有权限查看该出库单"'],['引用数据已变更','仓库/企业改名','显示出库单落库时的名称快照','—'],['附件缺失','文件服务无此文件','记录错误日志','toast"附件不存在或已被移除"'],['明细较多','明细 >100 行','明细表格内滚动','—']];
+const IF_OUTDT=[['出库单详情查询','前端→本模块','按实际出库单号返回出库单+明细+附件+引用名称','后端按数据范围鉴权；不存在返回 404'],['附件下载','前端→文件服务','按 fileUrl 下载','下载同样校验数据范围']];
+const AC_OUTDT=['AC-0845｜Given 出库单 S1，When 打开详情，Then 依次显示四个分区，字段与落库值一致且无编辑/删除按钮。','AC-0846｜Given S1 乾链推送时间为 2019-01-06 18:30:32，When 查看详情，Then 显示"2019.01.06 18:30:32"。','AC-0847｜Given S1 为移库出库（无 H5 提货流水号），When 查看乾链系统信息，Then H5申请提货流水号展示原资产流水号（展示合并，2026-12-10）。','AC-0848｜Given S1 明细为 2 行（各 1,000 PCS），When 查看出库明细，Then 两行按序显示，合计口径以 L1 §13-11 裁决为准。','AC-0849｜Given 企业用户 U 所属企业非 S1 的货主，When 直接访问 S1 详情 URL，Then 403 + 审计日志。','AC-0850｜Given S1 有附件，When 点击附件，Then 预览/下载成功；Given 无附件，Then 显示"—"。','AC-0851｜Given 出库单页面，When 查看全页，Then 不出现出库状态、出库时间字段及任何操作类按钮。'];
+/* ================= 库存台账（O03-F06 暂定 · 依据 1 张截图，PRD 未建） ================= */
+/* LedgerItem：按 融资企业×资产×仓库×SKU 汇总；数量关系见 BR-02~04 */
+let LEDGERS=[
+  {ent:'借款企业1',asset:'1209220605',wh:'监管仓1',loc:'A-01-01',batch:'PC20190106-1',sku:'SKU1',name:'格力空调',unit:'件',total:1000,stockedIn:1000,transit:50,out:100,pledged:1000,released:300},
+  {ent:'借款企业2',asset:'1209220605',wh:'监管仓2',loc:'B-01-01',batch:'PC20190106-2',sku:'SKU1',name:'格力空调',unit:'件',total:2000,stockedIn:1600,transit:0,out:600,pledged:1600,released:1600},
+  {ent:'借款企业3',asset:'1209220605',wh:'监管仓2',loc:'B-02-01',batch:'PC20190105-1',sku:'SKU3',name:'海尔冰箱',unit:'件',total:800,stockedIn:800,transit:0,out:0,pledged:800,released:0},
+  {ent:'借款企业2',asset:'1209220606',wh:'监管仓2',loc:'B-02-02',batch:'PC20190104-1',sku:'SKU4',name:'小天鹅热水器',unit:'件',total:500,stockedIn:500,transit:100,out:100,pledged:500,released:200},
+  {ent:'借款企业3',asset:'1209220607',wh:'监管仓2',loc:'B-03-01',batch:'PC20190103-1',sku:'SKU5',name:'奥克斯空调',unit:'件',total:300,stockedIn:150,transit:0,out:50,pledged:100,released:50},
+  {ent:'借款企业1',asset:'1209220608',wh:'监管仓1',loc:'A-01-02',batch:'PC20190106-1',sku:'SKU2',name:'美的柜机',unit:'台',total:120,stockedIn:120,transit:0,out:20,pledged:120,released:120}];
+function ledgerRow(r){
+  const notIn=r.total-r.stockedIn, inAvail=r.stockedIn-r.out-r.transit, pledgedNow=r.pledged-r.released, relAvail=r.released-r.out-r.transit, pick=Math.max(0,Math.min(inAvail,relAvail));
+  return Object.assign({},r,{notIn,inAvail,pledgedNow,relAvail,pick});}
+const LEDGER_TC={ledger:['BR-02','BR-03','BR-04','BR-05','BR-07']};
+const BR_LEDGER=[['BR-01','台账粒度 = 融资企业 × 资产编号 × 监管仓库 × SKU，每行一个汇总单元；数量由入库单、出库单、质押/解押记录实时或准实时汇总（非人工维护）。'],['BR-02','入库侧：资产总数量 = 已入库 + 未入库；入库可用 = 已入库 − 已出库 − 出库在途（截图注释原文）。'],['BR-03','解押侧：在押 = 质押数量 − 已解押；解押可用 = 已解押 − 已出库 − 出库在途（截图注释原文）。'],['BR-04','可提库存 = min(入库可用, 解押可用)（截图注释原文），是融资企业可发起提货的上限。'],['BR-05','出库在途 = 已发起未完成的出库数量，同时从"入库可用"与"解押可用"中扣减。在途的起止时点（H5 提货申请提交 → 乾链出库完成推送）待确认。'],['BR-06','筛选条件：融资企业（模糊）、资产编号（模糊），AND 关系；默认全部。'],['BR-07','融资企业、资产编号、SKU编号、SKU名称四列支持冻结列（横向滚动时保持可见）。'],['BR-08','列分组配色：蓝=入库口径，橙=出库口径，黄=质押/解押口径，紫=可提库存（结果列）。'],['BR-09','分页默认每页 10 条，可选 10/20/50/100，支持跳页；翻页保持筛选条件。'],['BR-10','台账只读：不提供新增、编辑、删除、导出（截图无入口）。']];
+const EX_LEDGER=[['查询失败','服务异常','记录错误日志','toast"查询失败，请稍后重试"'],['筛选无结果','条件不匹配','返回空列表','表格区"暂无数据"'],['汇总出现负数','下游单据异常（如出库>入库）','数量显示实际值并标红，记录异常日志','—'],['在途长期未完结','出库在途超时未生成出库单','保持扣减，待对账（规则待确认）','—'],['越权访问','台账行不在数据范围','403 + 审计日志','"您没有权限执行该操作"']];
+const IF_LEDGER=[['库存台账分页查询','前端→本模块','按融资企业/资产编号汇总查询','后端按数据范围过滤；2 个筛选字段 AND'],['入库/出库记录','本模块 O03-F01~F05','Σ入库数量、Σ出库数量、出库在途','只读汇总'],['质押/解押记录','O02 质押管理 / F03 融资管理','质押数量、已解押','只读汇总（契约待对齐）']];
+const AC_LEDGER=['AC-0852｜Given 行数据 已入库 1,000、已出库 100、出库在途 50，When 查看台账，Then 入库可用 = 850（BR-02）。','AC-0853｜Given 质押数量 1,000、已解押 300、已出库 100、出库在途 50，When 查看台账，Then 在押 = 700，解押可用 = 150（BR-03）。','AC-0854｜Given 入库可用 850、解押可用 150，When 查看可提库存，Then 显示 150（BR-04）。','AC-0855｜Given 资产总数量 2,000、已入库 1,600，When 查看未入库，Then 显示 400（BR-02）。','AC-0856｜Given 融资企业输入"企业2"，When 搜索，Then 仅返回借款企业2 的行且回到第 1 页（BR-06）。','AC-0857｜Given 浏览器窗口宽度小于表格宽度，When 横向滚动，Then 融资企业、资产编号、SKU编号、SKU名称四列保持可见（BR-07）。','AC-0858｜Given 结果 100 条，When 切换每页 50 条或输入跳至第 2 页，Then 列表与页码同步更新（BR-09）。'];
+const TIPS={
+  f_no:{b:'BR',t:'字段｜实际入库单号',l:[['控件','输入框，模糊匹配，≤50 字'],['校验','选填'],['取值','实际入库单号生成规则待确认（L1 §13-5）']],r:['BR-03']},
+  f_ent:{b:'BR',t:'字段｜企业名称',l:[['控件','输入框，模糊匹配，≤100 字'],['校验','选填'],['绑定','StockInOrder.enterpriseName（货主企业）']],r:['BR-03']},
+  f_asset:{b:'BR',t:'字段｜资产编号',l:[['控件','输入框，模糊匹配，≤50 字'],['校验','选填']],r:['BR-03']},
+  
+  b_search:{b:'B',t:'按钮｜搜索',l:[['行为','服务端 AND 条件查询，回到第 1 页'],['异常','toast"查询失败，请稍后重试"']],r:['BR-03']},
+  b_reset:{b:'B',t:'按钮｜重置',l:[['行为','清空筛选、入库状态恢复"全部"并重新查询']],r:['BR-03']},
+  b_pager:{b:'B',t:'分页',l:[['默认','每页 10 条'],['可选','10 / 20 / 50 / 100'],['约束','翻页保持筛选条件']],r:['BR-07']},
+  c_no:{b:'L',t:'列｜实际入库单号',l:[['来源','StockInOrder.actualStockInNo'],['待确认','疑似=乾链资产流水号（L1 §13-5）']]},
+  c_type:{b:'BR',t:'列｜入库类型',l:[['来源','S08 字典（采购入库 / 移库入库）'],['展示','纯文本']]},
+  c_op:{b:'BR',t:'列｜入库人',l:[['待确认','是人还是企业（示例出现公司名），L1 §13-6'],['暂定','文本，默认当前登录人']]},
+  
+  c_time:{b:'BR',t:'列｜入库时间',l:[['格式','yyyy.MM.dd HH:mm'],['来源','提交时间 / 乾链推送时间']],r:['BR-05']},
+  b_new:{b:'B',t:'按钮｜新增入库',l:[['行为','跳转 O03-F02 新增入库'],['权限','企业用户不显示；直接调用 → 403'],['待确认','企业侧是否开放（L1 §13-6）']]},
+  f_flow:{b:'BR',t:'字段｜乾链资产流水号',l:[['说明','一个资产允许多次入库（BR-14）'],['控件','只读展示（2026-12-14 裁决：随计划入库单号联动，不再独立选择）'],['必填','随计划单'],['数据源','资产模块 O01（跨模块只读）'],['带出','产业项目、推送时间、资产编号、核心企业、商品明细']],r:['BR-02','BR-03']},
+  f_type:{b:'BR',t:'字段｜入库类型',l:[['控件','下拉'],['数据源','S08 字典'],['行为','带出后可修改'],['待确认','L1 §13-10']],r:['BR-04']},
+  f_asset:{b:'BR',t:'字段｜资产编号',l:[['控件','输入框，只读'],['行为','根据乾链流水号带出'],['必填','是（带出值为空则不可提交）'],['变更','用户裁决 2026-12-07：改为只读']]},
+  f_op:{b:'BR',t:'字段｜入库人',l:[['控件','只读展示（2026-12-14 裁决）'],['来源','计划入库单入库人；无值取当前登录人']],r:['BR-07']},
+  f_wh:{b:'BR',t:'字段｜监管仓库',l:[['控件','只读展示（2026-12-14 裁决：随计划入库单带出）'],['数据源','计划入库单（O03-F07）'],['带出','监管方（只读，S15）']],r:['BR-06']},
+  f_owner:{b:'BR',t:'字段｜货主',l:[['控件','只读展示（2026-12-14 裁决：随计划入库单带出，不再选择）'],['数据源','计划入库单（O03-F07）'],['带出','企业名称（只读）'],['注','企业类型限核心企业或融资企业（2026-12-14，作用于计划入库单）']],r:['BR-05']},
+  f_core:{b:'BR',t:'字段｜核心企业',l:[['控件','下拉（禁用），只读'],['行为','根据乾链流水号带出'],['必填','是'],['变更','用户裁决 2026-12-07：改为只读']],r:['BR-05']},
+  i_sku:{b:'BR',t:'列｜SKU 编号',l:[['展示','只读'],['来源','当前乾链流水号的商品明细（自动带出）'],['变更','用户裁决 2026-12-07：明细只读、按流水号带出']],r:['BR-08']},
+  i_cat:{b:'BR',t:'列｜品类',l:[['展示','只读'],['来源','乾链流水号商品明细（自动带出）'],['变更','用户裁决 2026-12-07：明细只读']],r:['BR-08']},
+  i_qty:{b:'BR',t:'列｜入库数量(计量)',l:[['控件','输入框（2026-12-14 裁决：默认取计划数量，允许编辑）'],['校验','正数，最多 4 位小数（BR-09）'],['来源','计划入库单商品明细数量']],r:['BR-08','BR-09']},
+  i_total:{b:'BR',t:'合计行',l:[['口径','按计量单位分组汇总'],['待确认','原型合计"2,00"为脏数据（L1 §13-11）']],r:['BR-11']},
+  f_file:{b:'BR',t:'上传｜入库附件',l:[['可选','是'],['限制','pdf/jpg/jpeg/png/xlsx/doc/docx，单个 ≤20MB，最多 10 个'],['待确认','L1 §13-12']],r:['BR-12']},
+  b_submit:{b:'R',t:'按钮｜确定',l:[['流程','前端校验 → 后端 BR-01 唯一性校验 → 落库（已入库）'],['拦截','计划入库单号重复 → 409'],['成功','返回列表 + toast"新增成功"']],r:['BR-01','BR-13']},
+  dt_plan:{b:'L',t:'字段｜计划入库单号',l:[['展示','只读；字段前"*"沿用原型样式，无校验意义']]},
+  dt_type:{b:'L',t:'字段｜入库类型',l:[['展示','只读']]},
+  dt_push:{b:'BR',t:'字段｜乾链推送时间',l:[['格式','yyyy.MM.dd HH:mm:ss']],r:['BR-03']},
+  dt_wh:{b:'BR',t:'字段｜监管仓库 / 监管方',l:[['空值','显示"—"']],r:['BR-04']}  ,oq_no:{b:'BR',t:'字段｜实际出库单号',l:[['控件','输入框，模糊匹配'],['校验','选填']],r:['BR-03']},
+  oq_ent:{b:'BR',t:'字段｜企业名称',l:[['控件','输入框，模糊匹配'],['校验','选填']],r:['BR-03']},
+  oq_asset:{b:'BR',t:'字段｜资产编号',l:[['控件','输入框，模糊匹配'],['校验','选填']],r:['BR-03']},
+  
+  ob_search:{b:'B',t:'按钮｜搜索',l:[['行为','服务端 AND 条件查询，回到第 1 页']],r:['BR-03']},
+  ob_reset:{b:'B',t:'按钮｜重置',l:[['行为','清空筛选、出库状态恢复"全部"并重新查询']]},
+  ob_pager:{b:'B',t:'分页',l:[['默认','每页 10 条'],['可选','10 / 20 / 50 / 100']],r:['BR-08']},
+  oc_no:{b:'L',t:'列｜实际出库单号',l:[['待确认','生成规则（与计划出库单号取值不一致，L1 §13-17）']]},
+  oc_type:{b:'BR',t:'列｜出库类型',l:[['来源','S08 字典'],['待确认','字典全集（L1 §13-20）']],r:['BR-06']},
+  
+  oc_time:{b:'BR',t:'列｜出库时间',l:[['格式','yyyy.MM.dd HH:mm:ss']],r:['BR-05']},
+  od_plan:{b:'L',t:'字段｜计划出库单号',l:[['展示','只读；唯一键'],['待确认','原型详情示例为 zr…，与列表 JHRK… 不一致（L1 §13-17）']]},
+  od_type:{b:'L',t:'字段｜出库类型',l:[['展示','只读']]},
+  od_push:{b:'BR',t:'字段｜乾链推送时间',l:[['格式','yyyy.MM.dd HH:mm:ss']],r:['BR-03']},
+  od_wh:{b:'BR',t:'字段｜监管仓库 / 监管方',l:[['空值','显示"—"']],r:['BR-06']},
+  od_qty:{b:'BR',t:'列｜出库数量(计量)',l:[['展示','只读，千分位，最多 4 位小数'],['约束','≤ 在库可出库数量（生成环节校验，L1 §13-22）']],r:['BR-07']},
+  od_total:{b:'BR',t:'合计行',l:[['口径','与入库详情一致'],['待确认','是否按计量单位分组（L1 §13-11）']],r:['BR-08']},
+  od_files:{b:'BR',t:'出库附件',l:[['展示','附件缩略图/文件名，点击预览或下载']],r:['BR-09']}
+  ,lq_ent:{b:'BR',t:'字段｜融资企业',l:[['控件','输入框，模糊匹配'],['校验','选填'],['待确认','与入库/出库单"企业名称"（货主企业）是否同一口径']],r:['BR-06']},
+  lq_asset:{b:'BR',t:'字段｜资产编号',l:[['控件','输入框，模糊匹配'],['校验','选填']],r:['BR-06']},
+  lb_search:{b:'B',t:'按钮｜搜索',l:[['行为','服务端 AND 条件查询，回到第 1 页']],r:['BR-06']},
+  lb_reset:{b:'B',t:'按钮｜重置',l:[['行为','清空融资企业、资产编号并重新查询']]},
+  lc_inavail:{b:'BR',t:'字段解释｜入库可用',l:[['公式','入库可用 = 已入库 − 已出库 − 出库在途'],['已入库','该融资企业×资产×仓库×SKU 的入库单明细数量合计'],['已出库','已生成出库单的明细数量合计'],['出库在途','已发起、乾链尚未完成出库的数量'],['含义','当前仍在本仓、且未被在途出库占用的实物数量（未扣减质押）'],['关联','可提库存 = min(入库可用, 解押可用)']],r:['BR-02']},
+  lc_total:{b:'L',t:'字段解释｜资产总数量',l:[['公式','资产总数量 = 已入库 + 未入库'],['待确认','数据来源（是否取自计划入库单）']],r:['BR-02']}
+  ,lc_notin:{b:'L',t:'字段解释｜未入库',l:[['公式','未入库 = 资产总数量 − 已入库'],['含义','计划入库但尚未生成入库单的数量'],['待确认','口径为推断，待确认']],r:['BR-02']}
+  ,lc_out:{b:'BR',t:'字段解释｜已出库',l:[['口径','已生成出库单的明细数量合计（含已完成的出库在途）'],['待确认','退货回库是否回冲']],r:['BR-02']}
+  ,lc_holding:{b:'BR',t:'字段解释｜在押',l:[['公式','在押 = 质押数量 − 已解押'],['含义','当前仍处于质押中、不可提货的数量'],['数据源','O02 质押管理 / F03 融资管理']],r:['BR-03']}
+  ,lc_relavail:{b:'BR',t:'字段解释｜解押可用',l:[['公式','解押可用 = 已解押 − 已出库 − 出库在途'],['已解押','已完成解押的出库对应数量'],['含义','已解除质押、且未被已出库/在途出库占用的可提数量'],['关联','可提库存 = min(入库可用, 解押可用)']],r:['BR-03']},
+  l_note:{b:'L',t:'提示｜冻结列',l:[['冻结列','融资企业、资产编号、SKU编号、SKU名称'],['交互','横向滚动时保持可见']],r:['BR-07']},
+  lc_in:{b:'BR',t:'列组｜入库口径（蓝）',l:[['资产总数量','已入库 + 未入库'],['入库可用 = 已入库 − 已出库 − 出库在途','当前仍在仓、且未被在途出库占用的数量（未扣减质押）'],['待确认','未入库是否对应未完成的计划入库单']],r:['BR-02']},
+  lc_notin:{b:'L',t:'列｜未入库',l:[['口径','资产总数量 − 已入库'],['待确认','资产总数量数据来源（计划入库单？）']]},
+  lc_transit:{b:'S',t:'列｜出库在途',l:[['含义','已发起未完成的出库'],['影响','同时扣减入库可用、解押可用'],['待确认','起止时点（L1 §13-22）']],r:['BR-05']},
+  lc_pledge:{b:'L',t:'列组｜质押/解押口径（黄）',l:[['在押','质押数量 − 已解押'],['数据源','O02 质押管理 / F03 融资管理'],['待确认','跨模块汇总契约']],r:['BR-03']},
+  lc_released:{b:'L',t:'列｜已解押',l:[['口径','已完成解押的出库对应数量'],['待确认','退货回库是否回冲（F03 裁决：不回冲金额，数量待确认）']]},
+  lc_pick:{b:'R',t:'结果列｜可提库存',l:[['公式','可提库存 = min(入库可用, 解押可用)'],['含义','既在仓可发、又已解除质押的数量'],['用途','融资企业发起提货的上限']],r:['BR-04']},
+  l_pager:{b:'B',t:'分页',l:[['默认','每页 10 条'],['展示','共 N页/M条数据 · 页码 · 跳至 N 页']],r:['BR-09']},
+  l_psize:{b:'B',t:'每页条数',l:[['可选','10 / 20 / 50 / 100']],r:['BR-09']},
+  l_jump:{b:'B',t:'跳页',l:[['行为','输入页码回车/失焦后跳转；越界取最近页']],r:['BR-09']}
+  ,p_note:{b:'L',t:'提示｜计划→实际单向执行',l:[['来源','计划入库单由乾链推送生成，平台不新增（L1 §13-30）'],['回写','实际入库单承接成功→状态=已入库+关联实际单号（L1 §13-29）'],['台账','未入库数量口径关联计划单（L1 §13-24）']]},
+  pq_no:{b:'BR',t:'字段｜计划入库单号',l:[['控件','输入框，模糊匹配'],['校验','选填'],['唯一键','计划入库单维度唯一（L1 §13-2）'],['待确认','单号规则 L1 §13-28']],r:['BR-03']},
+  pq_ent:{b:'BR',t:'字段｜企业名称',l:[['控件','输入框，模糊匹配'],['校验','选填'],['绑定','PlanStockInOrder.enterpriseName（货主企业）']],r:['BR-03']},
+  pq_asset:{b:'BR',t:'字段｜资产编号',l:[['控件','输入框，模糊匹配'],['校验','选填']],r:['BR-03']},
+  pq_status:{b:'S',t:'字段｜计划入库状态',l:[['选项','待入库 / 已入库（L1 §6 对象三）'],['待确认','状态回写机制 L1 §13-29']],r:['BR-04']},
+  pb_search:{b:'B',t:'按钮｜搜索',l:[['行为','服务端 AND 条件查询，回到第 1 页']],r:['BR-03']},
+  pb_reset:{b:'B',t:'按钮｜重置',l:[['行为','清空筛选、计划入库状态恢复"全部"并重新查询']]},
+  pb_pager:{b:'B',t:'分页',l:[['默认','每页 10 条'],['可选','10 / 20 / 50 / 100']],r:['BR-07']},
+  pc_no:{b:'L',t:'列｜计划入库单号',l:[['唯一键','乾链推送；幂等键'],['关联','已入库时回写关联实际入库单号']]},
+  pc_type:{b:'BR',t:'列｜入库类型',l:[['来源','S08 字典（采购入库 / 移库入库）'],['同构','字段与实际入库单一致']],r:['BR-08']},
+  pc_status:{b:'S',t:'状态｜计划入库状态',l:[['取值','待入库 → 已入库（回写，终态）'],['展示','状态胶囊（待入库=橙 / 已入库=绿）'],['待确认','L1 §13-29']],r:['BR-04']},
+  pc_time:{b:'BR',t:'列｜计划入库时间',l:[['格式','yyyy.MM.dd HH:mm'],['同构','与入库时间口径一致']],r:['BR-05']},
+  pc_act:{b:'BR',t:'操作｜详情',l:[['前置','计划入库状态=已入库'],['行为','跳转 O03-F03 入库详情（1─1）'],['待入库','显示"—"']],r:['BR-06']}
+  ,pn_note:{b:'L',t:'提示｜计划→实际单向执行',l:[['来源','计划出库单由乾链推送生成（含 H5 提货申请触发），平台不新增（L1 §13-30）'],['回写','实际出库单承接成功→状态=已出库+关联实际单号（L1 §13-29）'],['台账','出库在途与待出库计划同源（L1 §13-25）']]},
+  pn_no:{b:'BR',t:'字段｜计划出库单号',l:[['控件','输入框，模糊匹配'],['校验','选填'],['唯一键','计划出库单维度唯一'],['待确认','前缀 JHCK 暂定（L1 §13-28）']],r:['BR-03']},
+  pn_ent:{b:'BR',t:'字段｜企业名称',l:[['控件','输入框，模糊匹配'],['校验','选填']],r:['BR-03']},
+  pn_asset:{b:'BR',t:'字段｜资产编号',l:[['控件','输入框，模糊匹配'],['校验','选填']],r:['BR-03']},
+  pn_status:{b:'S',t:'字段｜计划出库状态',l:[['选项','待出库 / 已出库（L1 §6 对象四）'],['待确认','状态回写机制 L1 §13-29']],r:['BR-04']},
+  pnb_search:{b:'B',t:'按钮｜搜索',l:[['行为','服务端 AND 条件查询，回到第 1 页']],r:['BR-03']},
+  pnb_reset:{b:'B',t:'按钮｜重置',l:[['行为','清空筛选、计划出库状态恢复"全部"并重新查询']]},
+  hp_no:{b:'BR',t:'字段｜提货流水号（H5 生成）',l:[['来源','融资端 H5（H01）提货申请推送，O03 只读展示'],['格式','前缀 TH 暂定，生成规则待对齐（L1 §13-33）'],['用途','新增计划出库（O03-F10）选择该流水号带出要素']],r:['BR-01']},
+  hp_stat:{b:'BR',t:'字段｜提货状态',l:[['枚举','未出库 / 已出库（2026-12-14 裁决）'],['流转','计划出库承接只回写关联单号；实际出库完成（推送/手工新增）→ 已出库'],['暂定','状态机 2 态，待评审（L1 §13-33）']],r:['BR-03']},
+  hp_plan:{b:'BR',t:'字段｜关联计划出库单号',l:[['回写','计划出库（O03-F10）承接成功时回写，状态不变（仍=未出库）'],['空值','未承接时显示"—"']],r:['BR-03']},
+  hp_time:{b:'BR',t:'字段｜申请时间',l:[['来源','H5 提交时间，平台落库'],['格式','yyyy.MM.dd HH:mm:ss']],r:['BR-02']},
+  hp_ent:{b:'BR',t:'字段｜企业名称（筛选）',l:[['控件','输入框，模糊匹配'],['校验','选填'],['权限','融资企业登录时仅见本企业（L1 §3 数据范围）']],r:['BR-05']},
+  hp_search:{b:'B',t:'按钮｜搜索',l:[['行为','按提货流水号/企业名称/状态组合查询，重置页码']]},
+  hp_reset:{b:'B',t:'按钮｜重置',l:[['行为','清空筛选、状态恢复"全部"并重新查询']]},
+  hp_wh:{b:'BR',t:'字段｜监管仓库（详情）',l:[['来源','H5 提货申请指定仓库（2026-12-14 新增，待与 H01 对齐）'],['数据源','S15 监管仓库'],['用途','计划/实际出库承接时按此仓库出库（O03-F10 BR-05 同源）']]},
+  hp_note:{b:'N',t:'说明｜列表口径',l:[['只读','H5提货申请不可在本页面编辑、作废、删除'],['归属','功能归属暂挂 O03（承接视角），是否划归 H01 待裁决（L1 §13-33）']]},
+
+  pnb_pager:{b:'B',t:'分页',l:[['默认','每页 10 条'],['可选','10 / 20 / 50 / 100']],r:['BR-07']},
+  pc_no2:{b:'L',t:'列｜计划出库单号',l:[['唯一键','乾链推送；幂等键'],['待确认','前缀 JHCK（原型脏数据曾见 JHRK，L1 §13-28）']]},
+  pc_type2:{b:'BR',t:'列｜出库类型',l:[['来源','S08 字典（正常出库 / 移库出库）'],['同构','字段与实际出库单一致']],r:['BR-08']},
+  pc_status2:{b:'S',t:'状态｜计划出库状态',l:[['取值','待出库 → 已出库（回写，终态）'],['展示','状态胶囊（待出库=橙 / 已出库=绿）'],['待确认','L1 §13-29']],r:['BR-04']},
+  pc_time2:{b:'BR',t:'列｜计划出库时间',l:[['格式','yyyy.MM.dd HH:mm:ss'],['同构','与出库时间口径一致']],r:['BR-05']},
+  pc_act2:{b:'BR',t:'操作｜详情',l:[['前置','计划出库状态=已出库'],['行为','跳转 O03-F05 出库详情（1─1）'],['待出库','显示"—"']],r:['BR-06']}
+  ,pb_new:{b:'B',t:'按钮｜新增计划入库',l:[['行为','跳转 O03-F09 新增计划入库（补录兜底）'],['权限','企业用户不显示；直接调用 → 403'],['裁决','2026-12-10 开放新增（L1 §13-30）']],r:['BR-01']},
+  pnb_new:{b:'B',t:'按钮｜新增计划出库',l:[['行为','跳转 O03-F10 新增计划出库（补录兜底）'],['权限','企业用户不显示；直接调用 → 403'],['裁决','2026-12-10 开放新增（L1 §13-30）']],r:['BR-01']},
+  pi_plan:{b:'BR',t:'字段｜计划入库单号（系统生成）',l:[['取值','提交后由系统自动生成，页面只读（2026-12-11 裁决）'],['唯一键','系统生成天然唯一；唯一索引兜底（含实际单占用互斥）'],['待确认','生成规则细节（L1 §13-28）']],r:['BR-01']},
+  pi_submit:{b:'R',t:'按钮｜确定（新增计划入库）',l:[['流程','前端校验 → 后端 BR-01 唯一性 → 落库（待入库）'],['成功','返回计划入库列表 + toast"新增成功"'],['副作用','不写库存、不产生实际入库单（BR-08）']],r:['BR-01','BR-08']},
+  po_owner:{b:'BR',t:'字段｜货主',l:[['取值','随 H5申请提货流水号带出 = 融资企业（2026-12-10 裁决）'],['控件','只读'],['企业名称','同源带出，均为融资企业']],r:['BR-04']},
+  po_flow:{b:'BR',t:'字段｜H5申请提货流水号',l:[['原字段名','乾链资产流水号（2026-12-10 裁决更名）'],['控件','下拉'],['带出','产业项目、推送时间、资产编号、核心企业、明细']],r:['BR-02']},
+  po_plan:{b:'BR',t:'字段｜计划出库单号（系统生成）',l:[['取值','提交后由系统自动生成，页面只读（2026-12-11 裁决）'],['唯一键','系统生成天然唯一；唯一索引兜底（含实际单占用互斥）'],['暂定','前缀 JHCK（L1 §13-28）']],r:['BR-01']},
+  po_type:{b:'BR',t:'字段｜出库类型',l:[['控件','下拉'],['数据源','S08 字典（正常出库 / 移库出库）']],r:['BR-03']},
+  po_submit:{b:'R',t:'按钮｜确定（新增计划出库）',l:[['流程','前端校验 → 后端 BR-01 唯一性 → 落库（待出库）'],['成功','返回计划出库列表 + toast"新增成功"'],['副作用','不扣库存、不计出库在途（BR-07）']],r:['BR-01','BR-07']},
+  on_plan:{b:'BR',t:'字段｜关联计划出库单号（新增实际出库）',l:[['控件','下拉（2026-12-14 裁决：人工选择，原只读带出作废）'],['数据源','计划出库列表 O03-F08'],['带出','选中后效果同 H5申请提货流水号（产业项目/推送时间/资产编号/货主/核心企业/明细）'],['联动','选 H5提货流水号时反选对应计划单'],['唯一性','同一计划单仅一张实际出库单，重复提交 409（BR-01）']],r:['BR-01']},
+  o_op:{b:'BR',t:'字段｜出库人（新增实际出库）',l:[['默认','当前登录人，可修改'],['与入库人','同口径（L1 §13-6）']],r:['BR-03']},
+  on_submit:{b:'R',t:'按钮｜确定（新增实际出库）',l:[['流程','前端校验 → BR-01 唯一性 → 落库（已出库）'],['成功','返回实际出库列表 + toast"新增成功"'],['副作用','库存已出库随之增加、在库扣减（BR-07）']],r:['BR-01','BR-07']},
+  ob_new:{b:'R',t:'按钮｜＋新增实际出库',l:[['跳转','O03-F11 新增实际出库'],['入口','实际出库列表操作区（2026-12-11 开放）']],r:[]},
+  i_batch:{b:'BR',t:'字段｜批次号（明细行）',l:[['录入','实际入库明细行内手工补录（2026-12-11 裁决）'],['F11 变更','新增实际出库批次号随计划出库单自动带出、只读（2026-12-14 裁决，原手工补录作废）'],['来源','乾链流水暂不携带，L1 §13-32 待确认'],['展示','为空时详情显示"—"']],r:['BR-08']},
+  i_loc:{b:'BR',t:'字段｜库位（明细行）',l:[['录入','实际入库明细行内手工补录（2026-12-11 裁决）'],['F11 变更','新增实际出库批次号随计划出库单自动带出、只读（2026-12-14 裁决，原手工补录作废）'],['用途','仓内上架/拣货定位'],['展示','为空时详情显示"—"']],r:['BR-08']}
+};
+
+/* ================= 计划层（O03-F07 / F08 · 2026-12-10 新增，数据结构同实际出入库单） ================= */
+const SM_PLAN_IN=[['PLAN_PENDING','待入库','计划已由乾链推送落库，尚未生成实际入库单','已入库','乾链推送计划数据生成'],['PLAN_STOCKED','已入库','已生成 1─1 对应的实际入库单，关联实际单号已回写','不可流转（终态）','实际入库单承接/手工新增成功时自动回写（L1 §13-29）']];
+const SM_PLAN_OUT=[['PLAN_OUT_PENDING','待出库','计划已由乾链推送落库（含 H5 提货申请触发），尚未生成实际出库单','已出库','乾链推送计划数据生成'],['PLAN_OUT_DONE','已出库','已生成 1─1 对应的实际出库单，关联实际单号已回写','不可流转（终态）','乾链出库推送承接时自动回写（L1 §13-29）']];
+/* PlanStockInOrder（字段同构 StockInOrder，去实际入库单号，唯一键=计划入库单号） */
+let PLANIN=[
+  {plan:'JHRK20121212121',ent:'湛江智峰水产贸易有限公司',core:'全联集采水产品（广东）股份有限公司',proj:'联冻乾行',asset:'货柜号0001',type:'采购入库',owner:'全联集采水产品（广东）股份有限公司',op:OP,wh:'天津中牧',status:'已入库',time:'2019.01.05 18:30',actual:'zr20121212121'},
+  {plan:'JHRK20121212122',ent:'河南大海水产有限公司',core:'全联集采水产品（广东）股份有限公司',proj:'联冻乾行',asset:'货柜号0002',type:'移库入库',owner:'全联集采水产品（广东）股份有限公司',op:OP,wh:'天津中牧',status:'已入库',time:'2019.01.05 18:30',actual:'zr20121212122'},
+  {plan:'JHRK20121212123',ent:'杭州吴农贸易有限公司',core:'广东德邦股份有限公司',proj:'铬钛嘉乾',asset:'业务合同号',type:'采购入库',owner:'杭州吴农贸易有限公司',op:OP,wh:'浙江仓',status:'已入库',time:'2019.01.05 18:30',actual:'zr20121212123'},
+  {plan:'JHRK20121212124',ent:'金地新材料有限公司',core:'正矿(广东)供应链有限公司',proj:'铬钛正乾',asset:'提单号',type:'移库入库',owner:'正矿(广东)供应链有限公司',op:OP,wh:'深圳泰乾仓',status:'已入库',time:'2019.01.05 18:30',actual:'zr20121212124'},
+  {plan:'JHRK20121212201',ent:'河南大海水产有限公司',core:'全联集采水产品（广东）股份有限公司',proj:'联冻乾行',asset:'货柜号0006',type:'采购入库',owner:'全联集采水产品（广东）股份有限公司',op:'',wh:'天津中牧',status:'待入库',time:'2026.12.10 09:15',actual:''},
+  {plan:'JHRK20121212202',ent:'金地新材料有限公司',core:'正矿(广东)供应链有限公司',proj:'铬钛正乾',asset:'提单号0002',type:'移库入库',owner:'正矿(广东)供应链有限公司',op:'',wh:'',status:'待入库',time:'2026.12.10 09:20',actual:''}];
+/* PlanStockOutOrder（字段同构 StockOutOrder，去实际出库单号，唯一键=计划出库单号，前缀 JHCK 暂定） */
+let PLANOUT=[
+  {plan:'JHCK20121212131',flow:'zr20121212121',ent:'河南大海水产有限公司',core:'全联集采供应链管理（广东）股份有限公司',proj:'联冻乾行',asset:'货柜号0001',type:'正常出库',wh:'天津中牧',status:'已出库',time:'2019.01.05 18:30:30',skus:[{sku:'SKU001',name:'冷冻带鱼段',batchNo:'PC20190105-01',cat:'鱼类',qty:'1200',unit:'箱'},{sku:'SKU002',name:'南美白对虾',batchNo:'PC20190105-02',cat:'虾类',qty:'800',unit:'PCS'}],actual:'zr20121212121'},
+  {plan:'JHCK20121212132',flow:'zr20121212122',ent:'河南大海水产有限公司',core:'全联集采供应链管理（广东）股份有限公司',proj:'联冻乾行',asset:'货柜号0002',type:'移库出库',wh:'天津中牧',status:'已出库',time:'2019.01.05 18:30:30',skus:[{sku:'SKU003',name:'冻鲈鱼',batchNo:'PC20190105-03',cat:'鱼类',qty:'500',unit:'箱'}],actual:'zr20121212122'},
+  {plan:'JHCK20121212133',flow:'zr20121212123',ent:'杭州吴农贸易有限公司',core:'广东德邦股份有限公司',proj:'铬钛嘉乾',asset:'业务合同号',type:'正常出库',wh:'浙江仓',status:'已出库',time:'2019.01.05 18:30:30',actual:'zr20121212123',skus:[{sku:'SKU009',name:'冷冻鱿鱼筒',batchNo:'PC20190105-04',cat:'软体类',qty:'600',unit:'箱'}]},
+  {plan:'JHCK20121212134',flow:'zr20121212124',ent:'河南大海水产有限公司',core:'全联集采供应链管理（广东）股份有限公司',proj:'联冻乾行',asset:'货柜号0005',type:'正常出库',wh:'天津中牧',status:'待出库',time:'2026.12.10 10:05:00',skus:[{sku:'SKU007',name:'印度去头虾50-60',batchNo:'PC20261206-01',cat:'虾',qty:'800',unit:'PCS'},{sku:'SKU008',name:'冻扇贝肉',batchNo:'PC20261206-03',cat:'贝类',qty:'300',unit:'箱'}],actual:''},
+  {plan:'JHRK20121212200',flow:'zr20121212200',ent:'河南大海水产有限公司',core:'全联集采水产品（广东）股份有限公司',proj:'联冻乾行',asset:'货柜号0005',type:'正常出库',wh:'深圳泰乾仓',status:'待出库',time:'2026.12.07 10:20:00',actual:''},
+  {plan:'JHCK20121212135',flow:'zr20121212125',ent:'金地新材料有限公司',core:'正矿(广东)供应链有限公司',proj:'铬钛正乾',asset:'提单号',type:'移库出库',wh:'深圳泰乾仓',status:'待出库',time:'2026.12.10 10:12:00',actual:'',skus:[{sku:'SKU004',name:'冷冻巴沙鱼片',batchNo:'PC20261210-3',cat:'鱼类',qty:'900',unit:'箱'}]}];
+const TC_PLAN={planin:['BR-04','BR-08'],planout:['BR-04','BR-08']};
+const TC_PLAN_NEW={planinnew:['BR-01','BR-07'],planoutnew:['BR-01','BR-06']};
+const BR_PLANIN=[['BR-01','列表数据 = 当前用户数据范围内的全部计划入库单；计划单由乾链推送生成，本页不提供新增入口。'],['BR-02','列表默认排序 = 计划入库时间倒序；同时间按计划入库单号倒序。'],['BR-03','筛选条件之间为 AND 关系；计划入库单号、企业名称、资产编号均为模糊匹配；计划入库状态为精确匹配，默认"全部"。'],['BR-04','计划入库状态按 L1 §6 枚举展示：待入库、已入库（已生成对应实际入库单）；状态由系统在实际单承接时自动回写（触发机制 L1 §13-29 待裁决）。'],['BR-05','计划入库时间展示格式 yyyy.MM.dd HH:mm（与入库列表口径一致）。'],['BR-06','操作列：状态=已入库显示"查看实际单"跳 O03-F03（计划↔实际 1─1 对应）；待入库显示"—"。'],['BR-07','分页默认每页 10 条，可选 10/20/50/100；翻页保持筛选条件。'],['BR-08','数据结构与 StockInOrder 同构（去实际入库单号，唯一键=计划入库单号，单号规则 L1 §13-28 待对齐）；列表不展示明细、附件与数量。']];
+const EX_PLANIN=[['查询失败','服务异常','记录错误日志','toast"查询失败，请稍后重试"'],['筛选无结果','条件不匹配','返回空列表','表格区"暂无数据"'],['筛选串含特殊字符','输入 % _ 等','作为字面量匹配','—'],['越权访问','计划单不在数据范围','403 + 审计日志','"您没有权限执行该操作"'],['计划推送重复','乾链重复推送同一计划单','按计划入库单号幂等，不重复落库','—']];
+const IF_PLANIN=[['计划入库单分页查询','前端→本模块','组合筛选+分页','后端按数据范围过滤；4 个筛选字段 AND'],['乾链计划入库数据推送','本模块←O01','生成计划入库单（状态=待入库）','字段与幂等键待对齐（L1 §13-28）'],['实际入库单承接回写','本模块内部','实际单生成成功→计划=已入库+回写关联实际单号','同事务（机制 L1 §13-29 待裁决）']];
+const AC_PLANIN=['AC-0862｜Given 存在计划入库单 P1（2026-12-08 10:00）与 P2（2026-12-09 09:00），When 打开列表，Then P2 排在 P1 之前（BR-02）。','AC-0863｜Given 存在计划入库单号 JHRK20121212121 的计划单，When 计划入库单号输入"20121212121"并搜索，Then 仅返回该计划单且回到第 1 页（BR-03）。','AC-0864｜Given 存在待入库与已入库计划单各 1 条，When 状态保持"全部"、企业名称输入"大海"并搜索，Then 仅返回企业名称含"大海"的记录（BR-03）。','AC-0865｜Given 筛选后结果为 0 条，When 查看列表，Then 表格区显示"暂无数据"（EX-02）。','AC-0866｜Given 已输入筛选条件，When 点击重置，Then 4 个筛选字段清空、计划入库状态恢复"全部"并重新查询。','AC-0867｜Given 计划入库单 P1 状态=待入库，When 查看操作列，Then 显示"—"且无"查看实际单"链接（BR-06）。','AC-0868｜Given 计划入库单 P2 状态=已入库、关联实际入库单 zr20121212121，When 点击"查看实际单"，Then 进入 O03-F03 并展示该实际入库单详情（BR-06）。','AC-0869｜Given 乾链推送计划数据落库后实际入库单生成，When 刷新列表，Then 该计划单状态由待入库变为已入库且关联实际单号有值（BR-04）。','AC-0870｜Given 企业用户 U 所属企业为货主 A，When U 打开列表，Then 仅见货主 A 的计划入库单（BR-01、L1 §3）。','AC-0871｜Given 任意角色打开页面，When 查看按钮区，Then 不存在"新增计划入库"入口；直接调用新增类接口 → 404/405（BR-01）。'];
+const BR_PLANOUT=[['BR-01','列表数据 = 当前用户数据范围内的全部计划出库单；计划单由乾链推送生成（含 H5 提货申请触发），本页不提供新增入口。'],['BR-02','列表默认排序 = 计划出库时间倒序；同时间按计划出库单号倒序。'],['BR-03','筛选条件之间为 AND 关系；计划出库单号、企业名称、资产编号均为模糊匹配；计划出库状态为精确匹配，默认"全部"。'],['BR-04','计划出库状态按 L1 §6 枚举展示：待出库、已出库（已生成对应实际出库单）；状态由系统在实际单承接时自动回写（触发机制 L1 §13-29 待裁决）。'],['BR-05','计划出库时间展示格式 yyyy.MM.dd HH:mm:ss（与出库列表口径一致）。'],['BR-06','操作列：状态=已出库显示"查看实际单"跳 O03-F05（计划↔实际 1─1 对应）；待出库显示"—"。'],['BR-07','分页默认每页 10 条，可选 10/20/50/100；翻页保持筛选条件。'],['BR-08','数据结构与 StockOutOrder 同构（去实际出库单号，唯一键=计划出库单号、前缀 JHCK 暂定，L1 §13-28）；列表不展示明细、附件、数量与 H5 提货流水号。']];
+const EX_PLANOUT=[['查询失败','服务异常','记录错误日志','toast"查询失败，请稍后重试"'],['筛选无结果','条件不匹配','返回空列表','表格区"暂无数据"'],['筛选串含特殊字符','输入 % _ 等','作为字面量匹配','—'],['越权访问','计划单不在数据范围','403 + 审计日志','"您没有权限执行该操作"'],['计划长期待出库','超时未执行出库','保持待出库；对账/超时规则待确认（与台账出库在途同源）','—']];
+const IF_PLANOUT=[['计划出库单分页查询','前端→本模块','组合筛选+分页','后端按数据范围过滤；4 个筛选字段 AND'],['乾链计划出库数据推送','本模块←O01 / H01','生成计划出库单（状态=待出库）','字段与幂等键待对齐（L1 §13-28/29）'],['实际出库单承接回写','本模块内部','实际单生成成功→计划=已出库+回写关联实际单号','同事务（机制 L1 §13-29 待裁决）']];
+const AC_PLANOUT=['AC-0872｜Given 存在计划出库单 P1（2026-12-08 10:00:00）与 P2（2026-12-09 09:00:00），When 打开列表，Then P2 排在 P1 之前（BR-02）。','AC-0873｜Given 存在计划出库单号 JHCK20121212131 的计划单，When 计划出库单号输入"20121212131"并搜索，Then 仅返回该计划单且回到第 1 页（BR-03）。','AC-0874｜Given 存在待出库与已出库计划单各 1 条，When 状态保持"全部"、企业名称输入"大海"并搜索，Then 仅返回企业名称含"大海"的记录（BR-03）。','AC-0875｜Given 筛选后结果为 0 条，When 查看列表，Then 表格区显示"暂无数据"（EX-02）。','AC-0876｜Given 已输入筛选条件，When 点击重置，Then 4 个筛选字段清空、计划出库状态恢复"全部"并重新查询。','AC-0877｜Given 计划出库单 P1 状态=待出库，When 查看操作列，Then 显示"—"且无"查看实际单"链接（BR-06）。','AC-0878｜Given 计划出库单 P2 状态=已出库、关联实际出库单 zr20121212121，When 点击"查看实际单"，Then 进入 O03-F05 并展示该实际出库单详情（含 H5 提货流水号）（BR-06）。','AC-0879｜Given H5 提货触发的计划出库单落库后乾链出库完成推送，When 刷新列表，Then 该计划单状态由待出库变为已出库且关联实际单号有值（BR-04）。','AC-0880｜Given 企业用户 U 所属企业为货主 A，When U 打开列表，Then 仅见货主 A 的计划出库单（BR-01、L1 §3）。','AC-0881｜Given 任意角色打开页面，When 查看按钮区，Then 不存在"新增计划出库"入口；直接调用新增类接口 → 404/405（BR-01）。'];
+const BR_PINNEW=[['BR-01','计划入库单号必填、≤50 字，计划单维度唯一（与乾链推送的计划单共用唯一索引；同一单号不得同时存在计划单与实际入库单）。重复提交返回 409 + PLAN_NO_DUPLICATED。'],['BR-02','选择乾链资产流水号后，带出产业项目、乾链推送时间、资产编号、核心企业及其商品明细；除乾链推送时间外均只读（与 O03-F02 BR-02 口径一致）。'],['BR-03','资产流水号下拉数据源 = 资产模块（O01），支持关键字搜索；只能选择下拉中存在的流水号。'],['BR-04','入库类型取值来自 S08 字典（暂见：采购入库 / 移库入库）。'],['BR-05','选择货主后带出企业名称（只读）；货主下拉数据源 = 企业用户（S04）；选择监管仓库后带出监管方（只读，数据源 S15）。'],['BR-06','入库人默认当前登录人姓名，可修改（同 O03-F02 BR-07）。'],['BR-07','计划明细随资产流水号自动带出：SKU编号/名称/品类/计量单位只读，入库数量可修改（2026-12-14 裁决）；一笔资产可多次计划入库，多次计划数量之和必须≤资产数量（同 SKU 累计校验，超量拦截）；流水号无商品明细时不允许提交。'],['BR-08','提交成功 → 计划入库单状态=待入库，计划入库时间=提交时间，数据来源=MANUAL；不写库存数量、不产生实际入库单（台账"未入库"口径随计划单落库生效，L1 §13-24）。'],['BR-09','附件可选；单个 ≤20MB，格式限 pdf/jpg/jpeg/png/xlsx/doc/docx，最多 10 个（同 O03-F02 BR-12）。'],['BR-10','计划单提交后不可编辑、不可删除；作废仍不开放（L1 §13-30 已裁决开放新增）。'],['BR-11','实际入库单承接/手工新增入库成功时，按计划入库单号匹配回写计划状态=已入库 + 关联实际单号（L1 §13-29）；无匹配计划单则不回写。']];
+const EX_PINNEW=[['EX-01','必填字段为空','前端拦截 + 后端 400','对应字段红字提示'],['EX-02','计划入库单号已存在（含并发；冲突为计划单或实际单）','拦截，409 + PLAN_NO_DUPLICATED','"该计划入库单号已存在（来源：计划入库单/入库单 zr…）"'],['EX-03','流水号下无商品明细','拦截','"该资产流水号无商品明细，无法生成计划"'],['EX-04','附件超限','拦截','"附件不超过 10 个，单个不超过 20MB，格式限 …"'],['EX-05','无权限调用','403 + 审计日志','"您没有权限执行该操作"'],['EX-06','写库失败','整体回滚','"保存失败，请稍后重试"']];
+const IF_PINNEW=[['/api/plan-stock-in','POST','新增计划入库单','计划入库单号唯一（BR-01）；事务；后端鉴权 403'],['资产流水号搜索','GET（O01）','关键字搜索流水号及带出字段','只读'],['附件上传','POST（文件服务）','上传附件返回 fileUrl','BR-09 服务端校验']];
+const AC_PINNEW=['AC-0882｜Given 平台用户选择流水号 zr20121212200，When 带出完成，Then 产业项目、推送时间、资产编号、核心企业、商品明细自动带出，SKU/名称/品类/单位只读、入库数量可修改（BR-02、BR-07）。','AC-0883｜Given 打开新增计划入库页，When 查看计划入库单号字段，Then 无输入入口（只读），提交成功后由系统自动生成并在 toast 中回显（BR-01，2026-12-11 裁决）。','AC-0884｜Given 系统按规则生成计划入库单号，When 生成时命中已有计划单号（理论不发生，唯一索引兜底），Then 返回 409 并重试生成，无脏数据（BR-01）。','AC-0885｜Given 生成的计划入库单号，When 与已有实际入库单号比对，Then 二者命名空间互斥，同一单号不得并存计划单与实际单（BR-01）。','AC-0886｜Given 两个用户并发提交，When 同时到达，Then 各自生成不同计划入库单号，均成功落库（BR-01，系统生成后无同号冲突）。','AC-0887｜Given 选择货主与监管仓库，When 选中，Then 企业名称、监管方只读带出；入库人默认当前登录人可改（BR-05、BR-06）。','AC-0888｜Given 流水号下无商品明细，When 提交，Then 拦截提示"该资产流水号无商品明细，无法生成计划"（BR-07、EX-03）。','AC-0889｜Given 合法表单（明细 2 行、附件 1 个），When 点击确定，Then 返回 200；计划单状态=待入库、计划入库时间=提交时间、dataSource=MANUAL，计划入库列表首位可见，台账"未入库"随之增加，"已入库"与在库数量不变（BR-08）。','AC-0890｜Given 新增计划单 JHRK20121212210 后乾链推送实际入库数据（单号匹配），When 实际单承接成功，Then 该计划单状态自动变为已入库且关联实际单号有值（BR-11）。','AC-0891｜Given 企业用户直接调用 POST /api/plan-stock-in，When 请求到达，Then 403 + 审计日志（EX-05）。','AC-0892｜Given 已填部分内容，When 点击取消，Then 二次确认后返回列表且无落库（§7）。',
+'AC-0929｜Given 流水号 zr20121212121 资产数量 1000 PCS、已有计划入库 300 PCS，When 本单填入 701 PCS 并提交，Then 拦截提示累计超过资产数量；When 填入 700 PCS，Then 提交成功（BR-07，2026-12-14 裁决）'];
+const BR_POUTNEW=[['BR-01','计划出库单号必填、≤50 字，计划单维度唯一（与乾链推送的计划单共用唯一索引；同一单号不得同时存在计划单与实际出库单）；前缀暂按 JHCK（L1 §13-28）。重复提交返回 409 + PLAN_NO_DUPLICATED。'],['BR-02','选择乾链资产流水号后，带出产业项目、乾链推送时间、资产编号、核心企业及其商品明细；均只读（同 O03-F09 BR-02 口径）。'],['BR-03','出库类型取值来自 S08 字典（暂见：正常出库 / 移库出库）。'],['BR-04','企业名称随货主下拉带出（只读）；下拉数据源 = 企业用户（S04）。'],['BR-05','监管仓库根据 H5提货流水号自动带出、只读（2026-12-14 裁决，原可选下拉作废）；监管方随仓库带出（数据源 S15）。'],['BR-06','计划明细只读，随资产流水号自动带出，不支持手工增删改行；流水号无商品明细时不允许提交。'],['BR-07','提交成功 → 计划出库单状态=待出库，计划出库时间=提交时间，数据来源=MANUAL；不扣减库存、不计入出库在途（出库在途起止 L1 §13-25，是否由手工计划单起算待裁决）。'],['BR-08','附件可选；限制同 O03-F02 BR-12。'],['BR-09','计划单提交后不可编辑、不可删除；作废仍不开放（L1 §13-30）。'],['BR-10','实际出库单承接成功时按计划出库单号匹配回写计划状态=已出库 + 关联实际单号（L1 §13-29）；无匹配计划单则不回写。']];
+const EX_POUTNEW=[['EX-01','必填字段为空','前端拦截 + 后端 400','对应字段红字提示'],['EX-02','计划出库单号已存在（含并发；冲突为计划单或实际单）','拦截，409 + PLAN_NO_DUPLICATED','"该计划出库单号已存在（来源：计划出库单/出库单 zr…）"'],['EX-03','流水号下无商品明细','拦截','"该资产流水号无商品明细，无法生成计划"'],['EX-04','附件超限','拦截','"附件不超过 10 个，单个不超过 20MB，格式限 …"'],['EX-05','无权限调用','403 + 审计日志','"您没有权限执行该操作"'],['EX-06','写库失败','整体回滚','"保存失败，请稍后重试"'],['EX-07','手工计划长期待出库','保持待出库；对账/超时规则待确认（与 L1 §13-25 出库在途同源）','—']];
+const IF_POUTNEW=[['/api/plan-stock-out','POST','新增计划出库单','计划出库单号唯一（BR-01）；事务；后端鉴权 403'],['资产流水号搜索','GET（O01）','关键字搜索流水号及带出字段','只读'],['附件上传','POST（文件服务）','上传附件返回 fileUrl','BR-08 服务端校验']];
+const AC_POUTNEW=['AC-0893｜Given 平台用户选择流水号 zr20121212200，When 带出完成，Then 产业项目、推送时间、资产编号、核心企业、商品明细自动带出且只读（BR-02）。','AC-0894｜Given 打开新增计划出库页，When 查看计划出库单号字段，Then 无输入入口（只读），提交成功后由系统自动生成并在 toast 中回显（BR-01，2026-12-11 裁决）。','AC-0895｜Given 系统按规则生成计划出库单号，When 生成时命中已有计划单号（理论不发生，唯一索引兜底），Then 返回 409 并重试生成，无脏数据（BR-01）。','AC-0896｜Given 生成的计划出库单号，When 与已有实际出库单号比对，Then 二者命名空间互斥，同一单号不得并存计划单与实际单（BR-01）。','AC-0897｜Given 选择货主与监管仓库，When 选中，Then 企业名称、监管方只读带出（BR-04、BR-05）。','AC-0898｜Given 流水号下无商品明细，When 提交，Then 拦截提示"该资产流水号无商品明细，无法生成计划"（BR-06、EX-03）。','AC-0899｜Given 合法表单，When 点击确定，Then 返回 200；计划单状态=待出库、计划出库时间=提交时间、dataSource=MANUAL，计划出库列表首位可见；台账在库数量、出库在途均不变（BR-07）。','AC-0900｜Given 新增计划单 JHCK20121212220 后乾链推送实际出库数据（单号匹配），When 实际单承接成功，Then 该计划单状态自动变为已出库且关联实际单号有值（BR-10）。','AC-0901｜Given 企业用户直接调用 POST /api/plan-stock-out，When 请求到达，Then 403 + 审计日志（EX-05）。','AC-0902｜Given 两个用户并发提交，When 同时到达，Then 各自生成不同计划出库单号，均成功落库（BR-01，系统生成后无同号冲突）。','AC-0903｜Given 已填部分内容，When 点击取消，Then 二次确认后返回列表且无落库（§7）。'];
+/* ---- 新增计划入库（O03-F09）/ 新增计划出库（O03-F10） ---- */
+let piItems=[],piFiles=[],poItems=[],poFiles=[],piDirty=false,poDirty=false;
+function goPlanInNew(){piItems=[];piFiles=[];piDirty=false;
+  ['pi_plan','pi_push','pi_asset','pi_ent','pi_sup'].forEach(i=>$(i).value='');
+  $('pi_type').value='';
+  $('pi_flow').innerHTML='<option value="">请选择</option>'+FLOWS.map(f=>`<option value="${f.no}">${f.no}</option>`).join('');$('pi_flow').value='';
+  $('pi_proj').innerHTML='<option value="">—</option>';$('pi_core').innerHTML='<option value="">—</option>';
+  $('pi_owner').innerHTML='<option value="">请选择</option>'+OWNERS.map(o=>`<option>${o}</option>`).join('');$('pi_owner').value='';
+  $('pi_wh').innerHTML='<option value="">请选择</option>'+Object.keys(WAREHOUSES).map(w=>`<option value="${w}">${w}</option>`).join('');$('pi_wh').value='';
+  $('pi_op').value=OP;$('pi_file').value='';$('pi_fileList').innerHTML='';$('pi_items').innerHTML='';$('pi_total').textContent='—';
+  document.querySelectorAll('#page-planinnew .fld').forEach(f=>f.classList.remove('invalid'));
+  show('planinnew');}
+function onPiFlow(){const f=FLOWS.find(x=>x.no===$('pi_flow').value);
+  if(!f){$('pi_proj').innerHTML='<option value="">—</option>';$('pi_core').innerHTML='<option value="">—</option>';piItems=[];renderPiItems();return}
+  if(f.ent)$('pi_ent').value=f.ent;
+  $('pi_push').value=f.push.split(' ')[0];$('pi_asset').value=f.asset;$('pi_type').value=f.type;$('pi_proj').innerHTML='<option>'+f.proj+'</option>';$('pi_core').innerHTML='<option>'+f.core+'</option>';piItems=(f.skus||[]).map(k=>({...k}));renderPiItems();
+  $('fd_pi_flow').classList.remove('invalid');}
+function onPiOwner(){$('pi_ent').value=$('pi_owner').value}
+function onPiWh(){$('pi_sup').value=WAREHOUSES[$('pi_wh').value]||''}
+function renderPiItems(){$('pi_items').innerHTML=piItems.length?piItems.map((it,idx)=>`<tr><td class="cellnum">${esc(it.sku)}</td><td>${esc(it.name)}</td><td>${esc(it.cat)}</td><td style="text-align:right"><input class="input num" style="width:110px;text-align:right" value="${it.qty}" onchange="onPiQty(${idx},this.value)"></td><td>${esc(it.unit)}</td></tr>`).join(''):'<tr class="empty-row"><td colspan="5" style="text-align:center;color:var(--t3);height:48px">—</td></tr>';
+  const v=piItems.filter(i=>i.qty&&i.unit&&+i.qty>0);$('pi_total').textContent=v.length?fmtQ(v.reduce((s,i)=>s+Number(i.qty),0)):'—';}
+function onPiQty(idx,val){const v=parseFloat(val);if(isNaN(v)||v<=0){toast('入库数量必须为正数','err');renderPiItems();return}piItems[idx].qty=String(v);renderPiItems();}
+function onPiFile(){piFiles=Array.from($('pi_file').files);$('pi_fileList').innerHTML=piFiles.map(f=>'📎 '+esc(f.name)+'（'+(f.size/1024|0)+' KB）').join('<br>');
+  const bad=piFiles.length>10||piFiles.some(f=>f.size>20*1024*1024||!/\.(pdf|jpe?g|png|xlsx|docx?)$/i.test(f.name));
+  const fe=$('fd_pi_file');if(fe)fe.classList.toggle('invalid',bad);return !bad;}
+function submitPlanIn(){let ok=true;
+  ok=mark('fd_pi_type',!$('pi_type').value)&ok;
+  ok=mark('fd_pi_push',!$('pi_push').value.trim())&ok;ok=mark('fd_pi_flow',!$('pi_flow').value)&ok;
+  ok=mark('fd_pi_owner',!$('pi_owner').value)&ok;ok=mark('fd_pi_op',!$('pi_op').value.trim())&ok;
+  ok=mark('fd_pi_core',!$('pi_core').value)&ok;ok=mark('fd_pi_asset',!$('pi_asset').value)&ok;
+  if(!ok){toast('请检查标红的必填项','err');return}
+  if(!piItems.length){toast('该资产流水号无商品明细，无法生成计划','err');return}
+  if(piFiles.length&&!onPiFile()){toast('附件不超过 10 个，单个不超过 20MB，格式限 pdf/jpg/jpeg/png/xlsx/doc/docx','err');return}
+  const pf=FLOWS.find(x=>x.no===$('pi_flow').value);
+  const usedMap={};PLANIN.filter(r2=>r2.flow===$('pi_flow').value&&r2.skus).forEach(r2=>r2.skus.forEach(s2=>{usedMap[s2.sku]=(usedMap[s2.sku]||0)+Number(s2.qty)}));
+  const over=piItems.find(it=>{const base=Number((pf.skus.find(s3=>s3.sku===it.sku)||{qty:0}).qty);return Number(it.qty)+(usedMap[it.sku]||0)>base});
+  if(over){const base=Number((pf.skus.find(s3=>s3.sku===over.sku)||{qty:0}).qty);toast('SKU '+over.sku+' 计划入库数量累计 '+(Number(over.qty)+(usedMap[over.sku]||0))+' 已超过资产数量 '+base+'（同一资产可多次计划入库，多次计划数量之和必须≤资产数量）','err');return}
+  const now=new Date();
+  const plan='JHRK'+now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+String(PLANIN.length+121).padStart(3,'0');
+  PLANIN.unshift({plan:plan,flow:$('pi_flow').value,ent:$('pi_owner').value,core:$('pi_core').value,proj:$('pi_proj').value,asset:$('pi_asset').value,type:$('pi_type').value,owner:$('pi_owner').value,op:$('pi_op').value.trim(),wh:$('pi_wh').value||'',status:'待入库',time:fmtTime(now),actual:'',skus:piItems.map(i=>({sku:i.sku,qty:String(Number(i.qty))}))});
+  piDirty=false;toast('新增成功　[200 · 计划入库单号='+plan+' · 状态=待入库 · S09 已记录]','ok');planInPage=1;show('planin');renderPlanIn();}
+function goPlanOutNew(){poItems=[];poFiles=[];poDirty=false;
+  ['po_plan','po_push','po_asset','po_ent','po_sup'].forEach(i=>$(i).value='');
+  $('po_type').value='';
+  $('po_flow').innerHTML='<option value="">请选择</option>'+FLOWS.map(f=>`<option value="${f.no}">${f.no}</option>`).join('');$('po_flow').value='';
+  $('po_proj').innerHTML='<option value="">—</option>';$('po_core').innerHTML='<option value="">—</option>';
+  
+  $('po_wh').value='';
+  $('po_file').value='';$('po_fileList').innerHTML='';$('po_items').innerHTML='';$('po_total').textContent='—';
+  document.querySelectorAll('#page-planoutnew .fld').forEach(f=>f.classList.remove('invalid'));
+  show('planoutnew');}
+function onPoFlow(){const f=FLOWS.find(x=>x.no===$('po_flow').value);
+  if(!f){$('po_owner').value='';$('po_ent').value='';$('po_proj').innerHTML='<option value="">—</option>';$('po_core').innerHTML='<option value="">—</option>';poItems=[];renderPoItems();return}
+  $('po_push').value=f.push.split(' ')[0];$('po_owner').value=f.ent;$('po_ent').value=f.ent;$('po_asset').value=f.asset;$('po_proj').innerHTML='<option>'+f.proj+'</option>';$('po_core').innerHTML='<option>'+f.core+'</option>';poItems=(f.skus||[]).map(k=>({...k}));renderPoItems();
+  const hp=H5PICKS.find(x=>x.flow===f.no)||H5PICKS.find(x=>x.no===$('po_flow').value);
+  $('po_wh').value=(hp&&hp.wh)||'';onPoWh();
+  $('fd_po_flow').classList.remove('invalid');}
+function onPoOwner(){$('po_ent').value=$('po_owner').value}
+function onPoWh(){$('po_sup').value=WAREHOUSES[$('po_wh').value]||''}
+function renderPoItems(){$('po_items').innerHTML=poItems.length?poItems.map(it=>`<tr><td class="cellnum">${esc(it.sku)}</td><td>${esc(it.name)}</td><td>${esc(it.cat)}</td><td class="cellnum" style="text-align:right">${fmtQ(Number(it.qty))}</td><td>${esc(it.unit)}</td></tr>`).join(''):'<tr class="empty-row"><td colspan="5" style="text-align:center;color:var(--t3);height:48px">—</td></tr>';
+  const v=poItems.filter(i=>i.qty&&i.unit&&+i.qty>0);$('po_total').textContent=v.length?fmtQ(v.reduce((s,i)=>s+Number(i.qty),0)):'—';}
+function onPoFile(){poFiles=Array.from($('po_file').files);$('po_fileList').innerHTML=poFiles.map(f=>'📎 '+esc(f.name)+'（'+(f.size/1024|0)+' KB）').join('<br>');
+  const bad=poFiles.length>10||poFiles.some(f=>f.size>20*1024*1024||!/\.(pdf|jpe?g|png|xlsx|docx?)$/i.test(f.name));
+  const fe=$('fd_po_file');if(fe)fe.classList.toggle('invalid',bad);return !bad;}
+function submitPlanOut(){let ok=true;
+  ok=mark('fd_po_type',!$('po_type').value)&ok;
+  ok=mark('fd_po_push',!$('po_push').value.trim())&ok;ok=mark('fd_po_flow',!$('po_flow').value)&ok;
+  ok=mark('fd_po_owner',!$('po_owner').value)&ok;ok=mark('fd_po_core',!$('po_core').value)&ok;
+  ok=mark('fd_po_asset',!$('po_asset').value)&ok;
+  if(!ok){toast('请检查标红的必填项','err');return}
+  if(!poItems.length){toast('该资产流水号无商品明细，无法生成计划','err');return}
+  if(poFiles.length&&!onPoFile()){toast('附件不超过 10 个，单个不超过 20MB，格式限 pdf/jpg/jpeg/png/xlsx/doc/docx','err');return}
+  const now=new Date();
+  const plan='JHCK'+now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+String(PLANOUT.length+131).padStart(3,'0');
+  PLANOUT.unshift({plan:plan,ent:$('po_owner').value,core:$('po_core').value,proj:$('po_proj').value,asset:$('po_asset').value,type:$('po_type').value,wh:$('po_wh').value||'',status:'待出库',time:fmtTime(now)+':00',actual:''});
+  const hp=H5PICKS.find(x=>x.flow===$('po_flow').value);
+  if(hp&&!hp.plan){hp.plan=plan;toast('H5提货申请 '+hp.no+' 已回写关联计划出库单号='+plan+'（状态仍=未出库）','info')}
+  poDirty=false;toast('新增成功　[200 · 计划出库单号='+plan+' · 状态=待出库 · S09 已记录]','ok');planOutPage=1;show('planout');renderPlanOut();}
+const AC_H5PICK=['AC-0919｜Given 融资企业 U 登录，When 打开 H5提货列表，Then 仅显示本企业提货申请，默认按申请时间倒序（L1 §3 数据范围，BR-05）。','AC-0920｜Given 平台一般用户，When 打开 H5提货列表，Then 显示全部提货申请，支持提货流水号/企业名称/状态组合筛选（BR-04）。','AC-0921｜Given H5 提货申请推送至平台，When 落库成功，Then 列表新增一行，状态=未出库、关联计划出库单号="—"（BR-02）。','AC-0922｜Given 提货申请 TH20190106001 已通过新增计划出库（O03-F10）承接（流水号 zr20121212200 匹配），When 查看该行，Then 关联计划出库单号=JHCK20121212131、状态仍=未出库；When 对应实际出库完成后查看，Then 状态=已出库（BR-03）。','AC-0923｜Given 提货申请为未出库，When 平台用户点击"详情"，Then 进入 H5提货详情页，三区只读展示（乾链系统信息/提货基本信息/明细），无编辑/作废入口（BR-06）。','AC-0924｜Given 详情页明细 2 行，When 查看，Then 显示 SKU 编号、SKU 名称、品类、申请提货数量(计量)、计量单位，数量千分位展示（BR-07）。','AC-0925｜Given 企业用户 U 所属企业非该申请的企业，When 直接访问详情 URL，Then 403 + 审计日志（EX-05）。','AC-0926｜Given 不存在的提货流水号，When 直接访问详情 URL，Then 404（EX-02）。','AC-0927｜Given H5 提货申请中的申请提货数量超过对应资产可提库存，When 平台侧承接生成计划出库，Then 由计划出库/出库生成环节校验拦截，本列表不校验（BR-08，与 L1 §13-22 口径一致）。','AC-0928｜Given 列表加载，When 响应超时，Then 显示"查询失败，请稍后重试"（EX-01）。'];
+const BR_H5PICK=[['BR-01','提货流水号由融资端 H5（H01）生成并推送，本模块只读展示，前缀 TH 暂定（生成规则 L1 §13-33 待对齐）。'],['BR-02','提货申请落库即进入列表，状态=待处理，关联计划出库单号为空（展示"—"）。'],['BR-03','新增计划出库（O03-F10）提交成功且所选 H5 流水号匹配时，同事务回写该申请状态=已生成计划出库 + 关联计划出库单号（回写机制同 §13-29 口径）。'],['BR-04','平台一般用户可见全部申请；支持提货流水号（模糊）、企业名称（模糊）、状态筛选。'],['BR-05','融资企业登录时仅可见本企业申请（L1 §3 数据范围）。'],['BR-06','详情页只读，不提供编辑、作废、删除、打印、导出。'],['BR-07','明细列：SKU 编号、SKU 名称、品类、申请提货数量(计量)、计量单位；数量千分位展示。'],['BR-08','申请提货数量的库存校验在承接生成计划出库/出库单环节完成，本列表不校验（与 L1 §13-22 口径一致）。']];
+const EX_H5PICK=[['EX-01','查询失败/超时 | 整页错误态 | "查询失败，请稍后重试"'],['EX-02','提货流水号不存在 | 详情 404 | "该提货申请不存在或已删除"'],['EX-03','H5 推送报文缺字段 | 拒收 + 告警 | 平台侧不落库（与乾链推送校验口径一致）'],['EX-05','越权访问 | 403 + 审计日志 | 遵循 L1 §3 全局约定']];
+const IF_H5PICK=[['GET /api/h5-pickups','GET','H5提货申请分页查询（数据范围过滤）','流水号/企业/状态筛选；只读'],['GET /api/h5-pickups/{no}','GET','提货申请详情','403/404 口径同全局'],['（推送）H5提货申请落库','—','H01 提货申请推送承接 | 报文校验 EX-03 | 接口契约待与 H01 对齐（L1 §13-33）'],['（回写）状态与关联计划出库单号','—','承接成功同事务回写 | 机制同 §13-29，暂定本模块实现']];
+function h5PickFiltered(){const a=$('hp_no').value.trim(),b=$('hp_ent').value.trim(),st=$('hp_status').value;
+  return H5PICKS.filter(r=>(!a||r.no.includes(a))&&(!b||r.ent.includes(b))&&(!st||r.status===st));}
+let h5PickPage=1;
+function renderH5Pick(){let data=h5PickFiltered();const per=10,pages=Math.max(1,Math.ceil(data.length/per));
+  if(h5PickPage>pages)h5PickPage=pages;const rows=data.slice((h5PickPage-1)*per,h5PickPage*per);
+  $('h5PickBody').innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${(h5PickPage-1)*per+i+1}</td><td class="cellnum">${r.no}</td><td>${r.ent}</td><td>${r.proj}</td><td>${r.asset}</td><td>${r.core}</td><td class="cellnum">${r.time}</td><td>${ptag(r.status)}</td><td style="text-align:right"><a onclick="goH5PickDetail('${r.no}')">详情</a></td></tr>`).join(''):'<tr class="empty-row"><td colspan="9">暂无数据</td></tr>';
+  $('hppgInfo').textContent='共 '+data.length+' 条记录　每页显示 10 条';
+  buildPager($('hppgBtns'),pages,h5PickPage,p=>{h5PickPage=p;renderH5Pick()});}
+function goH5PickDetail(no){const r=H5PICKS.find(x=>x.no===no);
+  if(!r){show('h5pickdetail');['hd_no','hd_time','hd_proj','hd_asset','hd_core','hd_ent','hd_wh','hd_status','hd_plan'].forEach(i=>$(i).textContent='');$('h5PickDtlBody').innerHTML='';$('st-404').classList.add('show');return}
+  $('hd_no').textContent=r.no;$('hd_time').textContent=r.time;$('hd_proj').textContent=r.proj;$('hd_asset').textContent=r.asset;$('hd_core').textContent=r.core;
+  $('hd_ent').textContent=r.ent;$('hd_wh').textContent=dv(r.wh);$('hd_status').innerHTML=ptag(r.status);$('hd_plan').textContent=r.plan||'—';
+  $('h5PickDtlBody').innerHTML=r.skus.map((k,i)=>`<tr><td>${i+1}</td><td class="cellnum">${k.sku}</td><td>${k.name}</td><td>${dv(k.batch)}</td><td>${k.cat}</td><td class="cellnum">${fmtQ(Number(k.qty))}</td><td>${k.unit}</td></tr>`).join('');
+  show('h5pickdetail');}
+const ptag=s=>'<span class="tag '+(s==='待入库'||s==='待出库'||s==='未出库'?'warn':'ok')+'">'+s+'</span>';
+/* ---- 计划入库列表 / 计划出库列表 ---- */
+let planInPage=1,planOutPage=1;
+function planInFiltered(){const a=$('pq_no').value.trim(),b=$('pq_ent').value.trim(),c=$('pq_asset').value.trim(),s=$('pq_status').value;
+  return PLANIN.filter(r=>(!a||r.plan.includes(a))&&(!b||r.ent.includes(b))&&(!c||r.asset.includes(c))&&(!s||r.status===s));}
+function renderPlanIn(){let data=planInFiltered();const per=10,pages=Math.max(1,Math.ceil(data.length/per));
+  if(planInPage>pages)planInPage=pages;const rows=data.slice((planInPage-1)*per,planInPage*per);
+  $('planInBody').innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${(planInPage-1)*per+i+1}</td><td class="cellnum">${r.plan}</td><td>${r.ent}</td><td>${r.core}</td><td>${r.proj}</td><td>${r.asset}</td><td>${r.type}</td><td>${dv(r.owner)}</td><td>${dv(r.op)}</td><td>${dv(r.wh)}</td><td>${ptag(r.status)}</td><td class="cellnum">${r.time}</td><td style="text-align:right">${r.actual?`<a onclick="goDetail('${r.actual}')">详情</a>`:dash}</td></tr>`).join(''):'<tr class="empty-row"><td colspan="13">暂无数据</td></tr>';
+  $('ppgInfo').textContent='共 '+data.length+' 条记录　每页显示 10 条';
+  buildPager($('ppgBtns'),pages,planInPage,p=>{planInPage=p;renderPlanIn()});}
+function planOutFiltered(){const a=$('pn_no').value.trim(),b=$('pn_ent').value.trim(),c=$('pn_asset').value.trim(),s=$('pn_status').value;
+  return PLANOUT.filter(r=>(!a||r.plan.includes(a))&&(!b||r.ent.includes(b))&&(!c||r.asset.includes(c))&&(!s||r.status===s));}
+function renderPlanOut(){let data=planOutFiltered();const per=10,pages=Math.max(1,Math.ceil(data.length/per));
+  if(planOutPage>pages)planOutPage=pages;const rows=data.slice((planOutPage-1)*per,planOutPage*per);
+  $('planOutBody').innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${(planOutPage-1)*per+i+1}</td><td class="cellnum">${r.plan}</td><td>${r.ent}</td><td>${r.core}</td><td>${r.proj}</td><td>${r.asset}</td><td>${r.type}</td><td>${dv(r.wh)}</td><td>${ptag(r.status)}</td><td class="cellnum">${r.time}</td><td style="text-align:right">${r.actual?`<a onclick="goOutDetail('${r.actual}')">详情</a>`:dash}</td></tr>`).join(''):'<tr class="empty-row"><td colspan="11">暂无数据</td></tr>';
+  $('pnpgInfo').textContent='共 '+data.length+' 条记录　每页显示 10 条';
+  buildPager($('pnpgBtns'),pages,planOutPage,p=>{planOutPage=p;renderPlanOut()});}
+
+/* ================= 页面路由与渲染 ================= */
+let curPage='list', listPage=1, detailNo=null, dirty=false;
+function show(p){curPage=p;
+  ['list','form','detail','outlist','outdetail','outnew','ledger','relledger','planin','planout','planinnew','planoutnew','h5pick','h5pickdetail'].forEach(k=>{const el=$('page-'+k); if(el) el.style.display=(k===p?'block':'none')});
+  ['st-error','st-403','st-404'].forEach(k=>$(k).classList.remove('show'));
+  document.querySelectorAll('.nav-item.lv2').forEach(n=>n.classList.toggle('parent-on',(n.dataset.nav==='list'&&['form','detail'].includes(p))||(n.dataset.nav==='outlist'&&['outnew','outdetail'].includes(p))||(n.dataset.nav==='planin'&&p==='planinnew')||(n.dataset.nav==='planout'&&p==='planoutnew')||(n.dataset.nav==='h5pick'&&p==='h5pickdetail')));
+  document.querySelectorAll('.nav-item.leaf').forEach(n=>n.classList.toggle('active',n.dataset.nav===p||(p==='form'&&n.dataset.nav==='new')||(p==='detail'&&n.dataset.nav==='detail')||(p==='outlist'&&n.dataset.nav==='outlist')||(p==='outdetail'&&n.dataset.nav==='outdetail')||(p==='h5pickdetail'&&n.dataset.nav==='h5pickdetail')));
+  $('crumb').innerHTML={list:'库存管理 / <b>实际入库列表</b>',form:'库存管理 / 实际入库列表 / <b>新增实际入库</b>',detail:'库存管理 / 实际入库列表 / <b>入库详情</b>',outlist:'库存管理 / <b>实际出库列表</b>',outdetail:'库存管理 / 实际出库列表 / <b>出库详情</b>',outnew:'库存管理 / 实际出库列表 / <b>新增实际出库</b>',ledger:'库存管理 / <b>出入库台账</b>',relledger:'库存管理 / <b>解质押台账</b>',planin:'库存管理 / <b>计划入库列表</b>',planout:'库存管理 / <b>计划出库列表</b>',planinnew:'库存管理 / 计划入库列表 / <b>新增计划入库</b>',planoutnew:'库存管理 / 计划出库列表 / <b>新增计划出库</b>',h5pick:'库存管理 / <b>H5提货列表</b>',h5pickdetail:'库存管理 / H5提货列表 / <b>H5提货详情</b>'}[p];
+  setState('normal'); renderPanel(); bindTips();}
+function toast(msg,type){const t=$('toast');t.textContent=msg;t.className='show '+type;clearTimeout(t._h);t._h=setTimeout(()=>t.className='',2600)}
+const tag=s=>'<span class="tag ok">'+s+'</span>';
+const dv=v=>v?esc(v):dash;
+
+RECORDS.forEach(r=>r.items.forEach((it,j)=>{it.batch=it.batch||('PC'+r.no.slice(-6)+'-'+(j+1));it.loc=it.loc||('A-0'+(j+1)+'-0'+(j+1))}));
+OUTRECORDS.forEach(r=>r.items.forEach((it,j)=>{it.batch=it.batch||('PC'+r.no.slice(-6)+'-'+(j+1));it.loc=it.loc||('B-0'+(j+1)+'-0'+(j+1))}));
+/* ---- 列表 ---- */
+function filtered(){const a=$('q_no').value.trim(),b=$('q_ent').value.trim(),c=$('q_asset').value.trim();
+  return RECORDS.filter(r=>(!a||r.no.includes(a))&&(!b||r.ent.includes(b))&&(!c||r.asset.includes(c)));}
+function renderList(){let data=filtered();const per=10,pages=Math.max(1,Math.ceil(data.length/per));
+  if(listPage>pages)listPage=pages;const rows=data.slice((listPage-1)*per,listPage*per);
+  $('listBody').innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${(listPage-1)*per+i+1}</td><td class="cellnum">${r.no}</td><td>${r.ent}</td><td>${r.core}</td><td>${r.proj}</td><td class="cellnum">${r.plan}</td><td>${r.asset}</td><td>${r.type}</td><td>${r.owner}</td><td>${r.op}</td><td>${dv(r.wh)}</td><td class="cellnum">${r.time.replace(' ','<br>')}</td><td style="text-align:right"><a onclick="goDetail('${r.no}')">详情</a></td></tr>`).join(''):'<tr class="empty-row"><td colspan="13">暂无数据</td></tr>';
+  $('pgInfo').textContent='共 '+data.length+' 条记录　每页显示 10 条';
+  buildPager($('pgBtns'),pages,listPage,p=>{listPage=p;renderList()});}
+function buildPager(box,pages,cur,cb){box.innerHTML='';
+  if(pages<=1)return;let h='<span class="pgbtn" data-p="'+(cur-1)+'">‹</span>';
+  for(let p=1;p<=pages;p++)h+='<span class="pgbtn '+(p===cur?'cur':'')+'" data-p="'+p+'">'+p+'</span>';
+  h+='<span class="pgbtn" data-p="'+(cur+1)+'">›</span>';box.innerHTML=h;
+  box.querySelectorAll('.pgbtn').forEach(b=>{const p=+b.dataset.p;b.disabled=p<1||p>pages;b.onclick=()=>cb(p)});}
+
+/* ---- 新增 ---- */
+let items=[],files=[];
+function goNew(){items=[];files=[];dirty=false;
+  ['f_plan','f_push','f_asset','f_ent','f_sup'].forEach(i=>$(i).value='');
+  $('f_flow').innerHTML='<option value="">请选择</option>'+FLOWS.map(f=>`<option value="${f.no}">${f.no}</option>`).join('');$('f_flow').value='zr20121212121';
+  $('f_plan').innerHTML='<option value="">请选择</option>'+PLANIN.map(p=>`<option>${p.plan}</option>`).join('');$('f_plan').value='JHRK20121212121';
+  const f0=FLOWS.find(x=>x.no==='zr20121212121');
+  $('f_plan').value=f0.plan;$('f_push').value=f0.push;$('f_asset').value=f0.asset;$('f_type').value=f0.type;
+  $('f_owner').innerHTML='<option value="">请选择</option>'+OWNERS.map(o=>`<option>${o}</option>`).join('');$('f_owner').value=OWNERS[0];onOwner();
+  $('f_core').innerHTML='<option>'+f0.core+'</option>';items=f0.skus.map(k=>({...k}));
+  $('f_wh').innerHTML='<option value="">请选择</option>'+Object.keys(WAREHOUSES).map(w=>`<option value="${w}">${w}</option>`).join('');$('f_wh').value='天津中牧';onWh();
+  $('f_op').value=OP;$('f_file').value='';$('fileList').innerHTML='';
+  document.querySelectorAll('#page-form .fld').forEach(f=>f.classList.remove('invalid'));
+  renderItems();show('form');}
+function onFlow(){const f=FLOWS.find(x=>x.no===$('f_flow').value)||{no:'zr20121212121',plan:'JHRK20121212121',proj:'联冻乾行',push:'2019.01.06 18:30:32',asset:'货柜号0001',type:'采购入库'};
+  $('f_plan').value=PLANIN.some(p=>p.plan===f.plan)?f.plan:'';$('f_push').value=f.push;$('f_asset').value=f.asset;$('f_type').value=f.type;$('f_core').innerHTML='<option>'+f.core+'</option>';items=(f.skus||[]).map(k=>({...k,batch:'',loc:''}));renderItems();
+  $('fd_flow').classList.remove('invalid');}
+function onPlanSel(){const p=PLANIN.find(x=>x.plan===$('f_plan').value);
+  if(!p){$('f_flow').value='';$('f_push').value='';$('f_asset').value='';items=[];renderItems();return}
+  const f=FLOWS.find(x=>x.plan===p.plan)||{};
+  $('f_flow').value=f.no||'';$('f_push').value=f.push||p.time;$('f_asset').value=p.asset;$('f_type').value=p.type;$('f_core').innerHTML='<option>'+p.core+'</option>';
+  $('f_owner').value=OWNERS.includes(p.owner)?p.owner:'';$('f_ent').value=p.ent;onOwner();
+  $('f_op').value=p.op||OP;$('f_wh').value=p.wh||'';onWh();
+  items=(f.skus||[]).map(k=>({...k,batch:'',loc:''}));renderItems();
+  toast('已按计划入库单 '+p.plan+' 带出（效果同选乾链资产流水号）','info');}
+function onOwner(){$('f_ent').value=$('f_owner').value}
+function onWh(){$('f_sup').value=WAREHOUSES[$('f_wh').value]||''}
+function renderItems(){$('itemBody').innerHTML=items.length?items.map((it,i)=>`<tr>
+  <td class="cellnum">${esc(it.sku)}</td><td>${esc(it.name)}</td><td>${esc(it.cat)}</td>
+  <td style="text-align:right"><input class="input num" style="height:28px;width:110px;text-align:right" value="${esc(it.qty)}" oninput="setIt(${i},'qty',this.value)"></td><td>${esc(it.unit)}</td>
+  <td><input class="input" style="height:28px" value="${esc(it.batch||'')}" oninput="setIt(${i},'batch',this.value)"></td>
+  <td><input class="input" style="height:28px" value="${esc(it.loc||'')}" oninput="setIt(${i},'loc',this.value)"></td></tr>`).join(''):'<tr class="empty-row"><td colspan="7" style="text-align:center;color:var(--t3);height:48px">—</td></tr>';
+  calcTotal();}
+function setIt(i,f,v){items[i][f]=v;dirty=true}
+function calcTotal(){const v=items.filter(i=>i.qty&&i.unit&&+i.qty>0);$('itemTotal').textContent=v.length?fmtQ(v.reduce((s,i)=>s+Number(i.qty),0)):'—';}
+function onFile(){files=Array.from($('f_file').files);$('fileList').innerHTML=files.map(f=>'📎 '+esc(f.name)+'（'+(f.size/1024|0)+' KB）').join('<br>');
+  const bad=files.length>10||files.some(f=>f.size>20*1024*1024||!/\.(pdf|jpe?g|png|xlsx|docx?)$/i.test(f.name));
+  $('fd_file').classList.toggle('invalid',bad);return !bad;}
+function mark(id,bad){const f=$(id);if(f)f.classList.toggle('invalid',!!bad);return !bad}
+/* ---- 新增实际出库（O03-F11 · 2026-12-11） ---- */
+let onItems=[],onFiles=[],onDirty=false;
+function goOutNew(){onItems=[];onFiles=[];onDirty=false;
+  $('on_plan').innerHTML='<option value="">请选择</option>'+PLANOUT.map(x=>`<option value="${x.plan}">${x.plan}</option>`).join('');$('on_plan').value='';
+  ['on_push','on_asset','on_owner','on_ent','on_sup'].forEach(i=>$(i).value='');
+  $('on_type').value='';$('on_op').value=OP;
+  $('on_flow').value='';
+  $('on_proj').innerHTML='<option value="">—</option>';$('on_core').innerHTML='<option value="">—</option>';
+  $('on_wh').value='';
+  $('on_file').value='';$('on_fileList').innerHTML='';$('on_items').innerHTML='';$('on_total').textContent='—';
+  document.querySelectorAll('#page-outnew .fld').forEach(f=>f.classList.remove('invalid'));
+  show('outnew');}
+function onOnFlow(){const f=FLOWS.find(x=>x.no===$('on_flow').value);
+  if(!f){$('on_plan').value='';$('on_push').value='';$('on_owner').value='';$('on_ent').value='';$('on_proj').innerHTML='<option value="">—</option>';$('on_core').innerHTML='<option value="">—</option>';onItems=[];renderOnItems();return}
+  const pHit=PLANOUT.find(x=>x.flow===f.no)||PLANOUT.find(x=>x.plan===f.plan);
+  $('on_plan').value=pHit?pHit.plan:'';$('on_push').value=f.push;$('on_asset').value=f.asset;$('on_owner').value=f.ent;$('on_ent').value=f.ent;$('on_proj').innerHTML='<option>'+f.proj+'</option>';$('on_core').innerHTML='<option>'+f.core+'</option>';onItems=(f.skus||[]).map(k=>({...k,batch:k.batchNo||'',loc:''}));renderOnItems();
+  $('fd_on_flow').classList.remove('invalid');}
+function onOnPlan(){const plan=$('on_plan').value;
+  if(!plan){$('on_flow').value='';onOnFlow();return}
+  const p0=PLANOUT.find(x=>x.plan===plan);
+  if(p0&&p0.flow){$('on_flow').value=p0.flow;onOnFlow();$('on_wh').value=p0.wh||'';onOnWh();return}
+  const f=FLOWS.find(x=>x.plan===plan);
+  if(f){$('on_flow').value=f.no;onOnFlow();return}
+  const p=PLANOUT.find(x=>x.plan===plan);
+  if(p){$('on_flow').value='';$('on_push').value=p.time.split(' ')[0];$('on_asset').value=p.asset||'';$('on_owner').value=p.ent||'';$('on_ent').value=p.ent||'';$('on_proj').innerHTML='<option>'+(p.proj||'—')+'</option>';$('on_core').innerHTML='<option>'+(p.core||'—')+'</option>';$('on_wh').value=p.wh||'';onOnWh();onItems=(p.skus||[]).map(k=>({...k,batch:k.batchNo||'',loc:''}));renderOnItems();$('fd_on_flow').classList.remove('invalid');}
+}
+function onOnWh(){$('on_sup').value=WAREHOUSES[$('on_wh').value]||''}
+function onOnFile(){onFiles=Array.from($('on_file').files);$('on_fileList').innerHTML=onFiles.map(f=>'📎 '+esc(f.name)+'（'+(f.size/1024|0)+' KB）').join('<br>');
+  const bad=onFiles.length>10||onFiles.some(f=>f.size>20*1024*1024||!/\.(pdf|jpe?g|png|xlsx|docx?)$/i.test(f.name));
+  $('fd_on_file').classList.toggle('invalid',bad);return !bad;}
+function autoSplitBatch(it,idx){const pool=[['PC20190106-'+(idx+1),300],['PC20190115-'+(idx+1),500],['PC20190201-'+(idx+1),9999]];
+  let need=Number(it.qty)||0;const parts=[];
+  for(const[b,c2]of pool){if(need<=0)break;const t=Math.min(c2,need);parts.push(b+'×'+fmtQ(t));need-=t;}
+  return parts.length?parts.join('<br>'):'—';}
+function renderOnItems(){$('on_items').innerHTML=onItems.length?onItems.map((it,i)=>`<tr>
+  <td class="cellnum">${esc(it.sku)}</td><td>${esc(it.name)}</td><td>${esc(it.cat)}</td>
+  <td class="cellnum" style="text-align:right">${fmtQ(Number(it.qty))}</td><td>${esc(it.unit)}</td>
+  <td class="cellnum at" data-tip="on_split" style="position:relative">${autoSplitBatch(it,i)}</td>
+  <td><input class="input" style="height:28px" value="${esc(it.loc||'')}" oninput="setOn(${i},'loc',this.value)"></td></tr>`).join(''):'<tr class="empty-row"><td colspan="7" style="text-align:center;color:var(--t3);height:48px">—</td></tr>';
+  $('on_total').textContent=onItems.length?fmtQ(onItems.reduce((s,i)=>s+Number(i.qty),0)):'—';}
+function setOn(i,f,v){onItems[i][f]=v;onDirty=true}
+function submitOutNew(){let ok=true;
+  ok=mark('fd_on_plan',!$('on_plan').value)&ok;ok=mark('fd_on_type',!$('on_type').value)&ok;
+  ok=mark('fd_on_asset',!$('on_asset').value.trim())&ok;ok=mark('fd_on_core',!$('on_core').value)&ok;ok=mark('fd_on_op',!$('on_op').value.trim())&ok;
+  if(!onItems.length){toast('该计划出库单无商品明细，无法出库','err');return}
+  if(onFiles.length&&!onOnFile()){toast('附件不超过 10 个，单个不超过 20MB，格式限 pdf/jpg/jpeg/png/xlsx/doc/docx','err');return}
+  if(!ok){toast('请检查标红的必填项','err');return}
+  const f=FLOWS.find(x=>x.no===$('on_flow').value);
+  const planNo=$('on_plan').value||(f?f.plan:'');
+  const hit=OUTRECORDS.find(r=>r.plan===planNo);
+  if(hit){toast('该计划出库单已出库（实际出库单号：'+hit.no+'）　[409 OUT_NO_DUPLICATED]','err');return}
+  const now=new Date();
+  OUTRECORDS.unshift({no:'zr2012121230'+(OUTRECORDS.length+1),ent:$('on_owner').value,core:$('on_core').value,proj:f?f.proj:'',plan:planNo,asset:$('on_asset').value.trim(),type:$('on_type').value,wh:$('on_wh').value||'',sup:$('on_sup').value||'',status:'已出库',time:fmtTime(now)+':00',push:f?f.push:'',pick:f?f.no:'',files:onFiles.length,
+    items:onItems.map(i=>({sku:i.sku.trim(),name:i.name.trim(),cat:i.cat,qty:i.qty,unit:i.unit.trim(),batchNo:i.batchNo||'',batch:(i.batchNo||i.batch||'').trim(),loc:(i.loc||'').trim()}))});
+  const hp=H5PICKS.find(x=>x.flow===$('on_flow').value);
+  if(hp&&hp.status==='未出库'){hp.status='已出库';hp.plan=hp.plan||planNo;toast('H5提货申请 '+hp.no+' 已回写：状态=已出库','info')}
+  onDirty=false;toast('新增成功　[200 · 状态=已出库 · 库存已扣减 · S09 已记录]','ok');show('outlist');renderOutList();}
+function submitForm(){let ok=true;
+  ok=mark('fd_flow',!$('f_flow').value)&ok;ok=mark('fd_type',!$('f_type').value)&ok;
+  ok=mark('fd_asset',!$('f_asset').value.trim())&ok;ok=mark('fd_owner',!$('f_owner').value)&ok;
+  ok=mark('fd_core',!$('f_core').value)&ok;ok=mark('fd_op',!$('f_op').value.trim())&ok;
+  if(!items.length){toast('该资产流水号无商品明细，无法入库','err');return}
+  let dup=false,badq=false,empty=false;const seen={};
+  items.forEach(it=>{if(!it.sku.trim()||!it.name.trim()||!it.cat||!it.qty||!it.unit.trim())empty=true;
+    if(seen[it.sku.trim()])dup=true;seen[it.sku.trim()]=1;
+    if(!(+it.qty>0&&/^\d+(\.\d{1,4})?$/.test(it.qty)))badq=true;});
+  if(empty){toast('请完整填写商品明细（SKU 编号、名称、品类、数量、单位均必填）','err');return}
+  if(dup){toast('SKU 编号重复','err');return}
+  if(badq){toast('请输入大于 0 的数量，最多 4 位小数','err');return}
+  if(files.length&&!onFile()){toast('附件不超过 10 个，单个不超过 20MB，格式限 pdf/jpg/jpeg/png/xlsx/doc/docx','err');return}
+  if(!ok){toast('请检查标红的必填项','err');return}
+  /* BR-01 计划入库单号唯一 */
+  const f=FLOWS.find(x=>x.no===$('f_flow').value);
+  const exist=RECORDS.find(r=>r.plan===f.plan);
+  if(exist){toast('该计划入库单号已入库（实际入库单号：'+exist.no+'）　[409 PLAN_NO_DUPLICATED]','err');return}
+  const now=new Date();const wh=$('f_wh').value;
+  RECORDS.unshift({no:'zr2012121220'+RECORDS.length,ent:$('f_owner').value,core:$('f_core').value,proj:f.proj,plan:f.plan,asset:$('f_asset').value.trim(),type:$('f_type').value,
+    owner:$('f_owner').value,op:$('f_op').value.trim(),wh:wh,sup:$('f_sup').value,status:'已入库',time:fmtTime(now),src:'MANUAL',
+    files:files.map(x=>x.name),items:items.map(i=>({sku:i.sku.trim(),name:i.name.trim(),cat:i.cat,qty:i.qty,unit:i.unit.trim(),batchNo:i.batchNo||'',batch:(i.batchNo||i.batch||'').trim(),loc:(i.loc||'').trim()}))});
+  dirty=false;toast('新增成功　[200 · 状态=已入库 · S09 已记录]','ok');show('list');renderList();}
+/* ---- 详情 ---- */
+function fillDetail(r){
+  $('dv_no').textContent=r.no;$('dv_plan').textContent=r.plan;$('dv_type').textContent=r.type;$('dv_push').textContent=r.push||r.time;$('dv_flow').textContent=r.no;$('dv_proj').textContent=r.proj;
+  $('dv_asset').textContent=r.asset;$('dv_ent').textContent=r.ent;$('dv_core').textContent=r.core;$('dv_op').textContent=r.op;$('dv_owner').textContent=r.owner;
+  $('dv_wh').textContent=dv(r.wh);$('dv_sup').textContent=dv(r.sup);
+  $('dv_items').innerHTML=r.items.map(it=>`<tr><td class="cellnum">${it.sku}</td><td>${it.name}</td><td>${it.cat}</td><td class="cellnum" style="text-align:right">${fmtQ(+it.qty)}</td><td>${it.unit}</td><td>${dv(it.batch)}</td><td>${dv(it.loc)}</td></tr>`).join('');
+  $('dv_total').textContent=fmtQ(r.items.reduce((s,i)=>s+Number(i.qty),0));
+  $('dv_files').innerHTML=r.files.length?r.files.map(f=>`<a>${esc(f)}</a>`).join('<br>'):dash;}
+function goDetail(no){detailNo=no;const r=RECORDS.find(x=>x.no===no);
+  if(!r){show('detail');setState('e404');return}r.push=r.push||'2019.01.06 18:30:32';show('detail');fillDetail(r);}
+
+/* ---- 出库列表 / 出库详情 ---- */
+let outPage=1,outDetailNo=null;
+function outFiltered(){const a=$('oq_no').value.trim(),b=$('oq_ent').value.trim(),c=$('oq_asset').value.trim();
+  return OUTRECORDS.filter(r=>(!a||r.no.includes(a))&&(!b||r.ent.includes(b))&&(!c||r.asset.includes(c)));}
+function renderOutList(){let data=outFiltered();const per=10,pages=Math.max(1,Math.ceil(data.length/per));
+  if(outPage>pages)outPage=pages;const rows=data.slice((outPage-1)*per,outPage*per);
+  $('outBody').innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${(outPage-1)*per+i+1}</td><td class="cellnum">${r.no}</td><td>${r.ent}</td><td>${r.core}</td><td>${r.proj}</td><td class="cellnum">${r.plan}</td><td>${r.asset}</td><td>${r.type}</td><td>${dv(r.wh)}</td><td class="cellnum">${r.time}</td><td style="text-align:right"><a onclick="goOutDetail('${r.no}')">详情</a></td></tr>`).join(''):'<tr class="empty-row"><td colspan="11">暂无数据</td></tr>';
+  $('opgInfo').textContent='共 '+data.length+' 条记录　每页显示 10 条';
+  buildPager($('opgBtns'),pages,outPage,p=>{outPage=p;renderOutList()});}
+function fillOutDetail(r){
+  $('ov_no').textContent=r.no;$('ov_plan').textContent=r.plan;$('ov_type').textContent=r.type;$('ov_push').textContent=r.push;$('ov_flow').textContent=dv(r.pick||r.no);$('ov_proj').textContent=r.proj;
+  $('ov_asset').textContent=r.asset;$('ov_wh').textContent=dv(r.wh);$('ov_ent').textContent=r.ent;$('ov_sup').textContent=dv(r.sup);$('ov_core').textContent=r.core;
+  $('ov_items').innerHTML=r.items.map(it=>`<tr><td class="cellnum">${it.sku}</td><td>${it.name}</td><td>${it.cat}</td><td class="cellnum" style="text-align:right">${fmtQ(+it.qty)}</td><td>${it.unit}</td><td>${dv(it.batch)}</td><td>${dv(it.loc)}</td></tr>`).join('');
+  $('ov_total').textContent=fmtQ(r.items.reduce((s,i)=>s+Number(i.qty),0));
+  const box=$('ov_files');box.innerHTML=r.files?Array.from({length:r.files},(_,i)=>`<div class="upbox" style="color:var(--t2)" title="出库单据${i+1}.jpg">附件${i+1}</div>`).join(''):dash;}
+function goOutDetail(no){outDetailNo=no;const r=OUTRECORDS.find(x=>x.no===no);
+  if(!r){show('outdetail');['ov_no','ov_plan','ov_type','ov_push','ov_flow','ov_proj','ov_asset','ov_wh','ov_ent','ov_sup','ov_core','ov_items','ov_total'].forEach(i=>$(i).textContent='');$('ov_files').innerHTML='';setState('e404');return}
+  show('outdetail');fillOutDetail(r);}
+/* ---- 库存台账 ---- */
+let ledgerPage=1;let relLedgerPage=1;
+function ledgerFiltered(){const a=$('lq_ent').value.trim(),b=$('lq_asset').value.trim();
+  return LEDGERS.map(ledgerRow).filter(r=>(!a||r.ent.includes(a))&&(!b||r.asset.includes(b)));}
+function relLedgerFiltered(){const a=$('lq2_ent').value.trim(),b=$('lq2_asset').value.trim();
+  return LEDGERS.map(ledgerRow).filter(r=>(!a||r.ent.includes(a))&&(!b||r.asset.includes(b)));}
+function renderRelLedger(){const data=relLedgerFiltered(),per=+$('lpageSize2').value,pages=Math.max(1,Math.ceil(data.length/per));
+  relLedgerPage=Math.min(Math.max(1,relLedgerPage),pages);const rows=data.slice((relLedgerPage-1)*per,relLedgerPage*per);
+  const n=(v,cls)=>`<td class="r cellnum ${cls||''} ${v===0?'num0':''}">${fmtQ(v)}</td>`;
+  $('relLedgerBody').innerHTML=rows.length?rows.map(r=>`<tr><td class="fz fz1">${r.ent}</td><td class="fz fz2 cellnum">${r.asset}</td><td class="fz fz3 cellnum">${r.sku}</td><td class="fz fz4">${r.name}</td><td>${r.unit}</td>${n(r.total)}${n(r.pledged)}${n(r.released)}${n(r.pledgedNow)}${n(r.relAvail)}</td></tr>`).join(''):'<tr class="empty-row"><td colspan="10">暂无数据</td></tr>';
+  $('lpg2Info').textContent='共 '+pages+'页/'+data.length+'条数据';$('ljump2').value=relLedgerPage;
+  buildPager($('lpg2Btns'),pages,relLedgerPage,p=>{relLedgerPage=p;renderRelLedger()});}function renderLedger(){const data=ledgerFiltered(),per=+$('lpageSize').value,pages=Math.max(1,Math.ceil(data.length/per));
+  ledgerPage=Math.min(Math.max(1,ledgerPage),pages);const rows=data.slice((ledgerPage-1)*per,ledgerPage*per);
+  const n=(v,cls)=>`<td class="r cellnum ${cls||''} ${v===0?'num0':''}">${fmtQ(v)}</td>`;
+  $('ledgerBody').innerHTML=rows.length?rows.map(r=>`<tr><td class="fz fz1">${r.ent}</td><td class="fz fz2 cellnum">${r.asset}</td><td>${r.wh}</td><td>${r.loc||'—'}</td><td class="fz fz3 cellnum">${r.sku}</td><td class="fz fz4">${r.name}</td><td>${r.batch||'—'}</td><td>${r.unit}</td>${n(r.total)}${n(r.stockedIn)}${n(r.notIn)}${n(r.inAvail)}${n(r.transit)}${n(r.out)}</td></tr>`).join(''):'<tr class="empty-row"><td colspan="14">暂无数据</td></tr>';
+  $('lpgInfo').textContent='共 '+pages+'页/'+data.length+'条数据';$('ljump').value=ledgerPage;
+  buildPager($('lpgBtns'),pages,ledgerPage,p=>{ledgerPage=p;renderLedger()});}
+const OV_IDS=['ov_no','ov_plan','ov_type','ov_push','ov_flow','ov_proj','ov_asset','ov_wh','ov_ent','ov_sup','ov_core','ov_items','ov_total'];
+/* ================= 右侧需求说明面板（§10.4 固定结构） ================= */
+const BR_OUTNEW=[['BR-01','同一计划出库单仅允许生成一张实际出库单：计划出库单号已存在实际出库单时提交返回 409。'],['BR-02','页面字段与 O03-F05 详情落库字段一一对应；乾链系统信息区字段随 H5申请提货流水号只读带出；关联计划出库单号为人工下拉选择（2026-12-14 裁决），选中后带出效果同选流水号，两字段双向联动反选；**选中任一计划出库单号均带出商品明细与对应 H5提货流水号（2026-12-14 补充裁决）**。'],['BR-03','出库类型必选（S08 字典：正常出库 / 移库出库）。'],['BR-04','货主、企业名称随流水号带出（融资企业），只读（与新增计划出库 2026-12-10 裁决同口径）。'],['BR-05','监管仓库选择后带出监管方（只读，S15）。'],['BR-06','明细随流水号带出只读，流水号无明细不可提交；出库数量不做行内修改（出库上限校验 L1 §13-22 待裁决，本页暂不做）。'],['BR-07','提交成功 → 出库单状态=已出库，出库时间=提交时间，数据来源=MANUAL，台账已出库随之增加、在库扣减（展示口径归 O03-F06）。'],['BR-08','批次号、库位为明细行级补充字段，随行手工补录、选填（乾链流水暂不携带，L1 §13-32 待确认）；落库至 StockOutItem。'],['BR-09','附件可选，限制同 O03-F02 BR-12。']];
+const EX_OUTNEW=[['EX-01','计划单已出库','提交时按计划出库单号匹配到已有实际出库单','409 + 提示已有实际单号','"该计划出库单已出库（实际出库单号：xxx）"'],['EX-02','流水号无明细','选择的流水号无商品明细','拦截提交','"该资产流水号无商品明细，无法出库"'],['EX-03','必填缺失','出库类型/出库人未填','前端标红拦截','"请检查标红的必填项"'],['EX-04','附件超限','>10 个或单个>20MB 或格式不符','拦截提交','提示附件限制'],['EX-05','越权访问','企业用户调用新增出库','403 + 审计日志','"您没有权限执行该操作"']];
+const IF_OUTNEW=[['流水号下拉查询','前端→O01','按资产流水号检索','只读引用'],['带出产业项目/资产/核心企业/明细','O01→前端','选中流水号回填','只读'],['企业/监管仓库/字典','S04/S15/S08','下拉数据源','只读引用'],['提交生成出库单','前端→本模块','POST /api/stock-out','落库 StockOutOrder/Item/Attachment'],['库存扣减','本模块→O03-F06','出库数量计入已出库','台账口径']];
+const AC_OUTNEW=['AC-0910｜Given 平台用户在实际出库列表点击＋新增实际出库，When 页面打开，Then 乾链系统信息区为空待选、关联计划出库单号下拉待选（数据源=计划出库列表）、出库类型未选、明细区为空（BR-02）。','AC-0911｜Given 选择流水号 zr20121212200，When 带出完成，Then 关联计划出库单号（JHRK20121212200）、乾链推送时间、资产编号、货主、企业名称、核心企业及商品明细自动带出且只读（BR-02/04）；Given 在关联计划出库单号下拉选择任一计划出库单（含手工计划单 JHCK20121212134），Then 乾链流水号（有对应流水号时反选，否则为空）、资产编号/货主/企业名称/核心企业/监管仓库/商品明细按计划单带出（明细可补批次号/库位后提交，BR-02/06/08）。','AC-0912｜Given 出库类型或出库人未填，When 点击确定，Then 前端拦截并标红提示（BR-03、EX-03）。','AC-0913｜Given 系统已存在计划出库单号 JHRK20121212121 的实际出库单（zr20121212121），When 以对应流水号提交，Then 返回 409"该计划出库单已出库（实际出库单号：zr20121212121）"，无落库（BR-01、EX-01）。','AC-0914｜Given 流水号下无商品明细，When 提交，Then 拦截提示"该资产流水号无商品明细，无法出库"（BR-06、EX-02）。','AC-0915｜Given 合法表单（明细 2 行、批次号/库位部分行填写、附件 1 个），When 点击确定，Then 返回 200；出库单状态=已出库、出库时间=提交时间、数据来源=MANUAL，实际出库列表首位可见（BR-07）。','AC-0916｜Given 明细行填写批次号 PC…-1、库位 A-01-01，When 提交并打开出库详情，Then 批次号/库位按行展示；未填行显示"—"（BR-08）。','AC-0917｜Given 企业用户直接调用 POST /api/stock-out，When 请求到达，Then 403 + 审计日志（EX-05）。','AC-0918｜Given 已填部分内容，When 点击取消，Then 二次确认后返回实际出库列表且无落库（§7）。'];
+const META={
+  list:{spec:'O03-F01 入库列表',us:'US-O03-001、US-O03-006',route:'/stock/in/list',goal:'入库单的统一查询入口：手工补录与乾链自动生成的入库单同列表展示，提供"新增入库"入口与详情跳转。',
+    flow:['进入入库列表','加载数据范围内入库单（入库时间倒序）','搜索 / 重置','点击新增入库 → O03-F02','点击详情 → O03-F03'],cur:['加载数据范围内入库单（入库时间倒序）'],
+    nfr:'列表查询 P95 ≤ 500ms（10 万级记录）；其余遵循全局基线。',
+    nope:['不提供导出、批量操作、行内编辑/删除/作废','不在列表层展示入库数量、明细、附件','不区分/筛选数据来源（手工/乾链）','不含出库列表、库存台账（待建）'],
+    br:BR_LIST,ex:EX_LIST,ifs:IF_LIST,ac:AC_LIST,ents:[['View: StockInListItem','本模块（查询投影）','只读','实体归 O03-F02 §6'],['企业 / 产业项目 / 监管仓库','S04 / S11 / S15','只读引用','名称展示'],['入库类型','S08 字典','只读引用','文本展示']]},
+  form:{spec:'O03-F02 新增入库',us:'US-O03-002、US-O03-003、US-O03-004',route:'/stock/in/new',goal:'乾链推送异常或数据缺失时的补录兜底：选择资产流水号带出要素，补全基本信息、明细与附件，提交生成状态=已入库的入库单。',
+    flow:['选择乾链资产流水号（带出）','填写入库基本信息','查看带出的入库明细（只读）','上传附件（可选）','提交：前端校验 → BR-01 唯一性 → 落库（已入库）'],cur:['提交：前端校验 → BR-01 唯一性 → 落库（已入库）'],
+    nfr:'资产流水号搜索 P95 ≤ 1s；入库单+明细+附件同事务；其余遵循全局基线。',
+    nope:['不提供入库单编辑、删除、作废','不提供明细的手工新增、修改、删除、批量导入','不实现乾链自动推送（O01 推送 + 本模块承接）','不在此页做质押、库存台账计算'],
+    br:BR_FORM,ex:EX_FORM,ifs:IF_FORM,ac:AC_FORM,ents:[['StockInOrder','本模块拥有','可写（新增）','1 条主记录；唯一键=计划入库单号'],['StockInItem','本模块拥有','系统写入（明细随资产流水号带出，用户只读）','1─N 属于入库单'],['StockInAttachment','本模块拥有','可写','1─N 属于入库单'],['AssetFlow 乾链资产流水','O01 资产管理（外部乾链）','只读引用','下拉+带出'],['企业 / 监管仓库 / 字典','S04 / S15 / S08','只读引用','下拉数据源']]},
+  detail:{spec:'O03-F03 入库详情',us:'US-O03-005',route:'/stock/in/detail/{actualStockInNo}',goal:'只读展示单张入库单的完整信息：乾链系统信息、入库基本信息、入库明细信息（含合计）、入库附件。',
+    flow:['从列表点击详情 / 输入 URL','校验存在性与数据范围','加载入库单+明细+附件','四分区只读渲染','点击附件下载/预览'],cur:['加载入库单+明细+附件'],
+    nfr:'详情查询 P95 ≤ 500ms；其余遵循全局基线。',
+    nope:['不提供编辑、删除、作废、打印、导出','不展示操作日志/历史版本','不展示入库状态、入库时间、数据来源','不跳转质押管理/库存台账（待对方模块建后补入口）'],
+    br:BR_DT,ex:EX_DT,ifs:IF_DT,ac:AC_DT,ents:[['StockInOrder','本模块拥有','只读','四分区投影'],['StockInItem','本模块拥有','只读','1─N'],['StockInAttachment','本模块拥有','只读（可下载）','1─N']]}  ,outlist:{spec:'O03-F04 出库列表',us:'US-O03-007、US-O03-009',route:'/stock/out/list',goal:'出库单的统一查询入口：乾链推送生成的出库单（含融资企业经 H5 提货触发的出库）在此按条件筛选、查看，并跳转出库详情。本页不提供新增出库入口。',
+    flow:['进入出库列表','按数据范围加载出库单（出库时间倒序）','搜索 / 重置','点击详情 → O03-F05'],cur:['按数据范围加载出库单（出库时间倒序）'],
+    nfr:'列表查询 P95 ≤ 500ms（10 万级出库单）；其余遵循全局基线。',
+    nope:['新增实际出库入口见本页操作区按钮（O03-F11，2026-12-11 开放）','不提供编辑、删除、作废、导出、批量操作','不在列表展示出库明细、出库数量、H5 提货流水号、附件','不做解押金额计算（归 F03）与库存余额计算（库存台账待建）'],
+    br:BR_OUTLIST,ex:EX_OUTLIST,ifs:IF_OUTLIST,ac:AC_OUTLIST,sm:SM_OUT,tc:TC_OUT,ents:[['View: StockOutListItem','本模块（查询投影）','只读','实体归 O03-F05 §6'],['企业 / 产业项目 / 监管仓库','S04 / S11 / S15','只读引用','名称展示'],['出库类型 / 出库状态','S08 字典 / L1 §6','只读引用','文本展示']]},
+  outdetail:{spec:'O03-F05 出库详情',us:'US-O03-008',route:'/stock/out/detail/{actualStockOutNo}',goal:'只读展示单张出库单的完整信息：乾链系统信息、出库基本信息、出库明细信息（含合计）、出库附件。',
+    flow:['从列表点击详情 / 输入 URL','校验存在性与数据范围','加载出库单+明细+附件','四分区只读渲染','点击附件预览/下载'],cur:['加载出库单+明细+附件'],
+    nfr:'详情查询 P95 ≤ 500ms；其余遵循全局基线。',
+    nope:['不提供编辑、删除、作废、打印、导出','不展示出库状态、出库时间、数据来源','不展示解押金额、还款池等融资信息（归 F03）'],
+    br:BR_OUTDT,ex:EX_OUTDT,ifs:IF_OUTDT,ac:AC_OUTDT,sm:SM_OUT,tc:TC_OUT,ents:[['StockOutOrder','本模块拥有','只读','四分区投影'],['StockOutItem','本模块拥有','只读','1─N'],['StockOutAttachment','本模块拥有','只读（可下载）','1─N'],['AssetFlow 乾链资产流水 / H5 提货流水号','O01 / H01','只读引用','乾链系统信息分区']]}  ,  h5pick:{spec:'O03-F12 H5提货列表（编号暂定）',ver:'V0.1.0',us:'待编入 L1 §4（建议 US-O03-017）',route:'/stock/h5-pickup',goal:'融资端 H5（H01）提货申请在平台侧的统一查询入口（只读承接）：跟踪每笔提货申请的出库进度（未出库 → 已出库），为新增计划出库（O03-F10）提供流水号来源。归属暂挂 O03，是否划归 H01 待裁决（L1 §13-33）。',
+    flow:['进入 H5提货列表','按数据范围加载提货申请（默认申请时间倒序）','搜索 / 重置 / 翻页','点击详情查看申请要素与明细','承接：新增计划出库选择该流水号'],cur:['按数据范围加载提货申请（默认申请时间倒序)'],
+    nfr:'列表查询 P95 ≤ 1s；其余遵循全局基线。',
+    nope:['不提供新增、编辑、作废、删除（申请由 H5 发起）','不做提货数量校验（承接环节完成）','不直接生成出库单（须经计划出库）'],
+    br:BR_H5PICK,ex:EX_H5PICK,ifs:IF_H5PICK,ac:AC_H5PICK,tc:{h5pick:[],h5pickdetail:[]},sm:SM_H5PICK,smTitle:'H5提货申请状态（H5PickupOrder）',smName:null,
+    ents:[['View: H5PickupListItem','本模块（查询投影）','只读','数据源 H01 推送'],['H5PickupOrder','H01 生成 · 本模块承接落库','承接','1─N 明细'],['PlanStockOutOrder','O03-F10（本模块）','回写关联','承接成功回写单号']],
+    ui:{filter:'提货流水号 / 企业名称 / 提货状态',cols:'提货流水号、企业名称、产业项目、资产编号、核心企业、申请时间、提货状态、关联计划出库单号（2026-12-14 裁决：货主字段隐藏，落库保留）',acts:'详情'}},
+  h5pickdetail:{spec:'O03-F12 H5提货详情（编号暂定）',ver:'V0.1.0',us:'待编入 L1 §4（建议 US-O03-017）',route:'/stock/h5-pickup/detail',goal:'单笔 H5 提货申请的只读详情：乾链系统信息、提货基本信息与申请提货明细，供平台侧核对承接进度。',
+    flow:['列表点击详情','加载申请要素与明细（只读）','返回列表'],cur:['加载申请要素与明细（只读)'],
+    nfr:'遵循全局基线。',
+    nope:['不提供编辑、作废、打印、导出','状态与关联单号以列表回写为准'],
+    br:BR_H5PICK,ex:EX_H5PICK,ifs:IF_H5PICK,ac:AC_H5PICK,tc:{h5pick:[],h5pickdetail:[]},sm:SM_H5PICK,smTitle:'H5提货申请状态（H5PickupOrder）',smName:null,
+    ents:[['H5PickupOrder','H01 生成 · 本模块承接落库','只读','三区投影'],['H5PickupItem','H01 生成 · 本模块承接落库','只读','1─N']],
+    ui:{filter:'—',cols:'系统信息 / 提货基本信息（监管仓库 2026-12-14 新增；货主行已隐藏） / 申请提货明细',acts:'返回列表'}},
+ledger:{spec:'O03-F06 库存台账（编号暂定）',us:'待编入 L1 §4（建议新增：作为平台/企业用户，我希望按融资企业、资产查看各 SKU 的在库、在押与可提库存）',route:'/stock/ledger',goal:'按 融资企业 × 资产 × 仓库 × SKU 汇总入库、出库、质押解押数量，回答"还有多少货可提"：入库可用、解押可用、可提库存。',
+    flow:['进入库存台账','按数据范围加载汇总行','搜索 / 重置 / 翻页','横向滚动（冻结列）','查看可提库存'],cur:['按数据范围加载汇总行'],
+    nfr:'汇总查询 P95 ≤ 1s（跨入库/出库/质押数据聚合，暂定）；其余遵循全局基线。',
+    nope:['不提供新增、编辑、删除、导出','不做解押金额计算（归 F03 还款管理）','不做出入库单据维护（O03-F01~F05）'],
+    br:BR_LEDGER,ex:EX_LEDGER,ifs:IF_LEDGER,ac:AC_LEDGER,tc:LEDGER_TC,smName:null,
+    ents:[['View: LedgerItem','本模块（查询投影）','只读','实时汇总'],['入库单/出库单明细','O03-F01~F05（本模块）','只读汇总','Σ入库、Σ出库、出库在途'],['质押/解押记录','O02 质押管理 / F03 融资管理','只读引用','质押数量、已解押'],['企业 / 监管仓库','S04 / S15','只读引用','名称展示']]},
+  relledger:{spec:'O03-F13 解质押台账（编号暂定 · 2026-12-14 自出入库台账拆出）',us:'待编入 L1 §4（建议新增：作为平台/企业用户，我希望按融资企业、资产查看各 SKU 的在库、在押与可提库存）',route:'/stock/pledge-ledger',goal:'解质押/质押资产视角台账：按 融资企业 × 资产编号 × SKU 汇总质押数量、已解押、在押、解押可用与资产总数量（引用 O02 质押管理 / F03 融资管理），回答"还押着多少、能解押多少"（2026-12-14 自库存台账整页拆出）。',
+    flow:['进入库存台账','按数据范围加载汇总行','搜索 / 重置 / 翻页','横向滚动（冻结列）','查看可提库存'],cur:['按数据范围加载汇总行'],
+    nfr:'汇总查询 P95 ≤ 1s（跨入库/出库/质押数据聚合，暂定）；其余遵循全局基线。',
+    nope:['不提供新增、编辑、删除、导出','不做解押金额计算（归 F03 还款管理）','不做出入库单据维护（O03-F01~F05）'],
+    br:BR_LEDGER,ex:EX_LEDGER,ifs:IF_LEDGER,ac:AC_LEDGER,tc:{relledger:[]},smName:null,
+    ents:[['View: LedgerItem','本模块（查询投影）','只读','实时汇总'],['入库单/出库单明细','O03-F01~F05（本模块）','只读汇总','Σ入库、Σ出库、出库在途'],['质押/解押记录','O02 质押管理 / F03 融资管理','只读引用','质押数量、已解押'],['企业 / 监管仓库','S04 / S15','只读引用','名称展示']]},
+  planin:{spec:'O03-F07 计划入库列表',ver:'V0.1.0',us:'US-O03-012',route:'/stock/plan-in/list',goal:'计划入库单的统一查询入口：乾链推送生成的计划入库单（数据结构与实际入库单同构）在此筛选、查看执行进度，已入库的计划单可跳转关联实际入库单详情。本页不提供新增、编辑入口。',
+    flow:['进入计划入库列表','按数据范围加载计划入库单（计划入库时间倒序）','搜索 / 重置','已入库计划单 → 查看实际单 → O03-F03'],cur:['按数据范围加载计划入库单（计划入库时间倒序）'],
+    nfr:'列表查询 P95 ≤ 500ms（10 万级计划单）；状态回写与实际单承接同事务；其余遵循全局基线。',
+    nope:['不提供新增、编辑、删除、作废计划入库单（乾链生成推送，L1 §13-30）','不提供计划详情页（L1 §13-31 待裁决）','不在列表展示明细、附件、数量','不做计划↔实际数量差异比对'],
+    br:BR_PLANIN,ex:EX_PLANIN,ifs:IF_PLANIN,ac:AC_PLANIN,sm:SM_PLAN_IN,smTitle:'计划入库状态（PlanStockInOrder）',smTcRef:'29',tc:TC_PLAN,
+    ents:[['View: PlanStockInListItem','本模块（查询投影）','只读','实体字段同构 StockInOrder'],['PlanStockInOrder / PlanStockInItem','乾链生成 · 本模块承接落库','只读展示','1─1 StockInOrder；唯一键=计划入库单号'],['企业 / 产业项目 / 监管仓库','S04 / S11 / S15','只读引用','名称展示'],['入库类型 / 计划入库状态','S08 字典 / L1 §6','只读引用','文本展示']],
+    chg:'<div class="pi"><table><tr><th>版本</th><th>日期</th><th>内容</th><th>作者</th></tr><tr><td>V0.1.0</td><td>2026-12-10</td><td>首稿：依据产品指令建立（数据结构同实际入库单）</td><td>Agent 起草·方雄敏评审</td></tr></table></div>'},
+  planout:{spec:'O03-F08 计划出库列表',ver:'V0.1.0',us:'US-O03-013',route:'/stock/plan-out/list',goal:'计划出库单的统一查询入口：乾链推送生成的计划出库单（数据结构与实际出库单同构，含 H5 提货申请触发）在此筛选、查看执行进度，已出库的计划单可跳转关联实际出库单详情。本页不提供新增入口。',
+    flow:['进入计划出库列表','按数据范围加载计划出库单（计划出库时间倒序）','搜索 / 重置','已出库计划单 → 查看实际单 → O03-F05'],cur:['按数据范围加载计划出库单（计划出库时间倒序）'],
+    nfr:'列表查询 P95 ≤ 500ms（10 万级计划单）；状态回写与实际单承接同事务；其余遵循全局基线。',
+    nope:['不提供新增、编辑、删除、作废计划出库单（乾链生成推送，L1 §13-30）','不提供计划详情页（L1 §13-31 待裁决）','不在列表展示明细、附件、数量、H5 提货流水号','不做解押试算与计划↔实际数量差异比对（归 F03）'],
+    br:BR_PLANOUT,ex:EX_PLANOUT,ifs:IF_PLANOUT,ac:AC_PLANOUT,sm:SM_PLAN_OUT,smTitle:'计划出库状态（PlanStockOutOrder）',smTcRef:'29',tc:TC_PLAN,
+    ents:[['View: PlanStockOutListItem','本模块（查询投影）','只读','实体字段同构 StockOutOrder'],['PlanStockOutOrder / PlanStockOutItem','乾链生成 · 本模块承接落库','只读展示','1─1 StockOutOrder；唯一键=计划出库单号（JHCK 前缀暂定）'],['企业 / 产业项目 / 监管仓库','S04 / S11 / S15','只读引用','名称展示'],['出库类型 / 计划出库状态','S08 字典 / L1 §6','只读引用','文本展示']],
+    chg:'<div class="pi"><table><tr><th>版本</th><th>日期</th><th>内容</th><th>作者</th></tr><tr><td>V0.1.0</td><td>2026-12-10</td><td>首稿：依据产品指令建立（数据结构同实际出库单）</td><td>Agent 起草·方雄敏评审</td></tr></table></div>'},
+  planinnew:{spec:'O03-F09 新增计划入库',ver:'V0.1.0',us:'US-O03-014',route:'/stock/plan-in/new',goal:'乾链计划推送异常或数据缺失时的补录兜底：手工填写计划要素，生成状态=待入库的计划入库单（数据结构与实际入库单同构）。后续实际入库承接成功时按计划入库单号匹配自动回写为已入库。',
+    flow:['点击新增计划入库','选择资产流水号带出要素与明细','补全基本信息 / 核对只读明细 / 上传附件可选','提交校验（单号系统生成，唯一索引兜底 BR-01）','落库：状态=待入库 → 返回列表'],cur:['提交校验（单号系统生成，唯一索引兜底 BR-01）'],
+    nfr:'计划单 + 明细 + 附件同事务写入；其余遵循全局基线。',
+    nope:['不提供计划单编辑、删除、作废（§13-30）','提交不生成实际入库单、不写库存、不触发质押/解押','不做计划↔实际数量差异比对','乾链自动推送路径不在本页实现'],
+    br:BR_PINNEW,ex:EX_PINNEW,ifs:IF_PINNEW,ac:AC_PINNEW,sm:SM_PLAN_IN,smTitle:'计划入库状态（PlanStockInOrder）',smTcRef:'29',tc:TC_PLAN_NEW,
+    ents:[['PlanStockInOrder','乾链生成 · 平台补录（本页可写）','可写（新增）','唯一键=计划入库单号；状态=待入库'],['PlanStockInItem','同构 StockInItem','系统写入（随流水号带出，用户只读）','1─N 属于计划单'],['PlanStockInAttachment','本模块拥有','可写','1─N 属于计划单'],['AssetFlow 乾链资产流水','O01（外部乾链）','只读引用','下拉 + 带出'],['企业 / 监管仓库 / 字典','S04 / S15 / S08','只读引用','下拉数据源']],
+    chg:'<div class="pi"><table><tr><th>版本</th><th>日期</th><th>内容</th><th>作者</th></tr><tr><td>V0.1.0</td><td>2026-12-10</td><td>首稿：依据产品指令"计划入库也有新增"建立（表单与新增入库同构）</td><td>Agent 起草·方雄敏评审</td></tr></table></div>'},
+  planoutnew:{spec:'O03-F10 新增计划出库',ver:'V0.1.2',us:'US-O03-015',route:'/stock/plan-out/new',goal:'乾链计划推送异常或数据缺失时的补录兜底：手工填写计划出库要素，生成状态=待出库的计划出库单（数据结构与实际出库单同构）。后续实际出库承接成功时按计划出库单号匹配自动回写为已出库。',
+    flow:['点击新增计划出库','选择资产流水号带出要素与明细','补全出库基本信息 / 核对只读明细 / 上传附件可选','提交校验（单号系统生成，唯一索引兜底 BR-01）','落库：状态=待出库 → 返回列表'],cur:['提交校验（单号系统生成，唯一索引兜底 BR-01）'],
+    nfr:'计划单 + 明细 + 附件同事务写入；其余遵循全局基线。',
+    nope:['不提供计划单编辑、删除、作废（§13-30）','提交不生成实际出库单、不扣库存、不计出库在途、不触发解押试算','不在计划单维度做库存数量上限校验（L1 §13-22）','乾链自动推送路径不在本页实现'],
+    br:BR_POUTNEW,ex:EX_POUTNEW,ifs:IF_POUTNEW,ac:AC_POUTNEW,sm:SM_PLAN_OUT,smTitle:'计划出库状态（PlanStockOutOrder）',smTcRef:'29',tc:TC_PLAN_NEW,
+    ents:[['PlanStockOutOrder','乾链生成 · 平台补录（本页可写）','可写（新增）','唯一键=计划出库单号（JHCK 暂定）；状态=待出库'],['PlanStockOutItem','同构 StockOutItem','系统写入（随流水号带出，用户只读）','1─N 属于计划单'],['PlanStockOutAttachment','本模块拥有','可写','1─N 属于计划单'],['AssetFlow 乾链资产流水','O01（外部乾链）','只读引用','下拉 + 带出'],['企业 / 监管仓库 / 字典','S04 / S15 / S08','只读引用','下拉数据源']],
+    chg:'<div class="pi"><table><tr><th>版本</th><th>日期</th><th>内容</th><th>作者</th></tr><tr><td>V0.1.0</td><td>2026-12-10</td><td>首稿：依据产品指令"计划出库也有新增"建立</td><td>Agent 起草·方雄敏评审</td></tr></table></div>'},
+  outnew:{spec:'O03-F11 新增实际出库',ver:'V0.1.0',us:'US-O03-016（L1 §4 待编入）',route:'/stock/out/new',goal:'乾链出库推送异常或数据缺失时的补录兜底：选择 H5申请提货流水号带出要素与明细，补录批次号/库位，提交生成状态=已出库的实际出库单。',
+    flow:['点击＋新增实际出库','选择 H5申请提货流水号带出要素与明细','出库类型/出库人/监管仓库补录，明细行补录批次号/库位','上传附件（可选）','提交：校验 → BR-01 唯一性 → 落库（已出库）'],cur:['提交：校验 → BR-01 唯一性 → 落库（已出库）'],
+    nfr:'出库单 + 明细 + 附件同事务写入；其余遵循全局基线。',
+    nope:['不做库存数量上限校验（L1 §13-22 待裁决）','不触发解押试算与还款池核销（归 F03）','不做退货回库/作废冲正（L1 §13-16）','乾链自动推送路径不在本页实现'],
+    br:BR_OUTNEW,ex:EX_OUTNEW,ifs:IF_OUTNEW,ac:AC_OUTNEW,sm:SM_OUT,smTitle:'出库状态（StockOutOrder）',smTcRef:'16',tc:{outnew:['BR-08']},
+    ents:[['StockOutOrder','本模块拥有（本页可写）','可写（新增）','状态=已出库；唯一键=实际出库单号（zr 前缀暂定）'],['StockOutItem','本模块拥有','系统带出 + 批次号/库位可写','1─N 属于出库单'],['StockOutAttachment','本模块拥有','可写','1─N 属于出库单'],['AssetFlow / H5 提货流水','O01 / H01','只读引用','下拉 + 带出'],['企业 / 监管仓库 / 字典','S04 / S15 / S08','只读引用','下拉数据源']],
+    chg:'<div class="pi"><table><tr><th>版本</th><th>日期</th><th>内容</th><th>作者</th></tr><tr><td>V0.1.0</td><td>2026-12-11</td><td>首稿：依据产品指令"增加实际入库、实际出库新增功能"建立；明细含批次号/库位补录</td><td>Agent 起草·方雄敏评审</td></tr></table></div>'}
+};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function sec(title,cnt,html,open){return `<div class="psec ${open?'open':''}"><div class="shead" onclick="this.parentNode.classList.toggle('open')"><b>${title}</b><span class="cnt">${cnt}</span></div><div class="sbody">${html}</div></div>`}
+function renderPanel(){const m=META[curPage];
+  const brs=m.br.map(b=>`<div class="pi" data-key="${b[0]}"><span class="pkey">${b[0]}</span>　${esc(b[1])}${(m.tc||TC)[curPage].includes(b[0])?'<span class="tc">［待确认·L1 §13］</span>':''}</div>`).join('');
+  const smHtml=`<div class="pi"><b>${m.smTitle||(m.sm?'出库状态（StockOutOrder）':'入库状态（StockInOrder）')}</b><table><tr><th>状态</th><th>含义</th><th>可流转至</th><th>触发</th></tr>${(m.sm||SM).map(r=>`<tr><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')}</table></div>
+  <div class="pi">引用 L1 §6（全局规则）：${SM_RULES.join('')}</div><div class="pi tc">［待确认·L1 §13-${m.smTcRef||(m.sm?"16":"3")}］状态全集待裁决</div>`;
+  const entHtml=`<table><tr><th>实体</th><th>归属</th><th>本页读写</th><th>关系/用途</th></tr>${m.ents.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table>
+  <div style="color:var(--t3);margin-top:4px">引用来源：L1 §7（V0.1.0 草稿）/ 各 L2 §6 · 实体名与 L1 严格一致</div>`;
+  const flowHtml=m.flow.map(f=>`<span class="flow-node ${m.cur.includes(f)?'cur':''}">${f}</span>`).join('→');
+  const exHtml=`<table><tr><th>异常场景</th><th>触发</th><th>系统行为</th><th>提示</th></tr>${m.ex.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table>`;
+  const ifHtml=`<table><tr><th>接口</th><th>方向</th><th>语义</th><th>关键约束</th></tr>${m.ifs.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table>`;
+  const acHtml=m.ac.map(a=>{const i=a.indexOf('｜');return `<div class="pi acase" data-key="${a.slice(0,i)}"><b>${a.slice(0,i)}</b>${esc(a.slice(i+1))}</div>`}).join('');
+  $('panelBody').innerHTML=
+    sec('页面概述','§1',`<div class="pi"><b>${m.spec}</b>　${m.ver||(m.spec.startsWith('O03-F02')?'V0.1.1':'V0.1.0')} 草稿<br>路由：<span class="acase">${m.route}</span><br>覆盖：${m.us}<br>${esc(m.goal)}</div>`,true)
+    +sec('业务规则 BR','§3 · '+m.br.length,brs,true)
+    +(m.sm===null?'':sec('状态机（引用 L1 §6）','§5',smHtml,false))
+    +sec('实体关系（§10.4 分区4）','§7',entHtml,false)
+    +sec('业务流程（本页节点高亮）','§4',flowHtml,false)
+    +sec('异常与边界 EX','§9 · '+m.ex.length,exHtml,false)
+    +sec('接口约定','§8',ifHtml,false)
+    +sec('验收标准 AC','§10 · '+m.ac.length,acHtml,false)
+    +sec('非功能要求','§11',`<div class="pi">${esc(m.nfr)}</div>`,false)
+    +sec('明确不做','§12',m.nope.map(x=>`<div class="pi">· ${esc(x)}</div>`).join(''),false)
+    +sec('变更记录','§13',m.chg||'<div class="pi"><table><tr><th>版本</th><th>日期</th><th>内容</th><th>作者</th></tr><tr><td>V0.1.1</td><td>2026-12-07</td><td>资产编号/核心企业只读带出；明细只读带出；新增 BR-14 一个资产允许多次入库</td><td>Agent 起草·方雄敏评审</td></tr><tr><td>V0.1.0</td><td>2026-12-07</td><td>首稿</td><td>Agent 起草·方雄敏评审</td></tr></table></div>',false)
+    +'<div style="padding:12px 16px;color:var(--t3);font-size:11px">依据：L2 Spec（F02 V0.1.1，F01/F03/F04/F05 V0.1.0）／库存台账暂无 PRD，面板口径为暂定／L1 §3 §5 §6 §7 §13／UI 规范 V1.4 §10<br>【待确认】= L1 §13 开放问题，暂按暂定口径实现，评审后回写。</div>';
+}
+
+/* ================= Tooltip 与标注徽章（§10.2/10.3/10.9） ================= */
+const tt=$('tooltip');let pinned=null;
+function showTip(id,el,ev){const t=TIPS[id];if(!t)return;
+  const lines=t.l.map(l=>`<div class="ln"><b>${l[0]}：</b>${esc(l[1])}</div>`).join('');
+  const refs=t.r&&t.r.length?`<div class="refs">${t.r.map(r=>`<a onclick="jumpRef('${r}')">${r}</a>`).join('')}<span style="font-size:10px;color:var(--t3)">（点击跳转面板条目）</span></div>`:'';
+  tt.innerHTML=`<div class="tt-h">${t.t}　<span style="color:#9CA3AF">标注锚点</span></div>${lines}${refs}<div style="color:var(--t3);font-size:10px;margin-top:4px">规范 §10.2 · 悬停查看，点击固定</div>`;
+  tt.classList.add('show');positionTip(ev);}
+function positionTip(ev){const w=tt.offsetWidth,h=tt.offsetHeight;let x=ev.clientX+14,y=ev.clientY+16;
+  if(x+w>window.innerWidth-8)x=ev.clientX-w-14;if(y+h>window.innerHeight-8)y=ev.clientY-h-12;
+  tt.style.left=x+'px';tt.style.top=y+'px';}
+function bindTips(root){(root||document).querySelectorAll('.at[data-tip]').forEach(el=>{
+  if(el._tipBound)return;el._tipBound=1;
+  const id=el.dataset.tip,t=TIPS[id];if(!t)return;
+  if(t.b){el.style.position=el.style.position||'relative';const b=document.createElement('span');b.className='anno'+(t.b==='S'?' w':t.b==='R'?' r':t.b==='L'?' g':' b');b.textContent=t.b;el.appendChild(b);b.onclick=e=>{e.stopPropagation();pinTip(id,el,e)}}
+  el.addEventListener('mouseenter',e=>{if(pinned)return;showTip(id,el,e)});
+  el.addEventListener('mousemove',e=>{if(!pinned)positionTip(e)});
+  el.addEventListener('mouseleave',()=>{if(!pinned)tt.classList.remove('show')});
+  el.addEventListener('click',e=>{if(!pinned||pinned!==id){if(pinned)unpin();pinTip(id,el,e)}else unpin()});});}
+function pinTip(id,el,ev){pinned=id;showTip(id,el,ev);tt.classList.add('pinned');
+  const x=document.createElement('span');x.className='tt-x';x.textContent='✕';x.onclick=e=>{e.stopPropagation();unpin()};tt.appendChild(x);}
+function unpin(){pinned=null;tt.classList.remove('show','pinned')}
+function jumpRef(key){const host=document.querySelector('.psec.open .pi[data-key="'+key+'"]')||document.querySelector('.pi[data-key="'+key+'"]');
+  if(!host){document.querySelectorAll('.psec').forEach(s=>s.classList.add('open'))}
+  const h=document.querySelector('.pi[data-key="'+key+'"]');
+  if(h){h.scrollIntoView({block:'center',behavior:'smooth'});h.classList.add('hl');setTimeout(()=>h.classList.remove('hl'),2000)}}
+
+/* ================= 状态切换器（§10.5） ================= */
+function setState(st){const nm={list:'入库单',form:'入库单',detail:'入库单',outlist:'出库单',outdetail:'出库单',planin:'计划入库单',planout:'计划出库单',planinnew:'计划入库单',planoutnew:'计划出库单',outnew:'出库单'}[curPage]||'入库单';if($('tx403'))$('tx403').textContent='您没有权限查看该'+nm;if($('tx404'))$('tx404').textContent=nm+'不存在';document.querySelectorAll('#stateSeg span').forEach(s=>s.classList.toggle('on',s.dataset.st===st));
+  ['st-error','st-403','st-404'].forEach(k=>$(k).classList.remove('show'));
+  if(st==='loading'&&curPage==='ledger'){$('ledgerBody').innerHTML=Array.from({length:5},()=>'<tr class="skel">'+Array.from({length:17},()=>'<td><span class="skl" style="width:'+(50+Math.random()*40)+'%"></span></td>').join('')+'</tr>').join('')}
+  else if(st==='loading'&&curPage==='outlist'){$('outBody').innerHTML=Array.from({length:5},()=>'<tr class="skel">'+Array.from({length:12},()=>'<td><span class="skl" style="width:'+(50+Math.random()*40)+'%"></span></td>').join('')+'</tr>').join('')}
+  else if(st==='loading'&&(curPage==='planin'||curPage==='planout')){$(curPage==='planin'?'planInBody':'planOutBody').innerHTML=Array.from({length:5},()=>'<tr class="skel">'+Array.from({length:(curPage==='planin'?13:11)},()=>'<td><span class="skl" style="width:'+(50+Math.random()*40)+'%"></span></td>').join('')+'</tr>').join('')}
+  else if(st==='loading'&&curPage==='list'){$('listBody').innerHTML=Array.from({length:5},()=>'<tr class="skel">'+Array.from({length:14},()=>'<td><span class="skl" style="width:'+(50+Math.random()*40)+'%"></span></td>').join('')+'</tr>').join('')}
+  else if(st==='error')$('st-error').classList.add('show');
+  else if(st==='e403')$('st-403').classList.add('show');
+  else if(st==='e404'&&['planin','planout','planinnew','planoutnew'].includes(curPage)){$('st-404').classList.add('show')}else if(st==='e404'&&curPage==='outlist'){goOutDetail('')}else if(st==='e404'&&curPage==='outdetail'){OV_IDS.forEach(i=>$(i).textContent='');$('ov_files').innerHTML='';$('st-404').classList.add('show')}
+  else if(st==='e404'){$('st-404').classList.add('show');if(curPage!=='detail'){show('detail');['dv_no','dv_plan','dv_type','dv_push','dv_flow','dv_proj','dv_asset','dv_ent','dv_core','dv_op','dv_owner','dv_wh','dv_sup','dv_items','dv_total','dv_files'].forEach(i=>$(i).textContent='');$('st-404').classList.add('show')}}
+  else{if(curPage==='ledger')renderLedger();if(curPage==='outlist')renderOutList();if(curPage==='planin')renderPlanIn();if(curPage==='planout')renderPlanOut();if(curPage==='outdetail'){const r=OUTRECORDS.find(x=>x.no===outDetailNo);if(r)fillOutDetail(r)}if(curPage==='list')renderList();if(curPage==='detail'){const r=RECORDS.find(x=>x.no===detailNo);if(r)fillDetail(r)}}}
+
+/* ================= 事件绑定与初始化 ================= */
+$('btnSearch').onclick=()=>{listPage=1;renderList();toast('已按筛选条件查询','info')};
+$('btnReset').onclick=()=>{['q_no','q_ent','q_asset'].forEach(i=>$(i).value='');listPage=1;renderList()};
+$('btnNew').onclick=goNew;
+$('btnSubmit').onclick=submitForm;
+$('btnCancel').onclick=()=>{if(dirty){if(!confirm('放弃新增？已填内容不会保存'))return}toast('已返回列表（未提交内容不落库）','info');show('list');renderList()};
+$('f_flow').onchange=onFlow;$('f_owner').onchange=onOwner;$('f_wh').onchange=onWh;$('f_file').onchange=onFile;
+$('page-form').addEventListener('input',()=>dirty=true);$('page-form').addEventListener('change',()=>dirty=true);
+document.querySelectorAll('.nav-item.leaf').forEach(n=>n.onclick=e=>{
+  e.stopPropagation();const k=n.dataset.nav;
+  if(k==='list'){show('list');renderList()}else if(k==='new')goNew();
+  else if(k==='detail')goDetail(RECORDS[0].no);
+  else if(k==='outlist'){show('outlist');renderOutList()}else if(k==='outdetail')goOutDetail(OUTRECORDS[0].no);
+  else if(k==='ledger'){show('ledger');renderLedger()}else if(k==='relledger'){show('relledger');renderRelLedger()}else if(k==='planin'){show('planin');renderPlanIn()}else if(k==='planout'){show('planout');renderPlanOut()}
+  else if(k==='planinnew')goPlanInNew();else if(k==='planoutnew')goPlanOutNew();
+  else if(k==='h5pick'){show('h5pick');renderH5Pick()}else if(k==='h5pickdetail')goH5PickDetail(H5PICKS[0].no);});
+$('hpbtnSearch').onclick=()=>{h5PickPage=1;renderH5Pick();toast('已按筛选条件查询','info')};
+$('hpbtnReset').onclick=()=>{$('hp_no').value='';$('hp_ent').value='';$('hp_status').value='';h5PickPage=1;renderH5Pick()};
+$('lbtn2Search').onclick=()=>{relLedgerPage=1;renderRelLedger();toast('已按筛选条件查询','info')};
+$('lbtn2Reset').onclick=()=>{$('lq2_ent').value='';$('lq2_asset').value='';relLedgerPage=1;renderRelLedger()};
+$('lbtnSearch').onclick=()=>{ledgerPage=1;renderLedger();toast('已按筛选条件查询','info')};
+$('lbtnReset').onclick=()=>{$('lq_ent').value='';$('lq_asset').value='';ledgerPage=1;renderLedger()};
+$('lpageSize').onchange=()=>{ledgerPage=1;renderLedger()};
+$('ljump').onchange=()=>{const v=parseInt($('ljump').value);if(v)ledgerPage=v;renderLedger()};
+$('obtnSearch').onclick=()=>{outPage=1;renderOutList();toast('已按筛选条件查询','info')};
+$('obtnReset').onclick=()=>{['oq_no','oq_ent','oq_asset'].forEach(i=>$(i).value='');outPage=1;renderOutList()};
+$('pbtnSearch').onclick=()=>{planInPage=1;renderPlanIn();toast('已按筛选条件查询','info')};
+$('pbtnReset').onclick=()=>{['pq_no','pq_ent','pq_asset'].forEach(i=>$(i).value='');$('pq_status').value='';planInPage=1;renderPlanIn()};
+$('pnbtnSearch').onclick=()=>{planOutPage=1;renderPlanOut();toast('已按筛选条件查询','info')};
+$('pnbtnReset').onclick=()=>{['pn_no','pn_ent','pn_asset'].forEach(i=>$(i).value='');$('pn_status').value='';planOutPage=1;renderPlanOut()};
+$('pbtnNew').onclick=goPlanInNew;$('pnbtnNew').onclick=goPlanOutNew;
+$('piSubmit').onclick=submitPlanIn;$('poSubmit').onclick=submitPlanOut;
+$('piCancel').onclick=()=>{if(piDirty){if(!confirm('放弃新增？已填内容不会保存'))return}toast('已返回列表（未提交内容不落库）','info');show('planin');renderPlanIn()};
+$('poCancel').onclick=()=>{if(poDirty){if(!confirm('放弃新增？已填内容不会保存'))return}toast('已返回列表（未提交内容不落库）','info');show('planout');renderPlanOut()};
+$('pi_flow').onchange=onPiFlow;$('pi_owner').onchange=onPiOwner;$('pi_wh').onchange=onPiWh;$('pi_file').onchange=onPiFile;
+$('po_flow').onchange=onPoFlow;$('po_file').onchange=onPoFile;
+$('page-planinnew').addEventListener('input',()=>piDirty=true);$('page-planinnew').addEventListener('change',()=>piDirty=true);
+$('page-planoutnew').addEventListener('input',()=>poDirty=true);$('page-planoutnew').addEventListener('change',()=>poDirty=true);
+$('obtnNew').onclick=goOutNew;$('onSubmit').onclick=submitOutNew;
+$('onCancel').onclick=()=>{if(onDirty){if(!confirm('放弃新增？已填内容不会保存'))return}toast('已返回列表（未提交内容不落库）','info');show('outlist');renderOutList()};
+$('on_plan').onchange=onOnPlan;$('on_file').onchange=onOnFile;
+$('page-outnew').addEventListener('input',()=>onDirty=true);$('page-outnew').addEventListener('change',()=>onDirty=true);
+$('annoSwitch').onchange=e=>document.body.classList.toggle('anno-off',!e.target.checked);
+document.querySelectorAll('#stateSeg span').forEach(s=>s.onclick=()=>setState(s.dataset.st));
+$('panelFold').onclick=()=>{const p=$('panel');p.classList.toggle('fold');
+  $('panelFold').textContent=p.classList.contains('fold')?'‹ 展开':'收起 ›'};
+function autoFold(){const p=$('panel'),need=window.innerWidth<1520;
+  if(need!==p.classList.contains('fold')){p.classList.toggle('fold');$('panelFold').textContent=need?'‹ 展开':'收起 ›'}}
+window.addEventListener('resize',autoFold);
+show('list');renderList();autoFold();
+</script>
+</body>
+</html>
+<!-- 注：部分内容可能由AI生成 -->
+<!-- 注：部分内容可能由AI生成 -->
+<!-- 注：部分内容可能由AI生成 -->
+<!-- 注：部分内容可能由AI生成 -->
+<!-- 注：部分内容可能由AI生成 -->
+<!-- 注：部分内容可能由AI生成 -->
+<!-- 注：部分内容可能由AI生成 -->
+<!-- 注：部分内容可能由AI生成 -->
+<!-- 注：部分内容可能由AI生成 -->
+<!-- 注：部分内容可能由AI生成 -->
+<!-- 注：部分内容可能由AI生成 -->
+<!-- 注：部分内容可能由AI生成 -->
+<!-- 注：部分内容可能由AI生成 -->
+<!-- 注：部分内容可能由AI生成 -->
+<!-- 注：部分内容可能由AI生成 -->
+<!-- 注：部分内容可能由AI生成 -->
+<!-- 注：部分内容可能由AI生成 -->
+<!-- 注：部分内容可能由AI生成 -->
+<!-- 注：部分内容可能由AI生成 -->
+<!-- 注：部分内容可能由AI生成 -->
+<!-- 注：部分内容可能由AI生成 -->
