@@ -1,5 +1,6 @@
 # 泰乾超级当前背景
 
+2026-12-16 ssh dev/1032abd（用户明确，O03 原型）：新增顶级目录「库存管理」7 个页面 + 7 个隐藏页，全部静态数据（views/stock-manage/static-data.js，对接时删），权限 stock:* 前端拟定、列表权限在列表占位；dev 菜单 2595–2616（--only 库存管理，额度与账本、配置与审计顺延到 7、8）；dev 上监管仓菜单缺失未建，企业端H5 orderNum 仍 8（声明改 9）。详见 docs/qianrong-stock-manage-static.md。
 2026-12-16 ssh dev/7919aeb（用户明确，V0.91 原型）：企业用户法人手机号 legalPhone；产业配置加核心企业、多金融场景块（含是否泰乾做数字监管）、H5域名、关联用户组、实名认证 / 自行准入 / 自行授信，字段按原型拟定待后端（sceneList 首块回写 financeScene / financeTarget）；项目制金融方案核心企业按产业配置 coreOrgId 带出只读，未返回时过渡手选；银行与政策加 partialRepayRestore、金融场景按产业项目场景下拉。dev 后端新增 H5 菜单 2590–2594（token 只在 dev 有效，test 未改）。详见 docs/qianrong-v091-prototype-updates.md、docs/qianrong-h5-menus.md 末节。
 2026-12-11 ssh dev/4c4d7d1：额度账本企业维度使用明细，额度动作类型为「冻结释放」时，原按融资状态得出的「放款金额」改为「解冻金额」——`recordLabels(statusLabel, actionLabel)` 新增动作类型参数（按字典显示名称匹配），其余状态 / 动作的标签不变。详见 docs/qianrong-quota-ledger-integration.md 末节。
 2026-12-11 ssh dev/2d56283：登录页系统下拉过滤「H5系统」——`normalizeSystems` 按系统名精确过滤 `LOGIN_HIDDEN_SYSTEM_NAMES`（test / dev 该系统 id 都是 1，test 原来默认选中它），默认选过滤后的首项；登录后切换系统身份树、系统管理等列表不过滤。详见 docs/qianrong-web-login.md 末节。
