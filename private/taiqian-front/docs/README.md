@@ -1,6 +1,6 @@
 # 泰乾超级维护文档
 
-- [qianrong-stock-manage-static.md](qianrong-stock-manage-static.md)：2026-12-16 ssh dev/1032abd 按 O03 原型新增「库存管理」静态页面（计划 / 实际入库、计划 / 实际出库、H5提货、出入库台账、解质押台账，含 4 个新增页、3 个详情页），dev 新建菜单 2595–2616；菜单脚本加 `--only`（dev 缺监管仓菜单，避免顺带新建）。
+- [qianrong-stock-manage-static.md](qianrong-stock-manage-static.md)：2026-12-16 ssh dev/1032abd 按 O03 原型新增「库存管理」静态页面（计划 / 实际入库、计划 / 实际出库、H5提货、出入库台账、解质押台账，含 4 个新增页、3 个详情页），dev 新建菜单 2595–2616；菜单脚本加 `--only`（脚本声明「监管仓」与 dev「监管仓管理」名称不一致，避免重复新建）。
 - [qianrong-v091-prototype-updates.md](qianrong-v091-prototype-updates.md)：2026-12-16 ssh dev/7919aeb 按 V0.91 原型：企业用户法人手机号、产业配置（核心企业 / 多金融场景 + 数字监管 / H5域名 / 关联用户组 / 三个开关）、项目制金融方案核心企业随产业项目带出（后端未返回时过渡手选）、银行与政策部分还款是否恢复额度与金融场景下拉；产业配置新字段待后端。
 - [qianrong-h5-menus.md](qianrong-h5-menus.md)末节：2026-12-16 ssh dev 新增 H5 菜单 2590–2594（企业信息补充、准入管理 / 详情、授信管理 / 详情），资产详情权限声明对齐服务端 asset:info:detail:H5。
 - [qianrong-web-login.md](qianrong-web-login.md)末节：2026-12-11 ssh dev/2d56283 登录页系统下拉按名称过滤「H5系统」（normalizeSystems），默认选中过滤后的首项；切换系统身份树未动。
