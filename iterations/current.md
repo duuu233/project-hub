@@ -1,3 +1,15 @@
+## 2026-12-16 ssh｜泰乾超级-qianrong（dev）+ qianrong H5（master）：按 V0.91 原型升级，dev 新增 H5 菜单
+
+- 需求（用户）：按 `private/taiqian-front/V0.91` 原型：后台 C01 / C02 / s04 / S11 对比现有页面改，没有的页面新增，按菜单脚本用临时 token 调接口建菜单；H5 只做 ① 登录页注册流程 ② 我的准入列表、授信列表 ③ 资产提货申请、详情库存 / 提货页签。中途补充：接口未开发的页面先用静态数据；菜单要建在 dev（确认 test 没有建）。
+- 同步：Hub main 拉到 84f45f8（含 V0.91 原型）；tq-plus dev 拉到 0af6b1e；tq-plus-h5 master 拉到 4634db4；origin 均为 GitHub。token 只在 dev 有效（getInfo 200，test 401），未写入任何文件。
+- 差异判断：s04 用 V0.9→V0.91 git diff（只有法人手机号）；C01 看变更记录 V0.1.1；S11 看原型里 V4–V7c 注释；C02 无变更记录，逐字段对比（缺部分还款是否恢复额度、金融场景应按产业项目下拉）。PC 四个模块都是现有页面改字段，无新页面、未建 PC 菜单。H5 原型 Figma 画面与上一版相同，差异在运行时脚本（注册、onboarding、提货逐行勾选）。
+- taiqian-front dev/`7919aeb`（已推送）：企业用户 legalPhone；产业配置核心企业 / 场景块（含数字监管）/ H5域名 / 关联用户组 / 三个开关（字段按原型拟定，待后端）；方案核心企业按产业配置 coreOrgId 带出只读，未返回时过渡手选；产品 partialRepayRestore、金融场景下拉；H5 菜单脚本加 5 页、资产详情权限声明对齐服务端。dev 后端新建 2590–2594（268 → 273 条，读回核对）。
+- taiqian-h5 master/`81e753b`（已推送）：注册页（静态数据，确定后带手机号回登录，登录后 3 秒进企业信息补充）；准入管理 / 授信管理列表与详情（对接 access/financeOrg、credit/financeOrg）；企业信息补充（system/org/detail + update）；库存 / 提货接口模式改用静态数据，发起提货逐行勾选。
+- 验证：PC 借用 Node v22 + fuse 桩全量 361/384，23 项失败与改动前 HEAD 副本完全相同，新增测试全过；未构建、未看浏览器。H5 无 Flutter：analyze / test / build-web 未运行，build/web 未重建；括号配平、diff --check、导入核对、信息隔离 grep 通过。
+- 待用户 / 后端：H5 本机 analyze、test、`tool\build-web.cmd` 重建后提交 build/web；产业配置新字段、注册接口、库存 / 提货接口、授信列表 approvalStatus 查询参数待后端；新菜单需在角色管理勾选；test 环境如需同样菜单需 test 的 token。
+
+---
+
 ## 2026-12-14 ssh｜相册小程序 / 相册APP：选择投屏方式官方图库箭头改用拍照的、我的设备与设备详情也加官方图库（main）
 
 - 需求（用户）：① 投屏方式里官方图库那一项右边的图标改成和拍照一致（不用现在的 home-icon15）；② 我的设备、设备详情的「选择投屏方式」也加官方图库。

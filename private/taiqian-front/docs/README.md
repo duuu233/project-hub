@@ -1,5 +1,7 @@
 # 泰乾超级维护文档
 
+- [qianrong-v091-prototype-updates.md](qianrong-v091-prototype-updates.md)：2026-12-16 ssh dev/7919aeb 按 V0.91 原型：企业用户法人手机号、产业配置（核心企业 / 多金融场景 + 数字监管 / H5域名 / 关联用户组 / 三个开关）、项目制金融方案核心企业随产业项目带出（后端未返回时过渡手选）、银行与政策部分还款是否恢复额度与金融场景下拉；产业配置新字段待后端。
+- [qianrong-h5-menus.md](qianrong-h5-menus.md)末节：2026-12-16 ssh dev 新增 H5 菜单 2590–2594（企业信息补充、准入管理 / 详情、授信管理 / 详情），资产详情权限声明对齐服务端 asset:info:detail:H5。
 - [qianrong-web-login.md](qianrong-web-login.md)末节：2026-12-11 ssh dev/2d56283 登录页系统下拉按名称过滤「H5系统」（normalizeSystems），默认选中过滤后的首项；切换系统身份树未动。
 - [qianrong-asset-integration.md](qianrong-asset-integration.md)末节：2026-12-09 ssh dev/056adf5 资产详情「申请金融产品」改为「可申请金融产品」（只改详情）；H5 master/2286938 资产融资状态颜色跟后台字典 asset_financing_status 的回显样式 listClass。
 - [qianrong-date-label-asset-status.md](qianrong-date-label-asset-status.md)：2026-12-09 ssh dev/84e5d9c 名称为「XX日期」的字段只显示年月日（动态列按接口列名统一处理、资产放款日期、融资还款 / 交易日期、预警日期、个人中心创建日期；操作日志兜底列名改操作时间）；资产融资状态 partially_released 显示「部分解质押」（字典没有也补上，资产列表 / 详情、融资详情共用）。

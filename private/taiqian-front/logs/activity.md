@@ -1,5 +1,9 @@
 # 泰乾超级实施记录
 
+## 2026-12-16 ssh｜按 V0.91 原型升级四个后台模块 + dev 新增 H5 菜单（dev）
+
+用户：按 V0.91 原型对比现有页面改，没有的页面新增，并调接口按原标准建菜单（临时 token，dev）；中途补充：无接口的页面先用静态数据，并确认菜单要建在 dev。dev 干净，pull 到 0af6b1e。差异：s04 法人手机号；C01 核心企业随产业项目带出；S11 核心企业 / 多场景 + 数字监管 / H5域名 / 关联用户组 / 三个开关；C02 部分还款是否恢复额度、金融场景下拉。四个模块都在现有页面上改，PC 无新页面、未建 PC 菜单。H5 菜单脚本声明「我的」下加 5 页并把资产详情权限对齐服务端，dev 新建 2590–2594。dev/7919aeb 提交，再 pull 已最新后 push。借用 Node v22 + fuse 桩全量 361/384，失败 23 项与改动前相同；新增测试全过。未构建、未看浏览器；S11 新字段与 C01 自动带出待后端。详见 docs/qianrong-v091-prototype-updates.md。
+
 ## 2026-12-11 ssh｜额度账本冻结释放金额标签改「解冻金额」（dev）
 
 用户：根据文档，额度账本企业维度视图里额度动作类型为「冻结释放」时，「放款金额」改为「解冻金额」。dev 干净，pull 已最新（2d56283）。金额标签原只按融资状态（待还款 → 放款金额）。改 credit-ledger/model.js 的 recordLabels 增加动作类型参数，EnterpriseView 金额标签传入 actionLabel(row)，credit-ledger-model 测试补一条；dev/4c4d7d1 提交，再 pull 已最新后 push。借用服务器只读 Node v22 跑 credit-ledger-model 11/11 通过；未构建、未看浏览器，未看真实字典值。融资已取消 / 已结清下的冻结释放仍为申请金额 / 还款本金。详见 docs/qianrong-quota-ledger-integration.md 末节。

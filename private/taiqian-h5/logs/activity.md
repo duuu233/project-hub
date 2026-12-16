@@ -1,5 +1,14 @@
 # 泰乾超级-qianrong H5 操作记录
 
+## 2026-12-16 ssh｜注册流程、准入 / 授信管理、企业信息补充、发起提货逐行勾选（master/81e753b）
+
+- 需求（用户）：按 Hub `private/taiqian-front/V0.91/乾融H5-12.15更新.html` 完成 ① 登录页新增注册流程 ② 我的新增准入列表、授信列表 ③ 资产新增提货申请、详情库存 / 提货信息页签等。中途补充：接口还没开发的页面先用静态数据，对接时再删。master 干净，pull 到 4634db4。
+- 原型核对：Figma 静态画面 118 屏与上一版（仓库原 `docs/乾融H5.html`，b48263e 删除，git 取回）完全相同，差异都在运行时脚本：注册模块（短信注册 → 注册信息弹框 → 我的 3 秒倒计时 → 企业信息补充）、onboarding 模块（准入 / 授信列表、详情、申请），后续补丁把列表去掉了底部申请按钮（申请改从首页，首页 / 融资归合作方）、「我的」入口改名准入管理 / 授信管理、授信筛选简化为审批中 / 生效中 / 已过期 / 未通过；发起提货去掉选择商品弹层，改为商品逐行勾选 + 数量（未选不可提交，超量行内提示），提货记录表带合计。
+- 实现：`lib/auth/registration_repository.dart`（只有静态数据 `DemoRegistrationRepository`，不猜接口；注册结果不带 Token，确定后带手机号回登录 `from=register`，登录后进 `/me?handoff=supplement`）；`register_page.dart`；登录页「还没有账号？立即注册」、`initialPhone`。`lib/onboarding/`（ApiOnboardingRepository 对接 PC 同一组 access/financeOrg、credit/financeOrg 列表 / 详情；Demo 静态记录）与 profile 下 admission / credit 列表、详情、`onboarding_widgets.dart`；「我的」加两行入口（按菜单权限显示）、资料不全且未认证时企业信息行「去补充」+ 倒计时；`enterprise_supplement_page.dart`（基本信息 / 工商信息，接口读 system/org/detail、合并后提交 system/org/update，附件只列不上传）。资产：`ApiAssetRepository.supportsStockAndPickup` 改 true，库存 / 可提商品 / 提货记录走静态数据（会话内保存）；`asset_pickup_page.dart` 改逐行勾选。路由 6 个、H5Perms 5 个、上一级登记；对应 dev 菜单 2590–2594（PC 仓脚本）。
+- 取舍（未问用户）：授信「审批中 / 未通过」筛选传未声明的 `approvalStatus` 并在前端再过滤；准入 / 授信列表不另传企业条件，靠后端数据范围；注册页企业查询接口模式无（静态目录）；登记状态取字典 regist_status，取不到不可选；资料不全 = 地区 / 地址 / 法人 / 成立日期 / 注册资本 / 实控人 / 经营范围全空。
+- 测试：新增 onboarding_test、register_page_test，profile_pages_test 加 3 条，h5_routing_test 路由表与页面用例加 6 页，asset_pages_test 提货用例改写，asset_repository_test 改 supportsStockAndPickup 断言。README、h5-foundation（路由表、注册、企业信息补充、准入管理与授信管理、资产静态数据与提货）同步。
+- 验证：无 Flutter，analyze / test / build-web 未运行，build/web 未重建（Jenkins 只发布已提交的 build/web，需本机 `tool\build-web.cmd` 重建后提交）；括号配平、git diff --check、导入逐个核对、信息隔离 grep 通过。
+
 ## 2026-12-11 ssh｜资产详情 SKU明细数量列不带单位（master/fafd532）
 
 - 需求（用户）：根据文档，资产详情-资产明细「SKU明细」表的数量列不要带 KG，数量不用重量单位。master 5a748d7 已最新。

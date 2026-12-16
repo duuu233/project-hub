@@ -53,3 +53,22 @@
 - 验证：dry-run → execute 新建 4、改 26、失败 0；脚本校验通过（getRouters 里 4 个占位均为隐藏、名称唯一）；另拉菜单列表对比改前：264 → 268 条，只有这 26 条的 perms 变化，其它菜单无变化。未在浏览器看菜单管理和角色授权表。
 - 未做：dev 环境没有改（用户只要 test）；dev 上 2571 / 2572 的 perms 现状未核对。
 
+
+## 2026-12-16 ssh dev/7919aeb：dev 新增 H5 企业信息补充、准入 / 授信管理菜单
+
+用户：按原来的标准在 dev（https://dev-qianrong.ftechain.com/api-qianrong）新增菜单（临时 token 只在 dev 有效，test 返回 401，test 未改）。H5 新页面见 H5 master/81e753b。
+
+- dry-run 发现 dev 上资产详情 2572 的权限标识是 `asset:info:detail:H5`（与 H5 代码 `H5Perms.assetDetail` 一致），脚本声明还是 12-03 的 `finance:asset:query:H5`，直接执行会把服务端改回去；改脚本声明对齐服务端，不改服务端。
+- 声明在「我的」下追加 5 个隐藏二级页（C、无组件、路径与 H5 路由一致），execute 新建 5 个、改 0 个，菜单 268 → 273，校验通过，再跑 0 待建；改前备份 `scripts/.backup/menus-before-h5-2026-12-16T06-20-01-193Z.json`。
+
+| menuId | 菜单 | 路径 | routeName | 权限标识 |
+| --- | --- | --- | --- | --- |
+| 2590 | 企业信息补充 | me/enterprises/:enterpriseId/supplement | H5EnterpriseSupplement | h5:me:enterpriseSupplement:H5 |
+| 2591 | 准入管理 | me/admissions | H5Admissions | h5:me:admissions:H5 |
+| 2592 | 准入详情 | me/admissions/:admissionId | H5AdmissionDetail | h5:me:admissionDetail:H5 |
+| 2593 | 授信管理 | me/credits | H5Credits | h5:me:credits:H5 |
+| 2594 | 授信详情 | me/credits/:creditId | H5CreditDetail | h5:me:creditDetail:H5 |
+
+- 注册页不在 Tab 下，按约定不建菜单；发起提货沿用 2574。
+- 新菜单默认只有超级管理员可见，企业角色需在角色管理勾选，否则 H5「我的」不显示两个入口、直接访问进 /forbidden。test 环境要建时换 test 的 token 跑 `--base https://test-qianrong.ftechain.com`。
+- 测试：h5-menu-script 5/5（期望路径加 5 页）。
