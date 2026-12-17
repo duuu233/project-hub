@@ -1,5 +1,6 @@
 # 泰乾超级当前背景
 
+2026-12-17 ssh dev/7b88298（用户明确，接口已出）：S11 / C01 / C02 按 dev 接口对接——产业配置字段改接口名（financeSceneList、groupsList、h5Url、isRealNameAuth / isSelfAccess / isSelfCredit），场景块「是否泰乾做数字监管」按用户决定改为监管方 regulatorOrgId / regulatorOrgName（必填、编辑已有块锁定），列表场景列加 responseKey；方案核心企业恒只读随产业项目带出，未配置提示联系主数据维护；银行与政策金融场景取批复 options 的 financeSceneList。详见 docs/qianrong-v091-prototype-updates.md 末节。
 2026-12-16 ssh dev/1032abd（用户明确，O03 原型）：新增顶级目录「库存管理」7 个页面 + 7 个隐藏页，全部静态数据（views/stock-manage/static-data.js，对接时删），权限 stock:* 前端拟定、列表权限在列表占位；dev 菜单 2595–2616（--only 库存管理，额度与账本、配置与审计顺延到 7、8）；dev 的监管仓页面名为「监管仓管理」（2534）、脚本声明为「监管仓」，不加 --only 会重复新建，企业端H5 orderNum 仍 8（声明改 9）。详见 docs/qianrong-stock-manage-static.md。
 2026-12-16 ssh dev/7919aeb（用户明确，V0.91 原型）：企业用户法人手机号 legalPhone；产业配置加核心企业、多金融场景块（含是否泰乾做数字监管）、H5域名、关联用户组、实名认证 / 自行准入 / 自行授信，字段按原型拟定待后端（sceneList 首块回写 financeScene / financeTarget）；项目制金融方案核心企业按产业配置 coreOrgId 带出只读，未返回时过渡手选；银行与政策加 partialRepayRestore、金融场景按产业项目场景下拉。dev 后端新增 H5 菜单 2590–2594（token 只在 dev 有效，test 未改）。详见 docs/qianrong-v091-prototype-updates.md、docs/qianrong-h5-menus.md 末节。
 2026-12-11 ssh dev/4c4d7d1：额度账本企业维度使用明细，额度动作类型为「冻结释放」时，原按融资状态得出的「放款金额」改为「解冻金额」——`recordLabels(statusLabel, actionLabel)` 新增动作类型参数（按字典显示名称匹配），其余状态 / 动作的标签不变。详见 docs/qianrong-quota-ledger-integration.md 末节。

@@ -1,5 +1,9 @@
 # 泰乾超级实施记录
 
+## 2026-12-17 ssh｜S11 / C01 / C02 按接口对接（dev）
+
+用户：产业配置（金融场景优化、H5配置参数、新增时关联核心企业）、项目制金融方案核心企业随产业项目带出、银行与政策场景组件金融场景下拉，dev 已有接口，按原型对接。dev 干净已最新（1032abd）。只读拉 dev swagger 核对：产业配置字段与上一轮拟定的不同（financeSceneList / groupsList / h5Url / is 前缀开关），场景项没有「是否泰乾做数字监管」只有监管方，问用户后按接口改监管方下拉；批复 options 带 financeSceneList。dev/7b88298 提交，再 pull 已最新后 push。借用 Node v22 全量 332/355，失败 23 项与改动前相同；未构建、未看浏览器、未调接口。详见 docs/qianrong-v091-prototype-updates.md 末节。
+
 ## 2026-12-16 ssh｜按 O03 原型新增库存管理静态页面 + dev 菜单（dev）
 
 用户：V0.91 漏了 O03 库存管理原型，按它在 dev 新增菜单。Hub pull 到含新原型；dev 干净已最新（7919aeb）。系统没有库存管理、Swagger 无接口，按约定新增 14 个页面（静态数据）+ 菜单。dry-run 发现不加限制会顺带新建 dev 缺失的监管仓 4 个菜单，给脚本加 --only，只建库存管理 22 个（2595–2616），两个根目录顺延。dev/1032abd 提交，再 pull 已最新后 push。stock-manage 测试 7/7，全量 368/391（23 项既有失败不变）；未构建、未看浏览器。详见 docs/qianrong-stock-manage-static.md。
