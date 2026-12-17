@@ -16,7 +16,7 @@
 | 正矿 | minerals-admin | `/home/cc/dh/zk` | feature-v1.8.5（本机远端只有此分支，共享配置记 master） |
 | 泰乾超级-qianrong H5 | taiqian-h5 | `/home/cc/dh/tq-plus-h5` | master |
 | 孤独之路 | path-of-solitude | `/home/cc/dh/Path-of-Solitude` | main |
-| 供金 | gongjin | `/home/cc/dh/ldqx` | master（远端只有此分支） |
+| 供金 | gongjin | `/home/cc/dh/ldqx` | master（远端默认；开发分支为 dev，2026-12-17 用户明确） |
 
 Hub 自身位于 `/home/cc/dh/project-hub`。全部使用 `transport: local`（Hub 与项目同在服务器内）。
 

@@ -26,3 +26,11 @@ ssh 工作副本就绪：分支 master（8ee0bf5，与 GitHub 一致），专用
 货柜列表接口给出参数：放款日期 `createStartTime` / `createEndTime`、结清 `settleStartTime` / `settleEndTime` 与前端一致未改；操作类型 `operationType` 改为接口数字 1–8（尾款付汇、报关、发票、海关放行、提货、移库申请、入库单、出库单），新增「提货」。融资明细结清日期入参改为 `settleStartTime` / `settleEndTime`（用户称「问题九」，即清单八）。业务 `5dbb04c` 已推送，细节见 [需求清单](2026-12-01-需求清单.md) 四、八。
 - 待联调：两页结清日期的返回字段名（仍按 `settleDate`）、融资明细结清日期的时间格式（沿用本页 YYYY-MM-DD HH:mm:ss）。
 - 验证：无 node，未跑 type-check / build，未在浏览器核对；静态核对与 `git diff --check` 通过。
+
+## 2026-12-17｜ssh｜dev｜第二批：导出常显、上海银行金额万元、价税合计补漏、结清日期、预警项目名查询
+
+用户要求在 dev 开发提交；本地 dev 由 master 建出，`pull --ff-only origin dev` 快进到 b410c39。五项分别对号入座到 [需求清单](2026-12-01-需求清单.md) 一-2、三-4、五、八、七，业务 `969aa64` 已推送。
+- 一-2：导出 12-01 已写好，看不到是权限码 `access-manage:supervised-warehouse:download` 后台未配；去掉权限限制，未选列时 exportFields 传空。
+- 三-4：上海银行 Arg3 / Arg4 及资产总额 / 营业收入 / 净资产按万元录入（6 位小数），提交换回元；三-1 的 500 万判断按万元。
+- 五：补工作台资产审批发票表列名。七：搜索下拉值转回「建行平台云贷」。八：已结清取 txDate 年月日，其余 `--`。
+- 验证：无 node，未跑 type-check / build，未在浏览器核对；静态核对与 `git diff --check` 通过。

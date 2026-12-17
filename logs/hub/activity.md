@@ -866,3 +866,7 @@ Hub main 已先同名pull至1c91cf4，七项目路径和分支核实，五业务
 ## 2026-11-11｜ssh｜相册两端改为单分支 main
 
 Hub main 同名 pull 已最新。相册小程序、相册APP 的 main-wifi 快进合并到 main 并删除后，context/album-miniapp.md、context/album-app.md 的双长期分支约定改为单分支 main；追加 iterations 与两类流水。提交后再次显式同名 pull 并 push main。
+
+## 2026-12-17｜ssh｜供金开发分支登记为 dev
+
+用户明确供金在 dev 开发提交（GitHub 已有 dev），SSH 环境说明的映射表把供金默认分支备注从「远端只有此分支」改为「远端默认 master；开发分支为 dev」，映射文件 `default_branch` 仍记远端默认 master 不变。同步追加 iterations、跨项目与供金私人流水。提交后再次显式同名 pull 并 push main。
