@@ -54,3 +54,8 @@ PC、移动端监管仓库准入列表「地区」改取 `provincialAreas`（原
 
 货柜状态标签含「结清」时「结清日期」列取 `actualRepayDate`（为空退回 `settleDate`），其他状态仍按 `settleDate`。业务 `ed8b496` 已推送，记在 [需求清单](2026-12-01-需求清单.md) 四-2 下。
 - 验证：无 node，未跑 type-check / build，未在浏览器核对；静态核对与 `git diff --check` 通过。
+
+## 2026-12-17｜ssh｜dev｜货柜列表结清判断改为 financeStatus = 15
+
+用户明确 `financeStatus` 为 15 即已结清：结清日期列的结清判断改看行的 `financeStatus`，不再按货柜状态字典标签含「结清」。业务 `3d5c3ec` 已推送。
+- 验证：无 node，未跑 type-check / build，未在浏览器核对；静态核对与 `git diff --check` 通过。

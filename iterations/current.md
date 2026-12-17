@@ -5,7 +5,7 @@
 - 判断：「也是」对照融资明细（已结清取 txDate）。货柜状态字典 `bis_asset_issue_status` 的结清值代码里没有，按标签含「结清」判断；非结清保持原来的 `settleDate`，避免改变既有显示。
 - ldqx dev/`ed8b496`（已推送）：`containerAssetShared.ts` 结清日期列改插槽 + `assetContainerSettleDate`，`index.vue` 按字典标签传入；`AssetContainerListRowRaw` 补 `actualRepayDate`。
 - 验证：无 node，type-check / build 未跑，未在浏览器核对；`git diff --check`、信息隔离 grep 通过。
-- 待用户：确认货柜状态字典里结清的标签含「结清」二字（否则该列不会切到 actualRepayDate）。
+- 更正（用户：financeStatus=15 就是已结清）：ldqx dev/`3d5c3ec`（已推送）——结清判断改为行的 `financeStatus` 为 15（与融资明细同一口径），去掉按货柜状态字典标签判断；`AssetContainerListRowRaw` 补 `financeStatus`。验证同上。
 
 ---
 
