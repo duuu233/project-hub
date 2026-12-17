@@ -49,3 +49,8 @@ ssh 工作副本就绪：分支 master（8ee0bf5，与 GitHub 一致），专用
 
 PC、移动端监管仓库准入列表「地区」改取 `provincialAreas`（原 PC 取 `registerAddress`，移动端 `registerAddress || provincialAreas`），贸易商、增信方列表不变。业务 `d23e76b` 已推送，记在 [需求清单](2026-12-01-需求清单.md) 一-1 下。
 - 验证：无 node，未跑 type-check / build，未在浏览器核对；静态核对与 `git diff --check` 通过。
+
+## 2026-12-17｜ssh｜dev｜货柜列表结清日期取 actualRepayDate
+
+货柜状态标签含「结清」时「结清日期」列取 `actualRepayDate`（为空退回 `settleDate`），其他状态仍按 `settleDate`。业务 `ed8b496` 已推送，记在 [需求清单](2026-12-01-需求清单.md) 四-2 下。
+- 验证：无 node，未跑 type-check / build，未在浏览器核对；静态核对与 `git diff --check` 通过。

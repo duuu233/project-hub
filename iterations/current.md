@@ -1,3 +1,14 @@
+## 2026-12-17 ssh｜供金：货柜列表结清日期取 actualRepayDate（dev）
+
+- 需求（用户）：货柜管理列表 `actualRepayDate` 也是结清时显示在结清日期列中。
+- 同步：Hub main 拉到 a9a6b4b（他处合并的记录，无规则变动）；ldqx dev 已最新（d23e76b），origin GitHub。
+- 判断：「也是」对照融资明细（已结清取 txDate）。货柜状态字典 `bis_asset_issue_status` 的结清值代码里没有，按标签含「结清」判断；非结清保持原来的 `settleDate`，避免改变既有显示。
+- ldqx dev/`ed8b496`（已推送）：`containerAssetShared.ts` 结清日期列改插槽 + `assetContainerSettleDate`，`index.vue` 按字典标签传入；`AssetContainerListRowRaw` 补 `actualRepayDate`。
+- 验证：无 node，type-check / build 未跑，未在浏览器核对；`git diff --check`、信息隔离 grep 通过。
+- 待用户：确认货柜状态字典里结清的标签含「结清」二字（否则该列不会切到 actualRepayDate）。
+
+---
+
 ## 2026-12-17 work｜相册APP：同步我的上传清空提示与删除结果（main）
 
 - 相册APP main `497c301` 已推送。蓝牙与 WiFi 版同步小程序清空提醒，区分删除未确认和普通图片加载失败，支持只刷新列表。本轮未改小程序、服务端或设备协议。

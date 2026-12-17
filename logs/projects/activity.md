@@ -10,6 +10,10 @@
 
 - `e79663b` 已推送。更新清空提示，删除超时与图片加载失败分开显示，支持只刷新列表。相册 8 项通过，全量 102/111，待真机及后端核查。
 
+## 2026-12-17｜gongjin｜ssh｜dev｜货柜列表结清日期取 actualRepayDate
+
+货柜状态标签含「结清」时结清日期列取 `actualRepayDate`（空则退回 `settleDate`），其他状态不变。业务 `ed8b496` 已推送；无 node，未跑类型检查与构建。
+
 ## 2026-12-17｜gongjin｜ssh｜dev｜监管仓库准入列表地区取 provincialAreas
 
 PC、移动端监管仓库准入列表「地区」改取 `provincialAreas`，贸易商、增信方列表不变。业务 `d23e76b` 已推送；无 node，未跑类型检查与构建。
