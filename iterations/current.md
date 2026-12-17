@@ -1,3 +1,12 @@
+## 2026-12-17 ssh｜供金：监管仓库准入列表地区取 provincialAreas（dev）
+
+- 需求（用户）：监管仓库准入列表的地区取字段 `provincialAreas`。
+- 同步：Hub main、ldqx dev 均已最新（3850d2f），origin GitHub。
+- ldqx dev/`d23e76b`（已推送）：PC `supervised-warehouse/index.vue` 行映射后用 `provincialAreas` 覆盖地区（共用列与贸易商、增信方列表不动）；移动端监管仓列表由 `registerAddress || provincialAreas` 改为只取 `provincialAreas`。导出由后端生成，未动。
+- 验证：无 node，type-check / build 未跑，未在浏览器核对；`git diff --check`、信息隔离 grep 通过。
+
+---
+
 ## 2026-12-17 ssh｜泰乾超级-qianrong：产业配置、项目制金融方案、银行与政策按接口对接（dev）
 
 - 需求（用户）：根据文档，乾融以下内容已有接口，按原型 html 对接——① 产业配置列表：产业金融场景优化、H5配置增加参数、新增时关联核心企业；② 项目制金融方案：核心企业根据产业项目带出；③ 银行与政策：场景组件金融场景下拉选择。接口文档 dev doc.html。
