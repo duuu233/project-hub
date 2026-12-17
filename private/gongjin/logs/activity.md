@@ -44,3 +44,8 @@ ssh 工作副本就绪：分支 master（8ee0bf5，与 GitHub 一致），专用
 
 用户取消元改万元：经销商准入表单、提交换算与 PC / 移动端详情 4 个文件恢复为改动前内容（与 b410c39 一致），业务 `3850d2f` 已推送。一-2、五、七、八保留。移动端详情风控 Arg3 随之恢复旧版是否题标签（既有问题，未另改）。
 - 验证：撤回后这 4 个文件与 b410c39 无差异；`git diff --check` 通过。无 node，未跑 type-check / build。
+
+## 2026-12-17｜ssh｜dev｜监管仓准入列表地区取 provincialAreas
+
+PC、移动端监管仓库准入列表「地区」改取 `provincialAreas`（原 PC 取 `registerAddress`，移动端 `registerAddress || provincialAreas`），贸易商、增信方列表不变。业务 `d23e76b` 已推送，记在 [需求清单](2026-12-01-需求清单.md) 一-1 下。
+- 验证：无 node，未跑 type-check / build，未在浏览器核对；静态核对与 `git diff --check` 通过。

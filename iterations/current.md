@@ -11,6 +11,26 @@
 
 ---
 
+## 2026-12-17 ssh｜供金：监管仓库准入列表地区取 provincialAreas（dev）
+
+- 需求（用户）：监管仓库准入列表的地区取字段 `provincialAreas`。
+- 同步：Hub main、ldqx dev 均已最新（3850d2f），origin GitHub。
+- ldqx dev/`d23e76b`（已推送）：PC `supervised-warehouse/index.vue` 行映射后用 `provincialAreas` 覆盖地区（共用列与贸易商、增信方列表不动）；移动端监管仓列表由 `registerAddress || provincialAreas` 改为只取 `provincialAreas`。导出由后端生成，未动。
+- 验证：无 node，type-check / build 未跑，未在浏览器核对；`git diff --check`、信息隔离 grep 通过。
+
+---
+
+## 2026-12-17 ssh｜泰乾超级-qianrong：产业配置、项目制金融方案、银行与政策按接口对接（dev）
+
+- 需求（用户）：根据文档，乾融以下内容已有接口，按原型 html 对接——① 产业配置列表：产业金融场景优化、H5配置增加参数、新增时关联核心企业；② 项目制金融方案：核心企业根据产业项目带出；③ 银行与政策：场景组件金融场景下拉选择。接口文档 dev doc.html。
+- 同步：Hub main 已最新；tq-plus dev 已最新（1032abd），origin GitHub。CodeGraph 本机无 CLI、索引为空，未用。
+- 接口核对：只读拉 dev swagger 三组（快照在 .codex-tmp，用后已删）。产业配置字段与上一轮拟定的不同：financeSceneList / groupsList / h5Url / isRealNameAuth·isSelfAccess·isSelfCredit，顶层 financeScene 已无；场景项没有「是否泰乾做数字监管」，只有监管方 regulatorOrgId / regulatorOrgName——问用户，决定按接口改监管方下拉（必填、编辑已有块锁定）。common/industryProjectConfigList 带 coreOrgId / coreOrgName；批复 options 带 financeSceneList（scene / sceneName），顶层 scene 已无。
+- taiqian-front dev/`7b88298`（已推送）：产业配置字段改接口名、场景块监管方（OrgSelect 监管方类型）、用户组名称兜底、列表场景列加 responseKey（否则按返回字段隐藏）；方案核心企业恒只读随产业项目刷新，未配置时提示联系主数据维护（原型 BR-06 默认带运营方 / 担保方 / 借款人不在需求内，未做）；银行与政策金融场景取所选批复 financeSceneList，单场景自动带出。三个测试文件按新口径改写。
+- 验证：借用 Node v22 全量 355 项 332 通过，23 项失败与改动前完全相同；改写的 18 项全过。未构建、未看浏览器，无凭据未调接口。私人文档 docs/qianrong-v091-prototype-updates.md 末节、AI_CONTEXT、logs 已更新。
+- 待用户：浏览器联调三处（产业配置新增 / 编辑 / 详情回显、方案选产业项目带出、银行与政策选批复后场景下拉）；监管方选项取企业类型 = 监管方的全部企业，是否应限「已准入的监管方」待确认。
+
+---
+
 ## 2026-12-17 ssh｜供金：监管仓导出、上海银行金额万元、发票价税合计补漏、融资明细结清日期、预警规则项目名查询（dev）
 
 - 需求（用户）：在 dev 开发提交。① 监管仓库准入列表缺导出，仿其他页面，接口 `/api-frozen-goods/supervice/access/lists/export`（入参 orgName、projectName、financeType、startTime / endTime、exportFields，空则全部）；② 经销商准入新增 / 编辑，如上年度营业收入(元)、近12个月平台冻品采购额(元) 应按万元展示、接口仍传元；③「发票价税合计金额」改名还漏了工作台审批页；④ 统计报表「融资明细」融资状态已结清时，结清日期取 `txDate`，只要年月日；⑤ 预警规则搜索栏项目名称下拉「建行平台云贷普惠贷」按「建行平台云贷」查询。
