@@ -2,6 +2,10 @@
 
 本文件作为 Project Hub 统筹全局项目的变更看板，记录每次通过 Hub 对各子项目执行的修改流水，以及涉及的分支、环境与交付状态。
 
+## 2026-12-18｜album-miniapp｜ssh｜main-ui｜新建 main-ui，新版 UI 素材与 WiFi 版设备图
+
+- 从 main/dc60f81 新建 main-ui 并推送新建远端分支。`79bff2b` 已推送：14 个新版图标改名移入 assets/images；按 13 寸线稿画 WiFi 版设备图大、中、小三张，设备图按 sizeModel 取档。全量 105/111，5 个既有失败，`unused-assets` 等页面引用图标后恢复，未真机。五个页面改版等 Figma MCP 授权后再做。
+
 ## 2026-12-18｜flowerpot-app｜ssh｜main｜安卓设备列表在线状态来源核对
 
 只读核对未改代码：安卓列表在线 / 离线只取涂鸦 SDK（清单 getIsOnline、onStatusChanged、前台 3 秒读 SDK bean），App 不自判、不落盘；仅保留最近一次 SDK 值、新事件优先，割草机在线时按 DP113 叠「已关机」。未运行测试、未真机。

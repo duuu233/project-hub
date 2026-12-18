@@ -2,6 +2,10 @@
 
 记录 Project Hub 自身架构、脚本工具、工作规则与配置维护的每一次操作。
 
+## 2026-12-18｜ssh｜新增 Figma MCP 配置（.mcp.json）
+
+Hub `main` 同名 pull 已最新（b697b87）。按用户要求为相册小程序新版 UI 接入 Figma：Hub 根目录新增 project 作用域的 `.mcp.json`（`figma` → `https://mcp.figma.com/mcp`，HTTP，无凭据），文件随 Git 同步，各环境启动 Claude Code 时都会提示批准。授权走 Figma OAuth，token 由 Claude Code 自己保存，不进仓库。本轮会话加载不了新 MCP，需要用户重启并授权，`claude mcp list` 当前显示待批准。
+
 ## 2026-12-11｜ssh｜新增 docs/相册功能版本/
 
 用户要求相册小程序 / APP 的功能版本文档统一输出到 Hub 一个文件夹（.md），不分别放各业务仓。新增四份：小程序正式版、小程序开发体验版、APP 正式版、APP 开发内测版。

@@ -1,3 +1,15 @@
+## 2026-12-18 ssh｜相册小程序：新建 main-ui，新版 UI 素材入库与 WiFi 版设备图；Figma MCP 待授权（main-ui）
+
+- 需求（用户）：首页、我的、设备详情、我的设备列表、AI 创作五个主页面按 Figma 设计稿重构 UI，从 main 新建 main-ui 分支；配置 Figma MCP。首页底部 tabbar 不要设计稿里「内容」「商城」两个图标和入口；其他页面不变。`docs/相册新版UI/图标` 下的图标改名后放进 `assets/images`。按 `13寸框正面与立体线稿.pdf` 用现有风格做 WiFi 设备图标，三个尺寸各一张。
+- 同步：Hub main 已最新（b697b87）。photo-album main 快进到 dc60f81，带进图标和线稿 PDF。从 main 新建 main-ui，远端原来没有这个分支，核对 origin/main 未变后显式 `git push origin main-ui` 新建远端分支，没有设 upstream。origin 是 GitHub；本机没有 `.codegraph/`。
+- Figma MCP：Hub 根目录新增 `.mcp.json`（project 作用域，`figma` → `https://mcp.figma.com/mcp`，不含凭据），`claude mcp list` 显示待批准。新加的 MCP 要重启会话才能加载，还要用户在浏览器完成 Figma OAuth 授权，所以本轮看不到设计稿，五个页面都没动。现有 tabbar 只有首页和我的两项，「内容」「商城」只出现在设计稿里，改版时不做即可。
+- 澄清（用户）：「3 个尺寸」指三种屏幕尺寸各一张，第三种没说明（文档里 WiFi 版只出现 10.1 寸和 13.3 寸）。因此按大、中、小三档处理，按 `sizeModel` 落档，不写死第三种尺寸。
+- album-miniapp main-ui/`79bff2b`（已推送）：14 个图标按图形改名为 `icon-*.jpg`，并用 `git mv` 移入 assets/images，保持 JPG 白底。三张 WiFi 设备图 `home-device-wifi-large|medium|small-thumb.png` 从线稿正面视图画出：166×166，沿用现有设备图的底纹和橙色渐变，线宽一致，相框高分别为 114、98、82px。没有 PIL，用纯 Python 栅格化。`device-thumb.thumbOf` 先认 WiFi 版（versionType 2、isWifi 或搜索结果 commType WIFI），≥12 寸用大图，≥9 寸用中图，其余用小图，没配尺寸用大图。搜索页 WiFi 行查到尺寸后换档；接受分享页由写死的蓝牙默认图改为 WiFi 大图。tests/device-thumb 新增 ⑤，r-wifi 断言改口径并注明原因。docs/changes 新增一篇，docs/README、AI_CONTEXT 已同步。
+- 验证：借用只读的 Node v22 跑全量 105/111。5 个既有失败与 main 原样副本一致；`unused-assets` 报红是预期的，因为 14 个图标还没有页面引用，改版用上后恢复。`node --check`、`git diff --check`、信息隔离 grep 都通过。没有在开发者工具或真机上看效果。
+- 待用户：①在 Hub 目录重启 Claude Code（`claude -c` 可以接着本对话），批准项目 MCP `figma`，再用 `/mcp` → figma → Authenticate 在浏览器完成授权，然后继续五个页面的改版；②第三种 WiFi 屏幕尺寸是多少（目前 9 寸以下都用小图）；③图标是否要转透明 PNG，看设计稿底色再定。
+
+---
+
 ## 2026-12-18 ssh｜花盆APP：安卓设备列表在线 / 离线是否完全按涂鸦（只查不改）
 
 - 问题（用户）：根据文档检查安卓端设备列表是否完全按涂鸦给的状态显示、更新在线离线，App 有没有自己缓存或改状态。
