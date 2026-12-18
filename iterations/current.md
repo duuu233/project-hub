@@ -1,3 +1,23 @@
+## 2026-12-18 ssh｜相册小程序：设备图换新版风格（main-ui）
+
+- 需求（用户）：① 589 和 EF-370 直接用 `assets/images/icon-device.jpg`；② EC-370、EB-169 用之前的线稿图，参照新图标生成新风格；③ WiFi 线稿图同样参照新图标生成新风格。
+- 同步：Hub main 已是最新（1235b36）。photo-album main-ui 已是最新（4f3bde8）。
+- 判断：
+  - 用 figma-hub 取到设计稿里 icon-device 的原图：#FF5D00 纯橙线稿，透明底，在页面上按 59% 不透明度显示。「新风格」据此定为：只有线稿，不垫桃色底块，线宽和圆角与 icon-device 一致，59% 不透明度写进 alpha。
+  - 「589」按 EF6-589 理解。它和 EF6-370 本来就落在默认图上，所以直接把默认图改为 icon-device.jpg（也覆盖认不出的机型）。
+- album-miniapp main-ui/`5048fe5`（已推送）：
+  - EC-370（拱形顶、挂孔、竖屏）、EB-169（水滴形、挂孔、圆屏）、WiFi 大 / 中 / 小（相框加斜接线，比例 1 / 0.86 / 0.72）用 192px 透明 PNG 重画，文件名不变。
+  - `DEFAULT_THUMB` 和七处模板兜底改为 icon-device.jpg，删除 home-device-thumb.png。
+  - icon-device 是白底 JPG，在搜索选中行（浅桃色）和命名弹窗上会露白块，所以七处设备图样式加了 `mix-blend-mode: multiply`。
+  - 新增生成脚本 `tools/device-thumbs/gen_device_thumbs.py`（纯标准库，可复现）和变更记录，docs/README、AI_CONTEXT、上午那篇素材记录已同步。
+- 验证：
+  - device-thumb 用例新增 ⑥：重画的五张图在屏幕或开口正中透明，线色 #FF5D00，alpha 为 59%。share-card、home-entries 的默认图路径已同步。
+  - 全量 106/111，5 个既有失败不变。重新生成的图与提交的图逐字节一致。WXML / WXSS 配平和 `git diff --check` 都通过。
+  - 没有在开发者工具或真机上看效果。
+- 待用户：icon-device.jpg 只有 56×51 像素，首页设备卡按 64pt 显示约放大 3 倍，会比重画的图虚。需要的话可以按同一造型用脚本重画一张高清透明 PNG。
+
+---
+
 ## 2026-12-18 ssh｜相册小程序：首页间距调整、重构页面背景统一（main-ui）
 
 - 需求（用户）：首页整体偏上；指示条 `.carousel-dots` 应在上下间距之间居中；宫格 `.entry-grid` 离底栏太远，整体下移一点。中途补充：刚重构的其余页面背景都按首页背景替换。按「我的、我的设备、蓝牙 / WiFi 详情、AI 创作」五页理解，没有扩展到其他页面。
