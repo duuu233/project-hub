@@ -1,3 +1,25 @@
+## 2026-12-18 ssh｜相册小程序：新版 UI 五个主页面改版（main-ui）
+
+- 需求：接上一条。用户已配置 Figma MCP，要求按设计稿改首页、我的、设备详情、我的设备、AI 创作五页；首页底栏不要「内容」「商城」，其他页面不变。用户中途补充：首页「上传照片」点开后弹出与「继续投屏」「选择投屏方式」相同的弹层，只放拍照、相册、官方图库三项。原先打算用系统 ActionSheet，收到补充后已改用这个弹层。
+- 同步：Hub main 已是最新（a98c4da）。photo-album main-ui 已是最新（79bff2b），origin 为 GitHub，本机没有 `.codegraph/`。
+- Figma：本会话里 `figma` 服务器因本机没有 npx 连不上，`figma-hub`（get_figma_data / download_figma_images）可以用。用它拉了五页结构和截图，并导出底色飘带、卡片圆角与投影等参数。设计稿里名为「图层 1237」的图片是 iOS 状态栏截图，没有用。设计稿里的位图是 1 倍图，星宝改用 AI 分包里 320px 的原图，缩到 240px 后放进主包，约 50KB。下载内容放在 `.codex-tmp/figma/`，结束前已删除。
+- 判断：设计稿把星宝画在微信胶囊所在区域，实际放到导航栏下面。设计稿用的是旧文案（固件升级、清空设备、最大照片数量），保留现行的版本升级、一键清空、照片存储。首页设备卡上的类型尺寸标签设计稿里没有，按已定口径保留。「共 N 台设备」挪到加号同一行。WiFi 详情结构与测试耦合较深，只在页面范围内把 glass-panel 改成新版白卡。
+- album-miniapp main-ui/`72eb1ad`（已推送）：
+  - 新增共用样式 `styles/new-ui.wxss`：`.nui-bg` 是 #F7FBFF 底色加飘带 SVG，`.nui-card` 是白卡，`.nui-section-title` 是橙条标题。
+  - `page-nav` 增加 `theme="nui"` 圆形返回键和 `left-image`。底栏改用线性图标。
+  - 首页：标语和星宝、左图右文设备卡、2×2 宫格；「上传照片」使用 MEDIA_SHEET 弹层，锁为 projection / pick。删除头像、「+」和「我的上传」卡，以及 OSS 背景门控。
+  - 我的、我的设备、两页设备详情、AI 页按设计稿换皮。蓝牙详情的连接状态并回设备卡，「投屏 | 断开」合成一张卡，删除改为红字。
+  - 删除不再使用的 home-icon01~04/06/11~16、tabbar 旧图标、home-bg-placeholder、mine-header-bg01、mine-icon-token。9 张未用的新版图标由素材变更记录认领后暂时保留。
+  - 新增 docs/changes 一篇，docs/README 和 AI_CONTEXT 已同步。
+- 验证：
+  - 用借来的只读 Node v22 跑全量，结果 106/111。未通过的 5 个与改动前 HEAD 原样副本报错一致；其中 tap-guard 和 wifi-tf-local-mode 跳过既有失败那一条后，其余断言全部通过。
+  - 有意改口径的 6 个用例已把断言挪到新写法，并注明原因。`unused-assets` 由红转绿。
+  - WXML 标签配平、WXSS 花括号、`node --check`、`git diff --check`、信息隔离 grep 都通过。
+  - 没有在开发者工具或真机上看效果。
+- 待用户：①在开发者工具或真机上看五页效果，重点看星宝位置、设备卡在不同屏宽下的表现、白底 JPG 图标经 multiply 后是否还有白边、SVG 飘带渐变是否正常显示。②确认设计稿中的旧文案是否需要改回。③Hub 的 `.mcp.json` 有一处未提交改动，是用户改成了空配置，本轮没有动它。
+
+---
+
 ## 2026-12-18 ssh｜相册小程序：新建 main-ui，新版 UI 素材入库与 WiFi 版设备图；Figma MCP 待授权（main-ui）
 
 - 需求（用户）：首页、我的、设备详情、我的设备列表、AI 创作五个主页面按 Figma 设计稿重构 UI，从 main 新建 main-ui 分支；配置 Figma MCP。首页底部 tabbar 不要设计稿里「内容」「商城」两个图标和入口；其他页面不变。`docs/相册新版UI/图标` 下的图标改名后放进 `assets/images`。按 `13寸框正面与立体线稿.pdf` 用现有风格做 WiFi 设备图标，三个尺寸各一张。

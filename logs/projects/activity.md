@@ -2,6 +2,10 @@
 
 本文件作为 Project Hub 统筹全局项目的变更看板，记录每次通过 Hub 对各子项目执行的修改流水，以及涉及的分支、环境与交付状态。
 
+## 2026-12-18｜album-miniapp｜ssh｜main-ui｜新版 UI 五个主页面改版
+
+- `72eb1ad` 已推送。按 Figma 设计稿完成首页、我的、我的设备、蓝牙和 WiFi 设备详情、AI 创作的换皮，共用样式放在 `styles/new-ui.wxss`。底栏仍为首页、我的两项。首页宫格改为 2×2，「上传照片」弹出拍照 / 相册 / 官方图库。全量 106/111，5 个既有失败与基线一致，未在开发者工具或真机查看。
+
 ## 2026-12-18｜album-miniapp｜ssh｜main-ui｜新建 main-ui，新版 UI 素材与 WiFi 版设备图
 
 - 从 main/dc60f81 新建 main-ui 并推送新建远端分支。`79bff2b` 已推送：14 个新版图标改名移入 assets/images；按 13 寸线稿画 WiFi 版设备图大、中、小三张，设备图按 sizeModel 取档。全量 105/111，5 个既有失败，`unused-assets` 等页面引用图标后恢复，未真机。五个页面改版等 Figma MCP 授权后再做。
