@@ -1,3 +1,13 @@
+## 2026-12-18 ssh｜花盆APP：安卓设备列表在线 / 离线是否完全按涂鸦（只查不改）
+
+- 问题（用户）：根据文档检查安卓端设备列表是否完全按涂鸦给的状态显示、更新在线离线，App 有没有自己缓存或改状态。
+- 同步：Hub main（ba79252）、flowerpot main（a2a76a5）已最新，origin GitHub；本机无 `.codegraph/`，按源码检索。
+- 结论：与 `history/other/DEVICE_ONLINE_STATUS.md` 一致，在线值只来自涂鸦 SDK 三路——清单 `getHomeDetail` → `DeviceBean.getIsOnline()`、`IDevListener.onStatusChanged`、前台每 3 秒读 SDK `getDeviceBean(id).getIsOnline()`（回前台立即读一次并重拉清单）。`onNetworkStatusChanged` 被忽略；DP 上报不合成在线；`requestWifiSignal` 状态层无调用；蓝牙连接、手机断网（`deviceLoadOffline`）、命令成败都不改 online；设备列表不落盘，只在内存，退出登录清空。全 Dart 唯一 `copyWith(online:)` 是 3 秒轮询写回 SDK 值。
+- App 侧仅有的处理（不是自判在线）：① 内存保留最近一次 SDK 值，SDK 读不到 / 无 bean 时不改成离线；② 同时到达时较新的 SDK 事件优先，迟到的旧查询丢弃；③ 原生没给 online 时 Dart 默认 false（`boolean(raw['online'], false)`）；④ 割草机胶囊在 SDK 在线时按 DP113 关机标记显示「已关机」，离线仍优先「离线」——该标记 App 内存保持，靠 DP113=false 或离线后再上线清除。
+- 未改代码；未运行测试、未真机。
+
+---
+
 ## 2026-12-17 ssh｜供金：货柜列表结清日期取 actualRepayDate（dev）
 
 - 需求（用户）：货柜管理列表 `actualRepayDate` 也是结清时显示在结清日期列中。
