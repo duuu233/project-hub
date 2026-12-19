@@ -1,3 +1,22 @@
+## 2026-12-19 ssh｜相册小程序：全站背景与返回键统一、操作指南序号、我的设备先排序再渲染（main-ui）
+
+- 需求（用户，本次先改小程序）：① 所有页面背景统一；② 返回图标换新图标；③ 操作指南（帮助列表）行距拉高，问号改为样式画的橙色 ①②③④；④ 我的设备列表进页先按原顺序显示、再跳成新排序，页面会闪，要拿到数据先排序再渲染。
+- 同步：Hub main 已是最新（9b82dd2），photo-album main-ui 已是最新（31ee88f）。
+- 原因（④）：`loadDevices` 拿到列表就渲染，此时 WiFi 状态还没查到，WiFi 版都按「不在线」排在最后；每台状态回来再各自重排。
+- album-miniapp main-ui/`cb5a12e`（已推送）：
+  - ① 首页背景提成全局变量 `--nui-page-bg`，飘带以 base64 写在 styles/new-ui.wxss，源 SVG 移到 tools/page-bg，tools 加入 packOptions.ignore 不打包。31 页使用 `.nui-bg` 固定层（25 页由 `.mock-bg` 加 OSS 图片改来）；设置类、星币、官方图库、调试台、登录页的根容器改用这个变量。OSS 浅蓝墙面全站退役，删除 `.mock-bg` 规则和首页飘带 SVG，回滚地址留在注释里。
+  - ② page-nav 返回键全站改为新版圆钮，删除 ai-back-button.png。
+  - ③ 操作指南改为 CSS 橙色圈号（支持超过 20 条），行高从 78rpx 调到 96rpx，删除 why-icon01.png。
+  - ④ 新增 `prefetchWifiStatus`：并发查询，最多等 3 秒，排好序后一次渲染；超时的设备渲染后补查，与 refreshWifiStatus 共用序号。
+  - 新增变更记录，docs/README 和 AI_CONTEXT 已同步。
+- 验证：
+  - device-list-wifi-group 新增「不闪」用例，已确认它在旧代码上会失败。模拟环境的 setTimeout 改为「记录不执行」，两处「查询不回来」的用例改为手动触发超时。wifi-slideshow-on 和 home-entries 已挪断言，home-entries 现在检查全部注册页面都用统一背景。
+  - 全量 106/111，5 个既有失败不变。另外逐个对比了改动前后每个用例的输出行数，没有静默卡住的。中途发现：用例卡住时 node 会以 0 退出、只看退出码会被当成通过，第 ④ 项第一版就因此漏过一次，已修正。
+  - WXML / WXSS 结构检查 46 个文件通过，base64 能正确解码，`git diff --check` 通过。没有在开发者工具或真机上看效果。
+- 待办：APP 端同样四项，用户说先改小程序，APP 等用户安排。
+
+---
+
 ## 2026-12-18 ssh｜相册小程序：首页标志下移，不再与胶囊同行（main-ui）
 
 - 需求（用户）：首页顶部 BoltStar 标志往下移，不要和微信小程序胶囊对齐，整体下移。
