@@ -65,6 +65,8 @@
 
 列字段脚本 `scripts/add-qianrong-menu-columns.mjs` 加了 7 个库存列表（stock-plan-in、stock-in、stock-plan-out、stock-out、stock-pickup、stock-ledger、stock-pledge-ledger，共 169 个字段）：页面展示的列按页面顺序、标题配可见；页面要读的 id、assetId（计划单查实际单）、stockInPlanId / stockOutPlanId（对上计划单）配可见的辅助字段；其余按接口文档配不可见。测试 menu-columns-script 同步（声明 19 个列表、接口文档字段、模拟后端加库存菜单与解质押台账 POST 列表、新增「显示列与页面一致」用例），36/36 通过。
 
+**口径（用户 2026-12-21 明确）：动态列字段由后端用脚本写入，前端不负责写，只维护映射关系（页面列的 field / 标题 + 上表与脚本里的字段声明）和页面代码。**
+
 对 dev dry-run（`--only` 上面 7 个 key）：7 个菜单都找到，计划新增 169 个字段，无报警。**用户决定先不写**，没有执行 `--execute`。需要时：设置 QR_TOKEN 后执行
 `node scripts/add-qianrong-menu-columns.mjs --execute --only stock-plan-in,stock-in,stock-plan-out,stock-out,stock-pickup,stock-ledger,stock-pledge-ledger`，或在菜单管理逐个配。
 
