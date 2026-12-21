@@ -1,5 +1,7 @@
 # qianrong 库存管理（O03，静态页面）与 dev 菜单（2026-12-16 ssh dev/1032abd）
 
+> 2026-12-21 dev/2338c60 起各页已改调接口、静态数据删除，见 [qianrong-stock-manage-integration.md](qianrong-stock-manage-integration.md)；下文「页面（静态数据）」一节只作历史。
+
 用户：V0.91 漏了 `V68 乾融-O03-库存管理-原型.html`，按它在 dev 新增菜单（同日临时 token，只在 dev 有效，未写入文件）。现有系统没有库存管理，按「没有的就新增」+「接口未开发的页面先用静态数据，对接时再删」处理：新增页面 + 菜单。dev Swagger 没有出入库 / 台账接口。
 
 ## 原型页面 → 菜单

@@ -1,0 +1,54 @@
+# qianrong 库存管理对接接口（2026-12-21 ssh dev/2338c60）
+
+用户：解质押台账分页列表对接；计划入库、计划出库、实际入库、实际出库、提货、出入库台账后端已写完，在 dev 接口文档「业务管理」分组里找对应接口联调。12-16 的静态页面（[qianrong-stock-manage-static.md](qianrong-stock-manage-static.md)）全部改为调接口，`static-data.js`、`static-list.js`、`form-rules.js` 已删。
+
+## 接口对照（dev swagger「业务管理」分组，2026-12-21 只读拉取）
+
+| 页面 | 接口 |
+| --- | --- |
+| 计划入库列表 / 新增 | GET `/stock/inPlan/list`（keyword、inboundType、warehouseId、assetId）；POST `/stock/inPlan/add`；GET `/stock/inPlan/detail/{id}`（新增实际入库时带出） |
+| 实际入库列表 / 新增 / 详情 | GET `/stock/in/list`；POST `/stock/in/add`；GET `/stock/in/detail/{id}` |
+| 计划出库列表 / 新增 | GET `/stock/outPlan/list`（keyword、outboundStatus、outboundType）；POST `/stock/outPlan/add`；GET `/stock/outPlan/detail/{id}` |
+| 实际出库列表 / 新增 / 详情 | GET `/stock/out/list`；POST `/stock/out/add`；GET `/stock/out/detail/{id}`；GET `/stock/out/availableSku/{stockOutPlanId}` |
+| H5提货列表 / 详情 | GET `/stock/pickup/list`（keyword、pickupStatus）；GET `/stock/pickup/detail/{id}`（`/stock/pickup/add`、`/available` 是 H5 用的，PC 未接） |
+| 出入库台账 | GET `/stock/inoutLedger/list`（keyword、projectCode、orgId、assetId）；GET `/stock/inoutLedger/detail/list?ledgerId=`（批次 / 库位明细） |
+| 解质押台账 | POST `/ledger/pledgeRelease/list`（body：financeOrgName、assetBizNo、keyword；menuPerm 放 query，同质押管理） |
+
+封装在 `api/stock/index.js`；列表共用 `views/stock-manage/list.js`（`stockGridOptions` + `useStockList`），取值 / 明细 / 提交参数在 `model.js`（纯函数，测试直接引用）。
+
+## 口径与取舍（接口是上限）
+
+- **列表走列字段配置**：去掉 `policyColumns / responseColumns: false`，`whenListColumnsReady` + `withMenuPerm`，同其他已对接列表。新菜单（2595–2616）的列表占位还没配列字段时，strict 模式下页面只剩序号和操作列——需要在菜单管理给 7 个列表占位配列字段，字段编码见下表。
+- **查询条件**：接口没有单号 / 企业名称 / 资产编号这类具体字段，统一改为「关键字」传 `keyword`（实际匹配哪些字段由后端决定，待联调确认）；保留接口支持的下拉：计划入库 / 实际入库按入库类型，计划出库按出库状态，实际出库按出库类型，H5 提货按提货状态，出入库台账按产业项目（字典 industry_project）。计划入库列表原来的「计划入库状态」筛选接口不支持，去掉。解质押台账两个输入框正好对应 financeOrgName、assetBizNo。
+- **枚举**：入库类型 0 采购入库 / 1 移库入库；出库类型接口注释写「0采购，1移库」，按原型显示 0 正常出库 / 1 移库出库；计划入库 / 计划出库 / 提货状态 0 待（未）、1 已。没有后端字典，写在 model.js。
+- **日期**：表单日期选择器 `value-format="x"`，计划入库日期、实际入库日期、实际出库日期按毫秒时间戳提交（本模块日期口径）；列表 / 详情的「XX日期」只显示年月日。
+- **查看实际单**：计划单列表没有实际单 id，点击时按同一资产（assetId）查实际入库 / 出库列表，用 stockInPlanId / stockOutPlanId 对上再进详情；对不上提示未找到。
+- **新增计划入库**：乾链资产流水号按 sourceSysNo 远程搜资产（手工资产没有乾链流水号时显示乾融资产流水号），选中后调资产详情带出项目、资产编号、企业、核心企业和明细；明细数量默认「资产数量 − 累计计划入库数量」并以此为上限；货主用 OrgSelect（核心企业 + 融资企业）；监管仓库取启用的监管仓（status=0），监管方随仓带出。必填：入库类型、计划入库日期、资产、货主。
+- **新增实际入库**：计划入库单下拉按 keyword 远程搜，列表接口不能按入库状态查，前端只留 inboundStatus=0 的；DTO 只有计划单 id、实际入库日期、明细（assetDetailId + 数量）、附件，所以入库类型、货主、监管仓等随计划单只读带出，原型的批次号 / 库位补录接口不收，去掉。
+- **新增计划出库**：H5 提货单按 pickupStatus=0 查；DTO 只有提货单 id、出库类型、附件；明细只读。提货单是否已生成过计划出库单接口不返回，由后端校验。
+- **新增实际出库**：选 outboundStatus=0 的计划出库单，同时取计划详情和 availableSku：availableSku 只给计划出库明细 id，按它对回计划明细上的 assetDetailId；数量默认计划出库数量、上限为 SKU 入库可用数量；批次 / 库位只展示可出批次（系统按批次创建时间拆分）。原型的出库类型可选、出库人必填 DTO 不收，出库类型改为随计划单只读，出库人去掉。
+- **出入库台账**：列表按 SKU 汇总，没有仓库 / 库位 / 批次，加「明细」弹窗调台账明细分页（批次、库位、已入库、入库可用、出库在途、已出库）。明细按钮没有单独权限。
+- **原型有、接口没有而去掉的**：乾链推送时间（实际入库 / 出库新增与详情）、H5 提货列表与详情的关联计划出库单号、计划出库新增的货主与监管方、实际出库的出库人。
+- 附件 fileInfoList 只传 fileName / fileSuffix / fileUrl（fileType / sourceType 接口没说明取值，不传）。
+
+## 列字段编码（给列表占位配列字段用）
+
+| 列表占位 | 字段 |
+| --- | --- |
+| 计划入库单列表 stock:planIn:list | orderNo、orgName、coreOrgName、projectName、assetBizNo、inboundType、ownerName、inboundOperator、warehouseName、regulatorOrgName、inboundStatus、plannedInDate |
+| 实际入库单列表 stock:stockIn:list | orderNo、orgName、coreOrgName、projectName、stockInPlanOrderNo、assetBizNo、inboundType、ownerName、inboundOperator、warehouseName、regulatorOrgName、actualInDate |
+| 计划出库单列表 stock:planOut:list | orderNo、orgName、coreOrgName、projectName、assetBizNo、stockPickupOrderNo、outboundType、warehouseName、outboundStatus、plannedOutDate |
+| 实际出库单列表 stock:stockOut:list | orderNo、orgName、coreOrgName、projectName、stockOutPlanOrderNo、assetBizNo、outboundType、warehouseName、actualOutDate |
+| H5提货申请列表 stock:h5Pickup:list | orderNo、orgName、projectName、assetBizNo、coreOrgName、warehouseName、plannedOutDate、createTime、pickupStatus |
+| 出入库台账列表 stock:ledger:list | orgName、assetBizNo、projectName、skuCode、skuName、unit、assetTotalQuantity、stockQuantity、notStockQuantity、availableStockQuantity、transitOutQuantity、outQuantity |
+| 解质押台账列表 stock:pledgeLedger:list | financeOrgName、assetBizNo、skuCode、skuName、unit、quantityAssetTotal、quantityPledge、quantityRelease、quantityDetention、quantityAvailableRelease |
+
+## 待联调
+
+- 无登录凭据，未调用任何业务接口，字段取值、keyword 匹配范围、权限（后端校验的权限字符是否就是前端拟定的 stock:*）都没核对。
+- 7 个列表占位的列字段配置；出库类型 0 的叫法（正常出库 / 采购出库）。
+- 新增实际入库的计划单下拉每次取 50 条再滤待入库，待入库单多时可能搜不全，需要的话请后端给列表加 inboundStatus 查询。
+
+## 验证
+
+`tests/stock-manage.test.mjs` 改写为 13 项（菜单声明、接口地址与方法、查询参数、枚举与日期、计划入库余量、实际出库 SKU 对回资产明细、明细校验、提交参数、详情取值、合计、列表走接口、新增 / 详情调接口、按钮权限都已声明），全过。借用 Node v22 全量 452 项 426 通过，26 项失败与改动前（446 项 420 通过）逐条相同，原静态数据的 5 条用例随文件删除。17 个 vue 文件模板标签配平、script 语法 `node --check` 通过，`git diff --check` 通过。无 node_modules，未构建、未在浏览器看页面。

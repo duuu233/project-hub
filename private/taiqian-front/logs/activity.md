@@ -1,5 +1,9 @@
 # 泰乾超级实施记录
 
+## 2026-12-21 ssh｜库存管理对接接口（dev）
+
+用户：解质押台账分页列表对接；计划入库、出库、实际入库、出库、提货、出入库台账后端已写完，在 dev 接口文档「业务管理」里找对应接口联调。dev 干净，pull 快进到 e551b2e。只读拉 dev swagger「业务管理」分组，7 个模块共 20 个接口（PC 用 18 个，提货新增 / 可提货查询是 H5 用的）与现有 14 个页面一一对上。新增 api/stock、list.js、model.js，7 个列表改调接口（列字段配置 + menuPerm，查询改 keyword + 接口支持的下拉），4 个新增页改为真实下拉与提交（日期时间戳），3 个详情按 id 取数，出入库台账加批次库位明细弹窗；删静态数据。dev/2338c60 提交，再 pull 已最新后 push。stock-manage 13/13；借用 Node v22 全量 426/452，26 项失败与改动前相同；未构建、未看浏览器、无凭据未调接口。7 个列表占位待配列字段。详见 docs/qianrong-stock-manage-integration.md。
+
 ## 2026-12-17 ssh｜S11 / C01 / C02 按接口对接（dev）
 
 用户：产业配置（金融场景优化、H5配置参数、新增时关联核心企业）、项目制金融方案核心企业随产业项目带出、银行与政策场景组件金融场景下拉，dev 已有接口，按原型对接。dev 干净已最新（1032abd）。只读拉 dev swagger 核对：产业配置字段与上一轮拟定的不同（financeSceneList / groupsList / h5Url / is 前缀开关），场景项没有「是否泰乾做数字监管」只有监管方，问用户后按接口改监管方下拉；批复 options 带 financeSceneList。dev/7b88298 提交，再 pull 已最新后 push。借用 Node v22 全量 332/355，失败 23 项与改动前相同；未构建、未看浏览器、未调接口。详见 docs/qianrong-v091-prototype-updates.md 末节。

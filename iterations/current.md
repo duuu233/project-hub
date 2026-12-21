@@ -1,3 +1,15 @@
+## 2026-12-21 ssh｜泰乾超级-qianrong：库存管理对接接口（dev）
+
+- 需求（用户）：乾融解质押台账分页列表（业务管理 / 解质押台账管理 pageListUsingPOST）对接；计划入库、出库、实际入库、出库、提货、出入库台账后端已写完，在 dev 接口文档「业务管理」里找到对应接口联调。
+- 识别：「乾融」按以往记录即 taiqian-front 的 qianrong 子应用（项目名非精确匹配，沿用历史口径），开发分支 dev。
+- 同步：Hub main 已最新（27c0b9a）；tq-plus 在 dev、干净，origin GitHub，pull 快进 7b88298 之后到 e551b2e（同事自动同步与合并）。本机无 CodeGraph CLI，未用。
+- 接口：只读拉 dev swagger「业务管理」分组（快照放 .codex-tmp，用后已删）。7 个模块 20 个接口与 12-16 建的 14 个静态页面一一对上（PC 用 18 个，提货新增 / 可提货查询是 H5 的）。
+- taiqian-front dev/`2338c60`（已推送）：新增 api/stock、stock-manage/list.js、model.js；7 个列表改调接口（列字段配置 + menuPerm，查询改 keyword + 接口支持的类型 / 状态下拉），4 个新增页改真实下拉与提交（日期时间戳），3 个详情按 id 取数，出入库台账加批次库位明细弹窗；删 static-data / static-list / form-rules。原型有、DTO 没有的字段（批次库位补录、出库人、乾链推送时间、关联计划出库单号等）去掉；计划单「查看实际单」按资产查实际单再按计划单 id 对上。
+- 验证：stock-manage 改写为 13 项全过；借用 Node v22 全量 452 项 426 通过，26 项失败与改动前逐条相同（原静态数据 5 条用例随文件删除）。17 个 vue 模板配平、script `node --check`、`git diff --check`、信息隔离 grep 通过。无 node_modules 未构建；无登录凭据，未调用任何业务接口、未看浏览器。
+- 待用户：浏览器联调；7 个列表占位（stock:*:list）要在菜单管理配列字段，否则只显示序号和操作列，字段编码写在私人文档 qianrong-stock-manage-integration.md；keyword 实际匹配哪些字段、后端校验的权限字符是否为 stock:*、出库类型 0 叫「正常出库」还是「采购出库」待后端确认。
+
+---
+
 ## 2026-12-21 ssh｜供金：库存管理四个列表货柜号固定在左、排第一列（dev）
 
 - 需求（用户）：在 dev 开发提交；库存管理下计划入库、实际入库、计划出库、实际出库列表的货柜号固定在左边，排在序号后面第一列。
