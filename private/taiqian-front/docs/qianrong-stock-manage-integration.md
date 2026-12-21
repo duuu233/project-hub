@@ -52,3 +52,20 @@
 ## 验证
 
 `tests/stock-manage.test.mjs` 改写为 13 项（菜单声明、接口地址与方法、查询参数、枚举与日期、计划入库余量、实际出库 SKU 对回资产明细、明细校验、提交参数、详情取值、合计、列表走接口、新增 / 详情调接口、按钮权限都已声明），全过。借用 Node v22 全量 452 项 426 通过，26 项失败与改动前（446 项 420 通过）逐条相同，原静态数据的 5 条用例随文件删除。17 个 vue 文件模板标签配平、script 语法 `node --check` 通过，`git diff --check` 通过。无 node_modules，未构建、未在浏览器看页面。
+
+## 2026-12-21 补充：dev 只读联调 + 列字段脚本（dev/07c0911）
+
+用户给了 dev 登录凭据（只在当次命令的环境变量里用，未落盘）。只发查询请求，没调任何新增接口：
+
+- 账号是 admin（全部权限），后端校验的权限字符无法从这个账号看出来。
+- 6 个库存列表（计划 / 实际入库、计划 / 实际出库、提货、出入库台账）dev 上都是 0 条，详情、可出 SKU、台账明细没有数据可核；带不带 menuPerm 都是 200。
+- 解质押台账 3 条：financeOrgName 返回空串、部分行 unit 为 null；按 financeOrgName / assetBizNo 筛选生效，**keyword 不生效**（随便传也返回全部，页面本来就没用它）。id 等长整型以字符串返回，页面都按字符串比较，不受影响。
+- 资产详情返回 industryProject / assetBizNo / financingOrgName / coreOrgName / sourceSysNo 和 items（id、quantity、totalPlannedInQuantity 齐全）；资产列表 sourceSysNo 是模糊匹配；启用的监管仓 1 个。新增计划入库要用的数据都对得上。
+- 7 个列表占位菜单都在（2598 / 2602 / 2605 / 2609 / 2612 / 2614 / 2616，isList=1），policyColumns 全部返回 0 个字段——现在打开页面只有序号和操作列。
+
+列字段脚本 `scripts/add-qianrong-menu-columns.mjs` 加了 7 个库存列表（stock-plan-in、stock-in、stock-plan-out、stock-out、stock-pickup、stock-ledger、stock-pledge-ledger，共 169 个字段）：页面展示的列按页面顺序、标题配可见；页面要读的 id、assetId（计划单查实际单）、stockInPlanId / stockOutPlanId（对上计划单）配可见的辅助字段；其余按接口文档配不可见。测试 menu-columns-script 同步（声明 19 个列表、接口文档字段、模拟后端加库存菜单与解质押台账 POST 列表、新增「显示列与页面一致」用例），36/36 通过。
+
+对 dev dry-run（`--only` 上面 7 个 key）：7 个菜单都找到，计划新增 169 个字段，无报警。**用户决定先不写**，没有执行 `--execute`。需要时：设置 QR_TOKEN 后执行
+`node scripts/add-qianrong-menu-columns.mjs --execute --only stock-plan-in,stock-in,stock-plan-out,stock-out,stock-pickup,stock-ledger,stock-pledge-ledger`，或在菜单管理逐个配。
+
+验证：全量 453 项 427 通过，26 项失败与改动前相同。

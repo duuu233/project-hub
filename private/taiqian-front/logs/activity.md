@@ -1,5 +1,9 @@
 # 泰乾超级实施记录
 
+## 2026-12-21 ssh｜库存管理 dev 只读联调 + 列字段脚本（dev）
+
+用户给了 dev 登录凭据（只在当次命令环境变量里用，未落盘）。只读调用：6 个库存列表 dev 上都没有数据；解质押台账 3 条，keyword 不生效，按企业 / 资产编号筛选正常；资产详情、监管仓下拉的数据和新增页对得上；7 个列表占位的 policyColumns 都是空的，页面只会剩序号和操作列。把 7 个库存列表加进 add-qianrong-menu-columns.mjs（169 个字段）并补测试，dev/07c0911 提交，再 pull 已最新后 push。对 dev dry-run 通过；问用户是否写入，用户决定先不写，未执行。menu-columns-script 36/36，全量 427/453，26 项失败与改动前相同。详见 docs/qianrong-stock-manage-integration.md 末节。
+
 ## 2026-12-21 ssh｜库存管理对接接口（dev）
 
 用户：解质押台账分页列表对接；计划入库、出库、实际入库、出库、提货、出入库台账后端已写完，在 dev 接口文档「业务管理」里找对应接口联调。dev 干净，pull 快进到 e551b2e。只读拉 dev swagger「业务管理」分组，7 个模块共 20 个接口（PC 用 18 个，提货新增 / 可提货查询是 H5 用的）与现有 14 个页面一一对上。新增 api/stock、list.js、model.js，7 个列表改调接口（列字段配置 + menuPerm，查询改 keyword + 接口支持的下拉），4 个新增页改为真实下拉与提交（日期时间戳），3 个详情按 id 取数，出入库台账加批次库位明细弹窗；删静态数据。dev/2338c60 提交，再 pull 已最新后 push。stock-manage 13/13；借用 Node v22 全量 426/452，26 项失败与改动前相同；未构建、未看浏览器、无凭据未调接口。7 个列表占位待配列字段。详见 docs/qianrong-stock-manage-integration.md。

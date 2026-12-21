@@ -1,6 +1,6 @@
 # 泰乾超级维护文档
 
-- [qianrong-stock-manage-integration.md](qianrong-stock-manage-integration.md)：2026-12-21 ssh dev/2338c60 库存管理 7 个列表、4 个新增页、3 个详情页改调「业务管理」分组接口（/stock/inPlan|in|outPlan|out|pickup|inoutLedger、/ledger/pledgeRelease/list），删静态数据；列表走列字段配置（7 个列表占位待配列字段，编码见文中）、查询改关键字、出入库台账加批次库位明细弹窗；未调接口。
+- [qianrong-stock-manage-integration.md](qianrong-stock-manage-integration.md)：2026-12-21 ssh dev/2338c60 库存管理 7 个列表、4 个新增页、3 个详情页改调「业务管理」分组接口（/stock/inPlan|in|outPlan|out|pickup|inoutLedger、/ledger/pledgeRelease/list），删静态数据；列表走列字段配置（7 个列表占位待配列字段，编码见文中）、查询改关键字、出入库台账加批次库位明细弹窗；末节：同日 dev/07c0911 dev 只读联调结果（6 个库存列表无数据、解质押台账 keyword 不生效、7 个列表占位 policyColumns 为空），列字段脚本加 7 个库存列表并 dry-run，用户决定暂不写入。
 - [qianrong-stock-manage-static.md](qianrong-stock-manage-static.md)：2026-12-16 ssh dev/1032abd 按 O03 原型新增「库存管理」静态页面（计划 / 实际入库、计划 / 实际出库、H5提货、出入库台账、解质押台账，含 4 个新增页、3 个详情页），dev 新建菜单 2595–2616；菜单脚本加 `--only`（脚本声明「监管仓」与 dev「监管仓管理」名称不一致，避免重复新建）。
 - [qianrong-v091-prototype-updates.md](qianrong-v091-prototype-updates.md)：2026-12-16 ssh dev/7919aeb 按 V0.91 原型：企业用户法人手机号、产业配置（核心企业 / 多金融场景 + 数字监管 / H5域名 / 关联用户组 / 三个开关）、项目制金融方案核心企业随产业项目带出（后端未返回时过渡手选）、银行与政策部分还款是否恢复额度与金融场景下拉；产业配置新字段待后端。
 - [qianrong-h5-menus.md](qianrong-h5-menus.md)末节：2026-12-16 ssh dev 新增 H5 菜单 2590–2594（企业信息补充、准入管理 / 详情、授信管理 / 详情），资产详情权限声明对齐服务端 asset:info:detail:H5。

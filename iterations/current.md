@@ -7,6 +7,7 @@
 - taiqian-front dev/`2338c60`（已推送）：新增 api/stock、stock-manage/list.js、model.js；7 个列表改调接口（列字段配置 + menuPerm，查询改 keyword + 接口支持的类型 / 状态下拉），4 个新增页改真实下拉与提交（日期时间戳），3 个详情按 id 取数，出入库台账加批次库位明细弹窗；删 static-data / static-list / form-rules。原型有、DTO 没有的字段（批次库位补录、出库人、乾链推送时间、关联计划出库单号等）去掉；计划单「查看实际单」按资产查实际单再按计划单 id 对上。
 - 验证：stock-manage 改写为 13 项全过；借用 Node v22 全量 452 项 426 通过，26 项失败与改动前逐条相同（原静态数据 5 条用例随文件删除）。17 个 vue 模板配平、script `node --check`、`git diff --check`、信息隔离 grep 通过。无 node_modules 未构建；无登录凭据，未调用任何业务接口、未看浏览器。
 - 待用户：浏览器联调；7 个列表占位（stock:*:list）要在菜单管理配列字段，否则只显示序号和操作列，字段编码写在私人文档 qianrong-stock-manage-integration.md；keyword 实际匹配哪些字段、后端校验的权限字符是否为 stock:*、出库类型 0 叫「正常出库」还是「采购出库」待后端确认。
+- 追加（用户给了 dev 登录凭据，只在当次命令环境变量里用，未写入任何文件）：只读联调——6 个库存列表 dev 上都没有数据；解质押台账 3 条，keyword 不生效（页面用的是企业 / 资产编号筛选，正常）；资产详情、监管仓下拉的数据和新增页对得上；7 个列表占位 policyColumns 全空。把 7 个库存列表加进列字段脚本 add-qianrong-menu-columns.mjs（169 个字段）并补测试，taiqian-front dev/`07c0911`（已推送）；对 dev dry-run 通过。问是否写入 dev，用户选「先不写」，未执行 --execute，dev 未做任何修改。menu-columns-script 36/36，全量 427/453，26 项失败与改动前相同。
 
 ---
 
