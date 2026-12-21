@@ -1,5 +1,10 @@
 # 泰乾超级实施记录
 
+## 2026-12-21 ssh｜库存管理「为什么看不到」核对 + 权限标识改为后端定稿（dev/7cbdc25）
+
+- 核对（admin token 只读）：dev 菜单 22 个都在、getRouters 返回、前端已部署；3 个详情是隐藏页，只能从列表行进，dev 列表无数据所以看不到；test 环境没有库存管理。后端已把权限改成 stock:inPlan / in / outPlan / out / pickup / inoutLedger，并给 6 个库存列表写了列字段（解质押台账仍空）。
+- 改动（用户确认在 dev）：5 个列表页 v-hasPermi、菜单脚本、列字段脚本与测试换成后端定稿；dry-run 0 改动。dev/7cbdc25 已推送。测试 49/49，全量失败与基线相同。详见 docs/qianrong-stock-manage-integration.md 末节。
+
 ## 2026-12-21 ssh｜库存管理 dev 只读联调 + 列字段脚本（dev）
 
 用户给了 dev 登录凭据（只在当次命令环境变量里用，未落盘）。只读调用：6 个库存列表 dev 上都没有数据；解质押台账 3 条，keyword 不生效，按企业 / 资产编号筛选正常；资产详情、监管仓下拉的数据和新增页对得上；7 个列表占位的 policyColumns 都是空的，页面只会剩序号和操作列。把 7 个库存列表加进 add-qianrong-menu-columns.mjs（169 个字段）并补测试，dev/07c0911 提交，再 pull 已最新后 push。对 dev dry-run 通过；问用户是否写入，用户决定先不写，未执行。menu-columns-script 36/36，全量 427/453，26 项失败与改动前相同。详见 docs/qianrong-stock-manage-integration.md 末节。

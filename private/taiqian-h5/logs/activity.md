@@ -1,5 +1,18 @@
 # 泰乾超级-qianrong H5 操作记录
 
+## 2026-12-21 ssh｜注册 / 企业信息补充对接接口、多企业登录自动选择、我的页文案（master/9f8e445）
+
+- 需求（用户）：① 对接 H5 注册（系统管理 / 注册验证管理 registerH5Enterprise）和补充企业信息（企业基础信息管理 supplementH5Enterprise）；② 登录有多个企业时，用户手动选过企业且本地有缓存就用那个企业登录，没有缓存时第一次登录按企业创建时间选最早的；③ 我的页顶部公司名下的「角色 · 用户组」隐藏，切换身份弹层去掉「一个手机号可绑定多个企业身份 / 切换后按所选企业和角色重新加载数据」。master 干净，pull 已最新（81e753b）。
+- 接口（只读拉 dev swagger 系统管理分组）：`POST app/register` H5RegisterDTO {code, orgName, phone, projectCode, socialCreditCode 必填, userName 默认手机号}，返回 R<Void>；`GET app/send-code` 有 `scene`（LOGIN 默认 / REGISTER）；`POST system/org/supplement` SysOrgH5SupplementDTO（legalPhone 必填，没有 orgName / socialCreditCode / id，按登录身份的企业保存）。身份树节点没有企业创建时间；`common/orgDetail/{orgId}` 的 sysOrg 有 `createTime`（'yyyy-MM-dd HH:mm:ss'）和 `supplementStatus`（0 未补充 / 1 已补充，后台建的默认 1），企业 ID 随创建时间递增（用 PC admin token 只读查 selectList / orgDetail 核对）。PC 企业表单成立日期按毫秒（value-format="x"），沿用。
+- 实现：
+  - 注册：`ApiRegistrationRepository`（send-code scene=REGISTER；register 提交 orgName / socialCreditCode / phone / code / projectCode，缺 projectCode 直接报错不发请求；没有查企业接口，`looksUpEnterprise=false`）。`projectCode` 由注册入口链接传入（接口注释「由 H5 注册入口传入」），新增 `RegisterProject`：路由 redirect 与启动时（Uri.base）把查询参数 `projectCode` 记到 localStorage，注册页优先用自己地址上的参数；接口模式缺失时注册页顶部提示、不发验证码不提交。验证码改 4-6 位（与登录一致）。注册不返回 Token，成功后照旧带手机号回登录 → 我的 → 3 秒进补充。
+  - 补充：保存改 `system/org/supplement`，只带 DTO 字段，原有省市区编码、营业执照 / 法人证件附件、legalIdType 原样带上；企业名称、信用代码改只读（接口不收）；法人手机号码改必填。资料不全判断优先 `supplementStatus`，没有字段时沿用全空判断。
+  - 登录：多个身份时不再先弹选择——`rememberedIdentity`（本机按手机号记住的手动选择，身份没了退到同企业第一个身份）→ 否则并发取各企业 `common/orgDetail` 的 createTime 选最早的，任一取不到改按企业 ID 从小到大，企业内取身份树第一个。只有手动切换成功（切换身份弹层、登录页身份列表）才写缓存 `qianrong_h5_identity_choice`，退出登录不清。自动选中的没有企业端H5权限或切换失败（401 除外）时才切到「选择登录身份」并提示原因。
+  - 我的：header 去掉角色 · 用户组行（连同无用的 identity 参数）；切换身份弹层去掉两行说明。
+- 测试：login_page_test 改写多身份用例（按创建时间、取不到时间按 ID、缓存优先、缓存失效、别的手机号的缓存、自动选中无权限后手动选并记住、返回表单）；auth_repository_test 加 orgDetail 创建时间、pickLoginIdentity / compareOrgIds、选择缓存；register_page_test 加接口仓库（scene、请求体、缺 projectCode）、RegisterProject、接口模式带 / 不带 projectCode 两条页面用例；profile_repository_test 加 supplement 请求体与 supplementStatus；profile_pages_test / dark_mode_test 改文案断言、补充页改只读与法人手机必填。README、h5-foundation（登录与切换身份、注册、企业信息补充、我的版式、路由表）同步。
+- 验证：无 Flutter，analyze / test / build-web 未运行，build/web 未重建（Jenkins 只发布已提交的 build/web，需本机 `tool\build-web.cmd` 重建后提交）；括号配平、80 列、git diff --check、信息隔离 grep 通过。没有调用注册、发验证码、补充接口（会发短信 / 改数据）。
+- 待核对：H5 登录 Token（changeLogin 之前）能否访问 `common/orgDetail`（不能时退到按企业 ID）；注册入口链接是否就是 `?projectCode=` 这个参数名、由谁生成（产业配置的 H5 域名？）；验证码位数；补充接口不传省市区编码时是否清空（现在原样带上）。
+
 ## 2026-12-16 ssh｜注册流程、准入 / 授信管理、企业信息补充、发起提货逐行勾选（master/81e753b）
 
 - 需求（用户）：按 Hub `private/taiqian-front/V0.91/乾融H5-12.15更新.html` 完成 ① 登录页新增注册流程 ② 我的新增准入列表、授信列表 ③ 资产新增提货申请、详情库存 / 提货信息页签等。中途补充：接口还没开发的页面先用静态数据，对接时再删。master 干净，pull 到 4634db4。

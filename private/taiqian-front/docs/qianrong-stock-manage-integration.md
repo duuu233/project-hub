@@ -71,3 +71,18 @@
 `node scripts/add-qianrong-menu-columns.mjs --execute --only stock-plan-in,stock-in,stock-plan-out,stock-out,stock-pickup,stock-ledger,stock-pledge-ledger`，或在菜单管理逐个配。
 
 验证：全量 453 项 427 通过，26 项失败与改动前相同。
+
+## 2026-12-21 补充：「为什么看不到」核对 + 权限标识改为后端定稿（dev/7cbdc25）
+
+用户问 O03 新增的菜单和几个详情菜单为什么看不到、详情有没有开发；给了 dev admin 登录 token（只在当次命令环境变量里用，未落盘），只读核对：
+
+- **dev 菜单都在**：目录 2595 + 21 个子菜单；admin 的 getRouters 返回「库存管理」及 7 个列表页，排在数字监管之后（库存管理与额度与账本 orderNum 都是 6）。dev 前端当天 15:48 重新部署，主包含 stock-manage 全部 14 个页面（已是接接口版）。
+- **详情都开发了**：原型只有 3 个详情（入库详情、出库详情、H5提货详情），14 个页面与原型 14 屏一一对应；计划入库 / 计划出库 / 两个台账原型没有详情页（台账是「明细」弹窗）。详情是隐藏菜单，不进侧栏，只能从列表行的「详情」「查看实际单」进；dev 上 6 个库存列表都是 0 条，所以看不到入口。
+- **test 环境没有**：test-qianrong 前端最后部署 12-17、主包里没有 stock-manage；test 分支（12-04）也没有库存代码；菜单脚本只在 dev 跑过。用户的 token 在 test 401，test 菜单没查到。
+- **权限标识被后端改了**：dev 菜单上是 stock:inPlan:* / stock:in:* / stock:outPlan:* / stock:out:* / stock:pickup:* / stock:inoutLedger:list（解质押台账 stock:pledgeLedger:list 不变），页面 v-hasPermi 还是前端拟定的 stock:planIn / stockIn / planOut / stockOut / h5Pickup / ledger。admin 有 `*:*:*` 不受影响，其他角色即使勾了菜单也看不到新增 / 详情 / 查看实际单按钮；菜单脚本带 `--only 库存管理` 跑会把权限改回去。
+- **列字段**：后端已给 6 个库存列表写了列字段（字段编码与页面一致；没配监管方 regulatorOrgName、计划出库的 stockPickupOrderNo、台账的 projectName，也没配 id 等辅助字段——实测列表接口不按配置裁字段，id 仍返回）；解质押台账仍 0 个字段，有 3 条数据但页面只显示序号列。
+- 12-17 有人不加 `--only` 跑出了重复的「监管仓」（2620–2623），本次核对期间已被删除，dev 现只有「监管仓管理」2534。
+
+用户确认在 dev 上改：5 个列表页 v-hasPermi、`scripts/add-qianrong-routes.mjs` 声明、`scripts/add-qianrong-menu-columns.mjs` 的 menuPerm 与其测试全部换成后端定稿（planIn→inPlan、stockIn→in、planOut→outPlan、stockOut→out、h5Pickup→pickup、ledger:list→inoutLedger:list）。对 dev dry-run `--only 库存管理`：22 个菜单都在，需要更新权限标识 0 个。上文「列字段编码」表里的列表占位权限按此对应。
+
+验证：stock-manage + menu-columns-script 49/49；全量 454 项 428 通过，26 项失败与 HEAD 基线（git archive 到 .codex-tmp 跑）逐条相同。未构建、未看浏览器。

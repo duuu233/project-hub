@@ -2,6 +2,14 @@
 
 本文件作为 Project Hub 统筹全局项目的变更看板，记录每次通过 Hub 对各子项目执行的修改流水，以及涉及的分支、环境与交付状态。
 
+## 2026-12-21｜taiqian-h5｜ssh｜master｜注册 / 企业信息补充对接、多企业登录自动选择、我的页文案
+
+- `9f8e445` 已推送。注册走 app/register（projectCode 取入口链接参数）与 send-code scene=REGISTER；补充改 system/org/supplement；多企业登录按本机记住的手动选择或最早创建的企业自动进入；我的页隐藏角色用户组行、切换弹层去说明。无 Flutter，analyze / test / build-web 未运行，build/web 未重建。
+
+## 2026-12-21｜taiqian-front｜ssh｜dev｜库存管理权限标识改为后端定稿
+
+- `7cbdc25` 已推送。核对「看不到菜单 / 详情」：dev 都在、详情是隐藏页且列表无数据、test 没有；页面与脚本权限标识改为 dev 上的 stock:inPlan / in / outPlan / out / pickup / inoutLedger，dry-run 0 改动。测试 49/49，全量失败与基线相同。
+
 ## 2026-12-21｜taiqian-front｜ssh｜dev｜库存管理对接接口
 
 - `2338c60` 已推送。库存管理 7 个列表、4 个新增页、3 个详情页改调 dev「业务管理」分组接口，删静态数据，出入库台账加批次库位明细。13 项专项测试全过，全量失败与改动前相同；未构建、未调接口、未看浏览器。7 个列表占位待配列字段。
