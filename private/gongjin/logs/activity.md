@@ -59,3 +59,8 @@ PC、移动端监管仓库准入列表「地区」改取 `provincialAreas`（原
 
 用户明确 `financeStatus` 为 15 即已结清：结清日期列的结清判断改看行的 `financeStatus`，不再按货柜状态字典标签含「结清」。业务 `3d5c3ec` 已推送。
 - 验证：无 node，未跑 type-check / build，未在浏览器核对；静态核对与 `git diff --check` 通过。
+
+## 2026-12-21｜ssh｜dev｜库存管理四个列表货柜号固定在左、排第一列
+
+用户要求在 dev 开发提交；本地 dev `pull --ff-only` 快进到 a87dd33（含 v2.5.7 合并）。计划入库、实际入库、计划出库、实际出库四个列表的列都由 `stock-manage/_shared/stockColumns.ts` 的 `buildPlanColumns` / `buildActualColumns` 给出，只有这四页在用：货柜号挪到序号后第一列并 `fixed: 'left'`。ProTable 的序号列本身固定在左，货柜号紧随其后。两张计划单列表原来固定的计划单号仍固定，排第二。业务 `d23b4e4` 已推送。
+- 验证：无 node_modules，未跑 type-check / build，未在浏览器核对；静态核对与 `git diff --check` 通过。
