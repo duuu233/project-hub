@@ -2,6 +2,10 @@
 
 本文件作为 Project Hub 统筹全局项目的变更看板，记录每次通过 Hub 对各子项目执行的修改流水，以及涉及的分支、环境与交付状态。
 
+## 2026-12-22｜taiqian-front｜ssh｜dev｜菜单 Web 端 / H5 端页签、资产币种与合计金额
+
+- `9aebe8b` 已推送。菜单管理与权限配置树加两端页签；新增资产明细合计按币种填入资产价值，人民币汇率默认 1 并提交，新增 / 详情「外币-币种」改「币种」。测试 431/457，失败与基线相同；未构建、未在浏览器看。
+
 ## 2026-12-21｜taiqian-h5｜ssh｜master｜注册 / 企业信息补充对接、多企业登录自动选择、我的页文案
 
 - `9f8e445` 已推送。注册走 app/register（projectCode 取入口链接参数）与 send-code scene=REGISTER；补充改 system/org/supplement；多企业登录按本机记住的手动选择或最早创建的企业自动进入；我的页隐藏角色用户组行、切换弹层去说明。无 Flutter，analyze / test / build-web 未运行，build/web 未重建。
