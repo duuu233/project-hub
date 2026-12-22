@@ -80,3 +80,11 @@ Swagger body 本身声明 required，但模型没有 required 数组；这不等
 - 模板 `:rules` 改为 `field.notAfterToday ? notAfterTodayRules : field.rules`，其余字段 `rules` 为空，行为不变；`maxlength` 只透传给普通 el-input。提交走父表单 `formRef.validate()`，校验失败不提交。详情只读走脱敏显示，不受影响。
 - 法人证件号未改（证件类型含护照 / 港澳通行证，不能一律按身份证校验）。
 - 本机无 node，未构建、未浏览器、未联调；正则用 python 对 9 个样例核对（合法 / 末位 x / 位数不对 / 月份 13 / 日期 32 / 首位 0 / 末位 Y）结果符合预期。
+
+## 2026-12-22 ssh dev/a2b82ca：企业类型支持多选
+
+- 需求（用户）：新增 / 编辑 / 详情的企业类型改多选，值用逗号拼接传递。替代原 `org_type` 单选口径。
+- 契约（dev swagger 系统管理分组，当日只读核对）：`orgType` 已是 string，「企业类型编码，多个编码用英文逗号分隔，参考字典 org_type」，新增、编辑、详情、列表一致。
+- 改法：`enterprise-types.js` 的 splitOrgTypes / joinOrgTypes 负责拆分与拼接；表单内为字符串数组，必填校验改数组，提交不再转 Number（否则 "0,3" 变 NaN）。旧的单个值（含数字 0）照常回显。详情展示全部已选标签，不折叠。
+- 列表 `dict-tag` 原本就按逗号拆开显示，只把列最小宽度加到 160。
+- 验证：新增 enterprise-org-types 3 项通过；全量 434/460，26 项失败与改动前相同；脚本语法检查通过。未构建、未在浏览器看、未实际提交接口。
