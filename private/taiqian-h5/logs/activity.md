@@ -1,5 +1,14 @@
 # 泰乾超级-qianrong H5 操作记录
 
+## 2026-12-22 ssh｜排查：企业已认证，贷款合同签署时 e签宝 又要求实名认证（无代码改动）
+
+- 问题（用户）：企业在 H5 显示已认证，走到贷款合同签署节点，又要求实名认证。master 干净，pull 到 67ba4f0。CodeGraph 无 CLI，直接读源码。
+- H5 侧：签署页（`financing_sign_page.dart`）本身不判断、不提示实名，只调 `productContract/startSignFlow {contractId, productContactId, redirectUrl}`，拿链接整页跳 e签宝；要求实名的是 e签宝 签署页面。「已认证」只读 `common/orgDetail` 的 `sysOrg.esignAuthStatus == 1`（企业级），不代表签署人个人已实名。
+- dev swagger（业务管理，只读）：`productContract/startSignFlow` 没有经办人字段，经办人手机号由后端决定；旧的 `eqb/startSignFlow` 有 `psnAccount`（当前操作人经办人手机号）。企业认证 `eqb/launchOrgAuth {orgId, psnAccount, redirectUrl}` 的 psnAccount 是 H5 当时的登录手机号。产品合同 `signer`：0 个人、1 企业/机构、2 法定代表人认证、3 经办人；认证详情 `system/orgAuth/detail` 有 `psnMobile`（做企业认证的经办人手机号）。
+- 判断（按可能性）：① 签署的经办人和当初做企业认证的不是同一个手机号（新增的 H5 操作员，或后端取了法人 / 其他手机号），e签宝 要这个人做个人实名，并可能要企业管理员授权用印；② 贷款合同签署方配了「个人」或「法定代表人认证」，要个人 / 法人本人实名，和企业认证无关；③ 页面其实是 e签宝 的意愿认证（刷脸 / 短信），每次签署都有；④ 系统企业名称 / 信用代码和 e签宝 认证主体不一致、e签宝 环境或应用不一致，或 esignAuthStatus 不是由 e签宝 回调置的。
+- 没有 dev 凭据，未调业务接口，无法确认具体是哪一种；前端无法单独修，需要后端 / 配置核对。可选的前端配合：后端给 `productContract/startSignFlow` 加 psnAccount 后，H5 传登录手机号。
+- 待用户：e签宝 页面的具体提示（个人实名 / 机构实名 / 意愿认证 / 用印授权）；签署人手机号与认证管理里该企业的 psnMobile 是否一致；该产品贷款合同（bizNode=fin）的签署方配置；后端 startSignFlow 用哪个手机号作经办人、签署方怎么传。
+
 ## 2026-12-21 ssh｜注册 / 企业信息补充对接接口、多企业登录自动选择、我的页文案（master/9f8e445）
 
 - 需求（用户）：① 对接 H5 注册（系统管理 / 注册验证管理 registerH5Enterprise）和补充企业信息（企业基础信息管理 supplementH5Enterprise）；② 登录有多个企业时，用户手动选过企业且本地有缓存就用那个企业登录，没有缓存时第一次登录按企业创建时间选最早的；③ 我的页顶部公司名下的「角色 · 用户组」隐藏，切换身份弹层去掉「一个手机号可绑定多个企业身份 / 切换后按所选企业和角色重新加载数据」。master 干净，pull 已最新（81e753b）。
