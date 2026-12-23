@@ -92,3 +92,4 @@ PC、移动端监管仓库准入列表「地区」改取 `provincialAreas`（原
 - 移库入库单同样核对，冷库本就会变，会出现提示。
 - 工作台海关放行审批已有同类提示，未改。
 - 验证：借用 Node 跑比对与取数分支样例（接口为模拟数据）通过；未跑 type-check / build，未在浏览器核对，未联调；`git diff --check` 通过。
+- 追加（用户更正接口，`c269ffe` 已推送）：融资时信息改取 `/asset/container/container/detail/{id}`，`id` 仍是资产 ID，不再需要货柜号；冷库取 `inWarehouseInfo.inWarehouseName`，商品取 `goodsDetails` 的 `goodsId` / `goodAmount` / `goodWeight`。上面关于 `AssetDetail` 的取数与入参说明作废。接口文档把 `inWarehouseInfo` 标为「现货入库信息」，一级在途融是否有值待联调确认。样例重跑通过。
