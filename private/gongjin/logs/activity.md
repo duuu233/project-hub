@@ -81,3 +81,14 @@ PC、移动端监管仓库准入列表「地区」改取 `provincialAreas`（原
 用户管理 - 经销商的 `DealerForm.vue`（新增、编辑共用）注册资本原来 `precision=0` 只能填整数。去掉 precision，失焦时四舍五入到 6 位；不用 `precision=6`，它会把 500 显示成 500.000000。提交万元转元保留到分，避免 1.1 × 10000 之类的浮点误差。业务 `3301a99` 已推送。
 - 未改：经销商详情的注册资本仍固定显示 2 位小数；准入表单的注册资本只读，但提交时按整元取整（`dealerShared.ts` 的 `Math.round`），带角分的会被抹掉。
 - 验证：借用 Node 跑 7 组样例和 100 万次随机往返换算，无误差；未跑 type-check / build，未在浏览器核对，未联调；`git diff --check` 通过。
+
+## 2026-12-23｜ssh｜dev｜海关放行、入库单与融资时信息不一致提示
+
+货柜管理列表融资类型为一级在途融（`S87`）时，两个页面提交前核对，不一致用提示语替换原确认弹框，点确定照常提交。多项不一致在同一个弹框逐条列出。逻辑在 `container-assets/financingConsistency.ts`。业务 `26b7d86` 已推送。
+- 融资时信息：后端指定 `/inclusive/finance/AssetDetail`，冷库取 `inWarehouseInfo.inWarehouseName`，商品取 `goodsInfoList` 的 `goodsId` / `goodAmount` / `goodWeight`。
+- 入参按用户说明：`id` 传货柜列表主键（资产 ID），`containerId` 传详情里的货柜号。融资详情页调同一接口传的是融资 ID，资产 ID 是否支持待后端确认；不支持时每次都会提示未获取到融资时信息。
+- 列表跳转这两个页面时带上 `bankType`、`financeType`；不带参数直接打开海关放行页且接口不返回融资类型时不会核对。
+- 同一商品编码多行按合计比；数量净重只比两边都有的编码；没取到融资时信息时弹框说明无法核对，也不拦截。
+- 移库入库单同样核对，冷库本就会变，会出现提示。
+- 工作台海关放行审批已有同类提示，未改。
+- 验证：借用 Node 跑比对与取数分支样例（接口为模拟数据）通过；未跑 type-check / build，未在浏览器核对，未联调；`git diff --check` 通过。
