@@ -1,3 +1,14 @@
+## 2026-12-24 ssh｜相册小程序 main-ui 合并回 main；相册APP 同步新版 UI（main）
+
+- 需求（用户）：按相册小程序的模板把 UI 重构同步到相册APP，图片资源一起复制，直接在 main 上改；小程序 main-ui 合并到 main 后删除 main-ui。
+- 同步：Hub main 已最新（`.mcp.json` 是用户本机改动，未动、未提交）；photo-album main-ui 已最新，flutter main 快进到 497c301。
+- album-miniapp main/`4cc579b`（已推送）：main-ui 快进合并进 main，补一行分支说明；确认远端 main 包含 main-ui 全部提交后，删除本地与远端 main-ui。
+- album-app main/`e0faa58`（已推送）：细节见项目 `docs/history/2026-12/2026-12-24-new-ui-sync.md`。
+- 验证：小程序全量 106/111，5 个既有失败不变。APP 本机没有 Flutter 工具链，未跑 analyze / test、未真机，只做了括号配平、图片引用、原生 XML / JSON 等静态检查。
+- 待用户：在有 Flutter 3.44.6 的机器上跑 `flutter analyze`、`flutter test` 并真机看各页与冷启动；确认 `bg02.jpg`、`home-bg03.png` 两张旧图能否删除（约 1.4 MB）。
+
+---
+
 ## 2026-12-23 ssh｜供金：海关放行、入库单与融资时信息不一致提示（dev）
 
 - 需求（用户）：货柜管理列表融资类型为一级在途融时，海关放行提交核对冷库名称，入库单提交核对冷库名称、SKU 编码、数量 / 净重；不一致只弹框二次确认，不拦截。
