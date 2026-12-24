@@ -86,3 +86,11 @@
 用户确认在 dev 上改：5 个列表页 v-hasPermi、`scripts/add-qianrong-routes.mjs` 声明、`scripts/add-qianrong-menu-columns.mjs` 的 menuPerm 与其测试全部换成后端定稿（planIn→inPlan、stockIn→in、planOut→outPlan、stockOut→out、h5Pickup→pickup、ledger:list→inoutLedger:list）。对 dev dry-run `--only 库存管理`：22 个菜单都在，需要更新权限标识 0 个。上文「列字段编码」表里的列表占位权限按此对应。
 
 验证：stock-manage + menu-columns-script 49/49；全量 454 项 428 通过，26 项失败与 HEAD 基线（git archive 到 .codex-tmp 跑）逐条相同。未构建、未看浏览器。
+
+## 2026-12-24 补充：台账列固定（dev/3fe54ea）
+
+- 需求（用户）：解质押台账前 4 列不需要固定，序号永远在左边第一个。
+- 原因：页面给融资企业、资产编号、SKU编号、SKU名称写了 `fixed: 'left'`，序号没写；vxe 先排左固定列，序号被挤到后面。后端列字段只改标题和顺序，不带固定。
+- 改动：去掉这 4 列的固定，序号改为固定在左侧；出入库台账有同样问题（企业、资产编号固定），序号一并固定，那两列仍固定。
+- 验证：库存测试 14/14，全量 435/461，26 条既有失败数量不变；未构建、未看浏览器。
+- 注意：用户以前保存过列设置的，可能仍按旧设置显示，需在列设置里点「重置」。
