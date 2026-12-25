@@ -1,5 +1,13 @@
 # 泰乾超级-qianrong H5 操作记录
 
+## 2026-12-25 ssh｜企业信息页管理员信息对接核对（master/85cd148）
+
+- 需求（用户）：后端接口已补充管理员信息（企业管理员、管理员联系电话），对接企业信息页。
+- 核对（dev swagger 系统管理分组，只读）：`GET system/org/detail/{id}` 的「企业基础信息详情」已有 `orgAdminName`（企业管理员姓名）、`orgAdminPhone`（企业管理员手机号），在 `data` 第一层。H5 企业信息页本来就调这个接口、按这两个字段取值，仓库里已提交的 build/web 也含这两个字段，页面代码无需改。
+- 改动（master/85cd148，已推送）：profile_repository_test 补 `orgAdminPhone` 有值的断言，以及缺失 / 空字符串显示「--」。
+- 注意：`common/orgDetail` 的 sysOrg 没有这两个字段，H5 企业信息页不用它。
+- 验证：无 Flutter，analyze / test 未运行；没有登录凭据，未看真实返回值。
+
 ## 2026-12-22 ssh｜排查：企业已认证，贷款合同签署时 e签宝 又要求实名认证（无代码改动）
 
 - 问题（用户）：企业在 H5 显示已认证，走到贷款合同签署节点，又要求实名认证。master 干净，pull 到 67ba4f0。CodeGraph 无 CLI，直接读源码。

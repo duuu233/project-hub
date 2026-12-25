@@ -1,3 +1,13 @@
+## 2026-12-25 ssh｜泰乾超级-qianrong H5：企业信息页管理员信息对接核对（master/85cd148，已推送）
+
+- 需求（用户）：后端接口已补充管理员信息（企业管理员、管理员联系电话），对接企业信息页。
+- 核对（dev swagger 系统管理分组，只读）：`GET system/org/detail/{id}` 的「企业基础信息详情」已有 `orgAdminName`（企业管理员姓名）、`orgAdminPhone`（企业管理员手机号），在 `data` 第一层。H5 企业信息页本来就调这个接口、按这两个字段取值，仓库里已提交的 build/web 也含这两个字段，页面代码无需改。
+- 改动（master/85cd148，已推送）：profile_repository_test 补 `orgAdminPhone` 有值的断言，以及缺失 / 空字符串显示「--」。
+- 注意：`common/orgDetail` 的 sysOrg 没有这两个字段，H5 企业信息页不用它。
+- 验证：无 Flutter，analyze / test 未运行；没有登录凭据，未看真实返回值。
+
+---
+
 ## 2026-12-24 ssh｜泰乾超级 qianrong：解质押台账列固定调整（dev/3fe54ea，已推送）
 
 - 需求（用户）：解质押台账前 4 列不需要固定，序号永远在左边第一个。
