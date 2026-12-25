@@ -4,6 +4,7 @@
 - 同步：Hub main、flowerpot main 均已最新（`.mcp.json` 是用户本机改动，未动、未提交）。
 - 改动：新增左滑操作组件；列表每行接入，花盆 / 割草机、在线 / 离线都可用，走设置页「移除设备」同一条解绑路径；顺带修正移出后选中项被重置、刷新中移出的设备被旧清单带回。原生移除监听两端已有，未改。
 - 验证：新增 6 项用例；本机无 Flutter，未跑 analyze / test、未编译、未真机。细节见项目 `docs/history/2026-12/2026-12-25-device-list-swipe-remove.md`。
+- 追加：用户安卓打包报 `CustomSemanticsAction` 未定义，漏了 `package:flutter/semantics.dart` 导入，已补，`cb934b9` 已推送，待用户重新打包。
 
 ---
 

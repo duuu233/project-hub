@@ -5,6 +5,7 @@
 ## 2026-12-25｜flowerpot-app｜ssh｜main｜设备列表左滑移出设备
 
 - `6cfb4dc` 已推送。左滑露出「移出设备」、二次确认后解绑，离线也可用；原生监听已有未改。未跑 analyze / test、未真机。
+- `cb934b9` 已推送：补上漏掉的 semantics 导入，修复安卓打包报错。
 
 ## 2026-12-25｜album-app｜ssh｜main｜修复打包报错 sectionTitle
 
