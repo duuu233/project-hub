@@ -1,3 +1,12 @@
+## 2026-12-25 ssh｜花盆APP：设备列表左滑移出设备（main/6cfb4dc，已推送）
+
+- 需求（用户）：APP 设备列表左滑显示「移出设备」，二次确认后移出（解绑），原有移除功能保留；监听 onDeviceRemoved 刷新界面。
+- 同步：Hub main、flowerpot main 均已最新（`.mcp.json` 是用户本机改动，未动、未提交）。
+- 改动：新增左滑操作组件；列表每行接入，花盆 / 割草机、在线 / 离线都可用，走设置页「移除设备」同一条解绑路径；顺带修正移出后选中项被重置、刷新中移出的设备被旧清单带回。原生移除监听两端已有，未改。
+- 验证：新增 6 项用例；本机无 Flutter，未跑 analyze / test、未编译、未真机。细节见项目 `docs/history/2026-12/2026-12-25-device-list-swipe-remove.md`。
+
+---
+
 ## 2026-12-25 ssh｜相册APP：修复安卓打包报错 sectionTitle（main/c7b9775，已推送）
 
 - 需求（用户）：打包报错 `Member not found: 'sectionTitle'`（home_bind_device_view.dart:196）。
