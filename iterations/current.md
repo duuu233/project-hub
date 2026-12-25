@@ -1,3 +1,11 @@
+## 2026-12-25 ssh｜相册APP：修复安卓打包报错 sectionTitle（main/c7b9775，已推送）
+
+- 需求（用户）：打包报错 `Member not found: 'sectionTitle'`（home_bind_device_view.dart:196）。
+- 原因：`e0faa58` 同步新版 UI 时误删 `_HomeTextStyles.sectionTitle`，绑定设备页仍在用。按原值补回。
+- 验证：静态检查 4002 处静态成员引用、101 张图片引用均有定义，反向验证能抓到本次错误；本机无 Flutter，未打包、未跑 analyze / test。
+
+---
+
 ## 2026-12-25 ssh｜相册APP：合作伙伴 SDK 方案按后端确定结果更新（main/d8db7e3，已推送）
 
 - 需求（用户）：后端已确定，把讨论结果更新到评审意见文档。
