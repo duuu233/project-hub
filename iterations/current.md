@@ -1,3 +1,16 @@
+## 2026-12-28 ssh｜相册APP：主页面尺寸与比例对齐 Figma（main/704d375，已推送）
+
+- 需求（用户）：APP 上次仿小程序改版，很多页面比例、尺寸与 Figma 不一致，按 Figma 优化；给了 6 个画板链接。
+- 设计稿（`figma-hub` MCP 可读）：[首页](https://www.figma.com/design/0hrz0tzcWdEMqmw0quDBka/?node-id=1135-10547)、[我的](https://www.figma.com/design/0hrz0tzcWdEMqmw0quDBka/?node-id=1135-10638)、[内容](https://www.figma.com/design/0hrz0tzcWdEMqmw0quDBka/?node-id=1135-10691)、[设备详情](https://www.figma.com/design/0hrz0tzcWdEMqmw0quDBka/?node-id=1135-10798)、[我的设备](https://www.figma.com/design/0hrz0tzcWdEMqmw0quDBka/?node-id=1135-10872)、[AI 创作](https://www.figma.com/design/0hrz0tzcWdEMqmw0quDBka/?node-id=1135-10945)。
+- 同步：flutter main 已最新（c7b9775）；`.mcp.json` 是用户本机改动，未动、未提交。
+- 原因：同步时 rpx ÷ 2 写成固定像素，不随屏宽缩放，宽屏手机上整体偏小。
+- 改动：五个主页面（含 WiFi 设备详情）按 375 设计宽整页等比缩放；修正返回键、底栏、各页间距。数值表见项目 `docs/history/2026-12/2026-12-28-figma-size-alignment.md`。
+- 保留既有产品口径：首页去掉英文副标题、五个框收窄、添加按钮；底栏两项；AI 会话列表按钮在右。
+- 未做：「内容」画板（APP 没有此页，之前要求不做该入口），待用户确认。
+- 验证：静态检查通过；本机无 Flutter，未跑 analyze / test、未真机。
+
+---
+
 ## 2026-12-25 ssh｜花盆APP：设备列表左滑移出设备（main/6cfb4dc，已推送）
 
 - 需求（用户）：APP 设备列表左滑显示「移出设备」，二次确认后移出（解绑），原有移除功能保留；监听 onDeviceRemoved 刷新界面。
