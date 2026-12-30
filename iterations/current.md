@@ -1,3 +1,11 @@
+## 2026-12-30 ssh｜泰乾超级-qianrong H5：授信列表去掉「审批中」「未通过」筛选（master/f5ef0aa，已推送）
+
+- 核对：准入、授信的列表与详情 12-16（81e753b）已接 `access/financeOrg`、`credit/financeOrg`，搜索传 `keyword`，与 dev swagger 一致，无需改。
+- 改动（用户要求）：授信列表 swagger 没有 `approvalStatus` 查询参数，先去掉「审批中」「未通过」筛选，留全部状态 / 生效中 / 已过期（`creditStatus` 2 / 3）；卡片和详情的状态显示不变。测试、h5-foundation 同步。
+- 未验证：本机无 Flutter，analyze / test 未运行，build/web 未重新构建；无登录凭据，`keyword` 实际匹配哪些字段未知。后端加上审批状态查询后可恢复筛选。
+
+---
+
 ## 2026-12-30 ssh｜花盆APP：设备名是否完全按涂鸦返回展示（main/c1bd259，已推送）
 
 - 需求（用户）：检查设备名称有没有 App 自己添加的内容；确认后把写死的兜底名改掉。

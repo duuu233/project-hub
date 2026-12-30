@@ -1,5 +1,11 @@
 # 泰乾超级-qianrong H5 操作记录
 
+## 2026-12-30 ssh｜授信列表去掉「审批中」「未通过」筛选（master/f5ef0aa）
+
+- 核对：准入、授信的列表与详情 12-16（81e753b）已接 `access/financeOrg`、`credit/financeOrg`，搜索传 `keyword`，与 dev swagger 一致，无需改。
+- 改动（用户要求）：授信列表 swagger 没有 `approvalStatus` 查询参数，先去掉「审批中」「未通过」筛选，留全部状态 / 生效中 / 已过期（`creditStatus` 2 / 3）；卡片和详情的状态显示不变。测试、h5-foundation 同步。
+- 未验证：本机无 Flutter，analyze / test 未运行，build/web 未重新构建；无登录凭据，`keyword` 实际匹配哪些字段未知。后端加上审批状态查询后可恢复筛选。
+
 ## 2026-12-25 ssh｜企业信息页管理员信息对接核对（master/85cd148）
 
 - 需求（用户）：后端接口已补充管理员信息（企业管理员、管理员联系电话），对接企业信息页。
