@@ -1,3 +1,13 @@
+## 2026-12-30 ssh｜花盆APP：隐藏「震动设置」（main/58474ad，已推送）
+
+- 需求（用户）：隐藏震动设置的入口和功能模块；给出无日志安卓包的打包命令。
+- 同步：flowerpot main 已最新。
+- 改动：设备设置页去掉「震动设置」（该页唯一入口），开关 `vibrationSettingsEntryEnabled`，翻成 true 即恢复；页面、路由和 DP122 / 123 / 124 读写保留，App 不主动关闭设备震动。测试与项目文档同步。
+- 打包命令：沿用项目 `docs/history/other/USER_RELEASE_BUILD.md`（`APP_DEBUG_TOOLS=false`）。
+- 验证：本机无 Flutter，未跑 analyze / test、未打包、未真机。
+
+---
+
 ## 2026-12-30 ssh｜泰乾超级-qianrong H5：授信列表去掉「审批中」「未通过」筛选（master/f5ef0aa，已推送）
 
 - 核对：准入、授信的列表与详情 12-16（81e753b）已接 `access/financeOrg`、`credit/financeOrg`，搜索传 `keyword`，与 dev swagger 一致，无需改。
