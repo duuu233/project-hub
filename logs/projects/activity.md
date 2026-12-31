@@ -2,6 +2,10 @@
 
 本文件作为 Project Hub 统筹全局项目的变更看板，记录每次通过 Hub 对各子项目执行的修改流水，以及涉及的分支、环境与交付状态。
 
+## 2026-12-31｜taiqian-h5｜ssh｜master｜库存、提货显示暂无数据，移除静态数据
+
+- `b3e4269` 已推送。未跑 analyze / test，build/web 未重新构建。
+
 ## 2026-12-31｜taiqian-h5｜ssh｜master｜准入授信列表和详情按原型调整
 
 - `934c557` 已推送。移除演示数据，空字段显示 `-`。未跑 analyze / test，build/web 未重新构建。
